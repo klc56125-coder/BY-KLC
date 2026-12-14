@@ -336,6 +336,16 @@ app.post('/api/messages', (req, res) => {
       return res.status(403).json({ ok: false, error: 'Yetkisiz mesaj gönderimi.' });
     }
   }
+  if (roomId === 'announcements') {
+    const norm = (s) => String(s || '').toLowerCase()
+      .replace(/ı/g, 'i').replace(/İ/g, 'i').replace(/ş/g, 's')
+      .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/ç/g, 'c');
+    const sn = norm(senderName);
+    const isOwner = sn.includes('ihtiyar') || sn.includes('by klc') || sn.includes('byklc') || sn.includes('admin');
+    if (!isOwner) {
+      return res.status(403).json({ ok: false, error: 'Duyuru paneline yalnızca Admin mesaj gönderebilir.' });
+    }
+  }
   const now = Date.now();
   db.run(
     'INSERT INTO messages (room_id, sender_id, sender_name, sender_title, text, created_at) VALUES (?, ?, ?, ?, ?, ?)',

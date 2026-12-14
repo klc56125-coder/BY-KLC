@@ -3,6 +3,7 @@ const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
+const fs = require('fs');
 const db = require('./db');
 const { tickGlobalMarket } = require('./economy');
 
@@ -22,7 +23,23 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '2mb' }));
-app.use(express.static(__dirname));
+app.use(express.static(path.join(__dirname, 'public')));
+['index.html', 'admin.html', 'manifest.json', 'icon.svg'].forEach((file) => {
+  app.get('/' + file, (req, res, next) => {
+    const pubPath = path.join(__dirname, 'public', file);
+    const rootPath = path.join(__dirname, file);
+    if (fs.existsSync(pubPath)) return res.sendFile(pubPath);
+    if (fs.existsSync(rootPath)) return res.sendFile(rootPath);
+    next();
+  });
+});
+app.get('/', (req, res) => {
+  const pubIndex = path.join(__dirname, 'public', 'index.html');
+  const rootIndex = path.join(__dirname, 'index.html');
+  if (fs.existsSync(pubIndex)) return res.sendFile(pubIndex);
+  if (fs.existsSync(rootIndex)) return res.sendFile(rootIndex);
+  res.status(404).send('index.html bulunamadi');
+});
 
 let globalMarket = {};
 
@@ -31,16 +48,64 @@ app.get('/api/health', (req, res) => {
   res.json({ ok: true, time: Date.now() });
 });
 
-// API: Canlı Oyuncu Sıralaması (Leaderboard)
+const RANK_REWARDS = {
+  1: { cash: 100000, xp: 500, label: 'Altın Şampiyon Ödülü' },
+  2: { cash: 60000,  xp: 300, label: 'Gümüş İkincilik Ödülü' },
+  3: { cash: 35000,  xp: 150, label: 'Bronz Üçüncülük Ödülü' }
+};
+
+// API: Canlı Oyuncu Sıralaması & Yeni Gelen Şirketler
 app.get('/api/leaderboard', (req, res) => {
   db.all(
-    'SELECT id, name, username, level, net_worth, updated_at FROM companies ORDER BY net_worth DESC LIMIT 50',
+    'SELECT id, name, username, level, cash, net_worth, state_json, updated_at FROM companies ORDER BY net_worth DESC LIMIT 50',
     [],
     (err, rows) => {
       if (err) return res.status(500).json({ ok: false, error: err.message });
-      res.json({ ok: true, leaderboard: rows || [] });
+      db.all(
+        'SELECT id, name, username, level, cash, net_worth, state_json, updated_at FROM companies ORDER BY rowid DESC LIMIT 12',
+        [],
+        (rErr, recentRows) => {
+          res.json({
+            ok: true,
+            leaderboard: rows || [],
+            recent: rErr ? [] : (recentRows || []),
+            rank_rewards: RANK_REWARDS
+          });
+        }
+      );
     }
   );
+});
+
+// API: İlk 3 Sıralama Ödülünü Talep Et (Günde 1 Kez)
+app.post('/api/leaderboard/claim-reward', (req, res) => {
+  const playerId = String(req.body?.player_id || '').trim();
+  if (!playerId) return res.status(400).json({ ok: false, error: 'Oyuncu kimliği eksik.' });
+  const today = new Date().toISOString().slice(0, 10);
+
+  db.all('SELECT id FROM companies ORDER BY net_worth DESC LIMIT 3', [], (err, topRows) => {
+    if (err) return res.status(500).json({ ok: false, error: err.message });
+    const rankIdx = (topRows || []).findIndex(r => r.id === playerId);
+    if (rankIdx === -1) {
+      return res.status(400).json({ ok: false, error: 'Sıralama ödülü yalnızca ilk 3 sıradaki şirketlere verilir.' });
+    }
+    const rank = rankIdx + 1;
+    const reward = RANK_REWARDS[rank];
+    db.get('SELECT * FROM rank_rewards WHERE player_id = ? AND reward_date = ?', [playerId, today], (cErr, existing) => {
+      if (cErr) return res.status(500).json({ ok: false, error: cErr.message });
+      if (existing) {
+        return res.status(400).json({ ok: false, error: 'Bugünkü sıralama ödülünüzü zaten aldınız.' });
+      }
+      db.run(
+        'INSERT INTO rank_rewards (player_id, reward_date, rank, amount, xp, claimed_at) VALUES (?, ?, ?, ?, ?, ?)',
+        [playerId, today, rank, reward.cash, reward.xp, Date.now()],
+        (iErr) => {
+          if (iErr) return res.status(500).json({ ok: false, error: iErr.message });
+          res.json({ ok: true, rank, cash: reward.cash, xp: reward.xp, label: reward.label, date: today });
+        }
+      );
+    });
+  });
 });
 
 // API: Şirket kaydını getir veya kaydet

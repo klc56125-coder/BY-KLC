@@ -51,43 +51,49 @@
       user-select: none;
     }
 
-    /* Tüm oyun butonları için kompakt 3D tasarım */
+    /* Tüm oyun butonları için dolgun, şık 3D tasarım */
     button {
       position: relative;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease !important;
+      transition: transform 0.09s ease, box-shadow 0.09s ease, filter 0.14s ease !important;
     }
-    button:not(.hud-profile-btn):not(.home-tile-btn):not(.avatar-preset-btn):not(.nav-btn):not(.mobile-nav-btn) {
-      font-size: 11px !important;
-      line-height: 1.2 !important;
-      padding: 0.32rem 0.62rem !important;
-      border-radius: 0.6rem !important;
-      box-shadow: 0 3px 0 rgba(88, 64, 38, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
-      border-bottom: 2px solid rgba(45, 32, 21, 0.3) !important;
+    button:not(.hud-profile-btn):not(.home-tile-btn):not(.avatar-preset-btn):not(.nav-btn):not(.mobile-nav-btn):not(.player-card-btn) {
+      font-size: 12px !important;
+      font-weight: 700 !important;
+      line-height: 1.25 !important;
+      padding: 0.48rem 0.92rem !important;
+      border-radius: 0.82rem !important;
+      box-shadow: 0 4px 0 rgba(88, 64, 38, 0.42), 0 6px 12px rgba(45, 32, 21, 0.12), inset 0 1.5px 0 rgba(255, 255, 255, 0.48) !important;
+      border-bottom: 3px solid rgba(45, 32, 21, 0.34) !important;
     }
     button.hud-profile-btn,
     button.avatar-preset-btn {
-      box-shadow: 0 2px 0 rgba(120, 92, 58, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
-      border-bottom: 2px solid rgba(120, 92, 58, 0.45) !important;
+      box-shadow: 0 3px 0 rgba(120, 92, 58, 0.45), inset 0 1.5px 0 rgba(255, 255, 255, 0.5) !important;
+      border-bottom: 2.5px solid rgba(120, 92, 58, 0.48) !important;
     }
     button.home-tile-btn {
-      padding: 0.45rem 0.5rem !important;
-      box-shadow: 0 3px 0 #b9986b, inset 0 1px 0 rgba(255, 255, 255, 0.55) !important;
-      border-bottom: 2px solid #9c7e54 !important;
+      padding: 0.62rem 0.5rem !important;
+      border-radius: 1.05rem !important;
+      box-shadow: 0 5px 0 #b49164, 0 8px 16px rgba(68, 48, 24, 0.14), inset 0 2px 0 rgba(255, 255, 255, 0.65) !important;
+      border-bottom: 3px solid #96754b !important;
+    }
+    button.player-card-btn {
+      box-shadow: 0 4px 0 #b49164, 0 6px 12px rgba(68, 48, 24, 0.10), inset 0 1.5px 0 rgba(255, 255, 255, 0.55) !important;
+      border-bottom: 3px solid #96754b !important;
     }
     button:hover:not(:disabled) {
-      filter: brightness(1.04);
+      filter: brightness(1.05);
     }
     button:active:not(:disabled) {
-      transform: translateY(2px) !important;
-      box-shadow: 0 1px 0 rgba(45, 32, 21, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+      transform: translateY(3px) !important;
+      box-shadow: 0 1px 0 rgba(45, 32, 21, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
     }
-    button.bg-emerald-600 { box-shadow: 0 3px 0 #065f46, inset 0 1px 0 rgba(255,255,255,0.32) !important; border-bottom-color: #064e3b !important; }
-    button.bg-sky-600     { box-shadow: 0 3px 0 #075985, inset 0 1px 0 rgba(255,255,255,0.32) !important; border-bottom-color: #0c4a6e !important; }
-    button.bg-amber-600   { box-shadow: 0 3px 0 #92400e, inset 0 1px 0 rgba(255,255,255,0.32) !important; border-bottom-color: #78350f !important; }
-    button.bg-orange-600  { box-shadow: 0 3px 0 #9a3412, inset 0 1px 0 rgba(255,255,255,0.32) !important; border-bottom-color: #7c2d12 !important; }
-    button.bg-rose-600    { box-shadow: 0 3px 0 #9f1239, inset 0 1px 0 rgba(255,255,255,0.32) !important; border-bottom-color: #881337 !important; }
-    button.bg-purple-600  { box-shadow: 0 3px 0 #5b21b6, inset 0 1px 0 rgba(255,255,255,0.32) !important; border-bottom-color: #4c1d95 !important; }
-    button.bg-stone-700   { box-shadow: 0 3px 0 #1c1917, inset 0 1px 0 rgba(255,255,255,0.22) !important; border-bottom-color: #0c0a09 !important; }
+    button.bg-emerald-600 { box-shadow: 0 4px 0 #065f46, 0 6px 12px rgba(5,150,105,0.22), inset 0 1.5px 0 rgba(255,255,255,0.38) !important; border-bottom-color: #064e3b !important; }
+    button.bg-sky-600     { box-shadow: 0 4px 0 #075985, 0 6px 12px rgba(2,132,199,0.22), inset 0 1.5px 0 rgba(255,255,255,0.38) !important; border-bottom-color: #0c4a6e !important; }
+    button.bg-amber-600   { box-shadow: 0 4px 0 #92400e, 0 6px 12px rgba(217,119,6,0.22), inset 0 1.5px 0 rgba(255,255,255,0.38) !important; border-bottom-color: #78350f !important; }
+    button.bg-orange-600  { box-shadow: 0 4px 0 #9a3412, 0 6px 12px rgba(234,88,12,0.22), inset 0 1.5px 0 rgba(255,255,255,0.38) !important; border-bottom-color: #7c2d12 !important; }
+    button.bg-rose-600    { box-shadow: 0 4px 0 #9f1239, 0 6px 12px rgba(225,29,72,0.22), inset 0 1.5px 0 rgba(255,255,255,0.38) !important; border-bottom-color: #881337 !important; }
+    button.bg-purple-600  { box-shadow: 0 4px 0 #5b21b6, 0 6px 12px rgba(147,51,234,0.22), inset 0 1.5px 0 rgba(255,255,255,0.38) !important; border-bottom-color: #4c1d95 !important; }
+    button.bg-stone-700   { box-shadow: 0 4px 0 #1c1917, 0 6px 12px rgba(28,25,23,0.20), inset 0 1.5px 0 rgba(255,255,255,0.26) !important; border-bottom-color: #0c0a09 !important; }
   </style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden bg-[#e6d4b5] text-stone-800">
@@ -460,7 +466,7 @@
               </linearGradient>
             </defs>
             <rect width="360" height="150" fill="url(#fsky-${variant})"/>
-            <circle cx="310" cy="28" r="16" fill="#fef08a" opacity="0.9"/>
+            <circle cx="310" cy="28" r="16" fill="#fef08a" opacity="0.92"/><ellipse cx="75" cy="24" rx="26" ry="9" fill="#ffffff" opacity="0.65"/><ellipse cx="95" cy="22" rx="18" ry="8" fill="#ffffff" opacity="0.75"/><ellipse cx="185" cy="30" rx="22" ry="7" fill="#ffffff" opacity="0.55"/>
             <path d="M0 116 Q70 108 150 116 T360 114 V150 H0 Z" fill="#a8a29e"/>
             <rect x="0" y="122" width="360" height="28" fill="#78716c"/>
             <line x1="0" y1="136" x2="360" y2="136" stroke="#d6d3d1" stroke-width="1.5" stroke-dasharray="14 10"/>
@@ -493,7 +499,7 @@
             <rect x="206" y="72" width="60" height="12" rx="2" fill="${accent}"/>
             <rect x="212" y="76" width="48" height="4" rx="1" fill="#ffffff" opacity="0.85"/>
             <rect x="206" y="92" width="24" height="18" rx="1" fill="#7dd3fc" opacity="0.85"/>
-            <rect x="236" y="92" width="24" height="18" rx="1" fill="#7dd3fc" opacity="0.85"/>
+            <rect x="236" y="92" width="24" height="18" rx="1" fill="#7dd3fc" opacity="0.85"/><line x1="208" y1="94" x2="226" y2="108" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/><line x1="238" y1="94" x2="256" y2="108" stroke="#ffffff" stroke-width="1.5" opacity="0.5"/>
           </svg>
         `;
       } else if (kind === 'dukkan' || kind === 'magaza') {
@@ -1094,7 +1100,15 @@
             level: state.company.level || 1,
             cash: Math.round(state.company.cash || 0),
             net_worth: getNetWorth(),
-            state_json: { avatar: state.company.avatar || '🏢' }
+            state_json: {
+              avatar: state.company.avatar || '🏢',
+              avatarImage: (state.company.avatarImage && state.company.avatarImage.length < 40000) ? state.company.avatarImage : '',
+              title: getLevelTitle(state.company.level || 1),
+              reputation: state.company.reputation || 10,
+              buildingsCount: (state.unlockedFactories?.length || 0) + (state.unlockedDukkans?.length || 0) + (state.unlockedMagazas?.length || 0) + (state.unlockedTarlas?.length || 0),
+              totalSales: state.questStats?.sales || 0,
+              totalProduced: state.questStats?.produced || 0
+            }
           })
         });
       } catch (e) {}
@@ -1106,6 +1120,7 @@
         const data = await apiFetchJson('/api/leaderboard');
         if (data && data.ok && Array.isArray(data.leaderboard)) {
           mpState.leaderboard = data.leaderboard;
+          mpState.recentCompanies = Array.isArray(data.recent) ? data.recent : [];
           if (!silent && state.activeTab === 'sirketim') renderActiveTab();
           else if (state.activeTab === 'sirketim') renderActiveTab();
         }
@@ -1287,16 +1302,125 @@
       if (state.transactions.length > 60) state.transactions.pop();
     }
 
+    const LEVEL_TITLES = [
+      'Çırak Esnaf',
+      'Genç Tüccar',
+      'Çarşı Esnafı',
+      'Usta İşletmeci',
+      'Bölge Patronu',
+      'Sanayici',
+      'Holding Yöneticisi',
+      'Piyasa Stratejisti',
+      'Ticaret Profesörü',
+      'Ekonomi İmparatoru'
+    ];
+
+    function getLevelTitle(level) {
+      const idx = Math.max(0, Math.min(LEVEL_TITLES.length - 1, (Number(level) || 1) - 1));
+      return LEVEL_TITLES[idx];
+    }
+
+    const ONE_TIME_QUESTS = [
+      { id: 'q-start',      title: 'Ticarete İlk Adım',      desc: 'Şirketinizi kurun ve ticaret hayatına başlayın.',         type: 'started',  target: 1,      cash: 15000, xp: 40,  rep: 2 },
+      { id: 'q-prod-20',    title: 'İlk Üretim Hamlesi',     desc: 'Tarla veya fabrikalardan toplam 20 adet ürün üretin.',    type: 'produced', target: 20,     cash: 22000, xp: 65,  rep: 3 },
+      { id: 'q-sale-15',    title: 'İlk Satış Başarısı',     desc: 'Dükkan, mağaza veya pazardan toplam 15 ürün satın.',     type: 'sales',    target: 15,     cash: 28000, xp: 85,  rep: 3 },
+      { id: 'q-shop-2',     title: 'Şubeleşme',               desc: 'En az 2 Dükkan veya Mağaza işletmesine sahip olun.',      type: 'shops',    target: 2,      cash: 45000, xp: 120, rep: 4 },
+      { id: 'q-upgrade-2',  title: 'Modernizasyon',           desc: '2 kez bina, fabrika veya depo yükseltmesi yapın.',        type: 'upgrades', target: 2,      cash: 38000, xp: 110, rep: 4 },
+      { id: 'q-arge-1',     title: 'Bilim ve Teknoloji',      desc: '1 Ar-Ge araştırmasını tamamlayın.',                       type: 'research', target: 1,      cash: 50000, xp: 150, rep: 5 },
+      { id: 'q-wealth-300k',title: 'Büyüyen Sermaye',         desc: '₺300.000 net şirket değerine ulaşın.',                    type: 'networth', target: 300000, cash: 65000, xp: 200, rep: 6 },
+      { id: 'q-lvl-4',      title: 'Usta Tüccar',             desc: 'Şirket seviyenizi 4 veya üzerine çıkarın.',               type: 'level',    target: 4,      cash: 85000, xp: 260, rep: 8 }
+    ];
+
+    const DAILY_QUESTS_DEF = [
+      { id: 'dq-sale',    title: 'Günlük Satış Hedefi',     desc: 'Bugün toplam 15 adet ürün satışı gerçekleştirin.',        type: 'sales',    target: 15, cash: 18000, xp: 75,  rep: 2 },
+      { id: 'dq-prod',    title: 'Günlük Üretim Kotası',    desc: 'Bugün toplam 20 adet ürün üretin.',                       type: 'produced', target: 20, cash: 16000, xp: 65,  rep: 2 },
+      { id: 'dq-buy',     title: 'Piyasa Hareketliliği',    desc: 'Bugün Sistem veya Oyuncu Pazarından 2 kez alım yapın.',   type: 'buys',     target: 2,  cash: 14000, xp: 55,  rep: 1 },
+      { id: 'dq-upgrade', title: 'Günlük Gelişim',          desc: 'Bugün 1 bina, depo veya raf yükseltmesi yapın.',          type: 'upgrades', target: 1,  cash: 24000, xp: 95,  rep: 3 }
+    ];
+
+    function ensureQuests() {
+      const today = new Date().toISOString().slice(0, 10);
+      state.questStats = state.questStats || { produced: 0, sales: 0, upgrades: 0, buys: 0 };
+      state.claimedQuests = state.claimedQuests || [];
+      if (!state.dailyQuests || state.dailyQuests.date !== today) {
+        state.dailyQuests = {
+          date: today,
+          progress: { sales: 0, produced: 0, buys: 0, upgrades: 0 },
+          claimed: []
+        };
+      }
+      return state;
+    }
+
+    function trackQuest(type, amount = 1) {
+      ensureQuests();
+      const amt = Math.max(1, Number(amount) || 1);
+      state.questStats[type] = (state.questStats[type] || 0) + amt;
+      if (state.dailyQuests && state.dailyQuests.progress) {
+        state.dailyQuests.progress[type] = (state.dailyQuests.progress[type] || 0) + amt;
+      }
+    }
+
+    function getQuestProgressValue(q, isDaily) {
+      ensureQuests();
+      if (isDaily) return state.dailyQuests.progress[q.type] || 0;
+      if (q.type === 'started') return state.company?.started ? 1 : 0;
+      if (q.type === 'shops') return (state.unlockedDukkans?.length || 0) + (state.unlockedMagazas?.length || 0);
+      if (q.type === 'research') return Object.values(state.researchLevels || {}).reduce((a, b) => a + b, 0) + (state.researched?.length || 0);
+      if (q.type === 'networth') return getNetWorth();
+      if (q.type === 'level') return state.company?.level || 1;
+      return state.questStats[q.type] || 0;
+    }
+
+    function getClaimableQuestsCount() {
+      ensureQuests();
+      let count = 0;
+      ONE_TIME_QUESTS.forEach(q => {
+        if (!state.claimedQuests.includes(q.id) && getQuestProgressValue(q, false) >= q.target) count++;
+      });
+      DAILY_QUESTS_DEF.forEach(q => {
+        if (!state.dailyQuests.claimed.includes(q.id) && getQuestProgressValue(q, true) >= q.target) count++;
+      });
+      return count;
+    }
+
+    function claimQuest(questId, isDaily) {
+      ensureQuests();
+      const list = isDaily ? DAILY_QUESTS_DEF : ONE_TIME_QUESTS;
+      const q = list.find(x => x.id === questId);
+      if (!q) return;
+      const claimedArr = isDaily ? state.dailyQuests.claimed : state.claimedQuests;
+      if (claimedArr.includes(questId)) return;
+      if (getQuestProgressValue(q, isDaily) < q.target) {
+        SoundFX.error();
+        return showToast('Bu görev henüz tamamlanmadı!', 'error');
+      }
+      claimedArr.push(questId);
+      state.company.cash += q.cash;
+      state.company.reputation = Math.min(100, (state.company.reputation || 10) + (q.rep || 0));
+      addXP(q.xp);
+      logTransaction('Görev Ödülü', `${q.title} tamamlandı`, q.cash);
+      addBulletin(`Görev Tamamlandı: ${state.company.name}, "${q.title}" görevinden ${fmtTL(q.cash)} ve +${q.xp} XP kazandı!`);
+      SoundFX.levelUp();
+      saveGame(true);
+      updateHUD();
+      syncCompanyToServer();
+      showToast(`Ödül Alındı: +${fmtTL(q.cash)} ve +${q.xp} XP!`, 'success');
+      renderActiveTab();
+    }
+
     function addXP(amount) {
-      state.company.xp += amount;
+      const add = Math.max(1, Math.round(Number(amount) || 0));
+      state.company.xp += add;
       while (state.company.xp >= state.company.xpNext) {
         state.company.xp -= state.company.xpNext;
         state.company.level += 1;
         state.company.xpNext = Math.round(state.company.xpNext * 1.45);
+        const newTitle = getLevelTitle(state.company.level);
         SoundFX.levelUp();
-        addNotification(`Tebrikler! Şirketiniz Seviye ${state.company.level} oldu!`);
-        addBulletin(`Şirket Büyümesi: ${state.company.name}, Seviye ${state.company.level} kademesine yükseldi!`);
-        showToast(`Şirket Seviyesi ${state.company.level} oldu!`, 'success');
+        addNotification(`Tebrikler! Seviye ${state.company.level} (${newTitle}) oldunuz!`);
+        addBulletin(`Terfi: ${state.company.name}, Seviye ${state.company.level} • "${newTitle}" ünvanını kazandı!`);
+        showToast(`Seviye ${state.company.level}: ${newTitle}!`, 'success');
       }
     }
 
@@ -1550,6 +1674,7 @@
     }
 
     function upgradeBuilding(buildingId) {
+      trackQuest('upgrades', 1);
       const b = state.buildings.find(x => x.id === buildingId);
       if (!b) return;
       const upCost = Math.round((BUILDING_TYPES[b.type]?.cost || 50000) * 0.65 * (b.level || 1));
@@ -1782,6 +1907,7 @@
     }
 
     function upgradeDepoLevel() {
+      trackQuest('upgrades', 1);
       const cur = state.depoLevel || 1;
       if (cur >= 5) return showToast('Deponuz maksimum Seviye 5 kapasitesinde!', 'info');
       const nextDef = DEPO_LEVELS.find(d => d.level === cur + 1);
@@ -1894,6 +2020,8 @@
             slot.lastSoldAt = (slot.lastSoldAt || slot.startedAt) + itemsDue * perItemMs;
             state.company.cash += rev;
             cashAdded += rev;
+            addXP(Math.max(1, itemsDue * 2));
+            trackQuest('sales', itemsDue);
             if (slot.qty <= 0) {
               slot.qty = 0;
               slot.itemId = null;
@@ -2839,7 +2967,8 @@
       state.company.cash -= opCost;
       state.inventory[line.itemId] = (state.inventory[line.itemId] || 0) + batchYield;
       logTransaction('Üretim', `${batchYield} ${item.name} üretildi`, -opCost);
-      addXP(10 * (fab.level || 1));
+      addXP(12 * (fab.level || 1));
+      trackQuest('produced', 5);
       SoundFX.build();
       saveGame(true);
       showToast(`${batchYield} adet ${item.name} üretilip depoya aktarıldı!`, 'success');
@@ -2865,7 +2994,8 @@
       if (soldItems === 0) return showToast('Mağaza rafında satılacak ürün yok!', 'error');
       state.company.cash += totalRev;
       logTransaction('Satış', `${store.name}: ${soldItems} ürün müşterilere satıldı`, totalRev);
-      addXP(Math.max(5, Math.floor(soldItems * 1.5)));
+      addXP(Math.max(5, Math.floor(soldItems * 2)));
+      trackQuest('sales', soldItems);
       SoundFX.cash();
       saveGame(true);
       showToast(`${soldItems} ürün satılarak ${fmtTL(totalRev)} kazanıldı!`, 'success');
@@ -3149,7 +3279,7 @@
           if (window.lucide) lucide.createIcons();
         }
       }
-      document.getElementById('hud-level-badge').textContent = `Sev. ${state.company.level}`;
+      document.getElementById('hud-level-badge').textContent = `Sev. ${state.company.level} • ${getLevelTitle(state.company.level)}`;
       document.getElementById('hud-xp-bar').style.width = `${Math.min(100, Math.round((state.company.xp / state.company.xpNext) * 100))}%`;
       document.getElementById('hud-cash').textContent = fmtTL(state.company.cash);
 
@@ -3213,6 +3343,7 @@
 
       (function(container) {
       if (t === 'sirketim') renderCompany(container);
+      else if (t === 'gorevler') renderQuests(container);
       else if (t === 'uretim') renderUretim(container);
       else if (t === 'fabrikalar') renderFactories(container);
       else if (t === 'dukkanlar') renderDukkans(container);
@@ -3496,15 +3627,33 @@
           <circle cx="28" cy="47" r="2.2" fill="#fae8ff"/><circle cx="36" cy="45" r="1.7" fill="#fae8ff"/><circle cx="32" cy="37" r="1.5" fill="#e879f9"/>
         </svg>`,
         borsa: `<svg viewBox="0 0 64 64" class="${cls}" xmlns="http://www.w3.org/2000/svg">
-          <rect x="8" y="11" width="48" height="36" rx="4" fill="#1e293b" stroke="#475569" stroke-width="1.5"/>
+          <defs><linearGradient id="brScr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+          <rect x="7" y="10" width="50" height="37" rx="5" fill="url(#brScr)" stroke="#64748b" stroke-width="1.6"/>
+          <rect x="10" y="13" width="44" height="31" rx="2.5" fill="#0b1322"/>
           <rect x="26" y="47" width="12" height="5" fill="#475569"/>
-          <rect x="19" y="52" width="26" height="4" rx="1.5" fill="#64748b"/>
-          <rect x="15" y="30" width="5" height="11" rx="0.8" fill="#10b981"/>
-          <rect x="23" y="26" width="5" height="15" rx="0.8" fill="#f43f5e"/>
-          <rect x="31" y="21" width="5" height="20" rx="0.8" fill="#10b981"/>
-          <rect x="39" y="17" width="5" height="24" rx="0.8" fill="#10b981"/>
-          <polyline points="14,32 25,29 33,22 46,16" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="48" cy="15" r="3" fill="#fbbf24"/>
+          <rect x="18" y="52" width="28" height="4.5" rx="2" fill="#64748b"/>
+          <rect x="14" y="30" width="5.5" height="11" rx="1" fill="#10b981"/>
+          <rect x="22.5" y="25" width="5.5" height="16" rx="1" fill="#f43f5e"/>
+          <rect x="31" y="20" width="5.5" height="21" rx="1" fill="#10b981"/>
+          <rect x="39.5" y="16" width="5.5" height="25" rx="1" fill="#34d399"/>
+          <polyline points="14,33 25,28 34,21 47,15" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="48" cy="15" r="3.2" fill="#fde047" stroke="#b45309" stroke-width="0.8"/>
+        </svg>`,
+        gorevler: `<svg viewBox="0 0 64 64" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="gvPad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>
+          <rect x="13" y="10" width="38" height="46" rx="6" fill="#92400e" stroke="#78350f" stroke-width="1.4"/>
+          <rect x="16" y="14" width="32" height="39" rx="4" fill="url(#gvPad)"/>
+          <rect x="23" y="7" width="18" height="8" rx="3" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>
+          <circle cx="22" cy="24" r="3.2" fill="#059669"/>
+          <polyline points="20.6,24 21.8,25.3 23.8,22.8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+          <rect x="28" y="22.5" width="16" height="3" rx="1.5" fill="#78350f" opacity="0.75"/>
+          <circle cx="22" cy="34" r="3.2" fill="#059669"/>
+          <polyline points="20.6,34 21.8,35.3 23.8,32.8" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/>
+          <rect x="28" y="32.5" width="16" height="3" rx="1.5" fill="#78350f" opacity="0.75"/>
+          <circle cx="22" cy="44" r="3.2" fill="#d97706"/>
+          <rect x="28" y="42.5" width="13" height="3" rx="1.5" fill="#b45309" opacity="0.55"/>
+          <circle cx="48" cy="47" r="9" fill="#059669" stroke="#ecfdf5" stroke-width="1.5"/>
+          <text x="48" y="50.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#fef08a">★</text>
         </svg>`
       };
       return svgs[id] || '';
@@ -3520,6 +3669,7 @@
       const totalPortfolio = Object.values(state.portfolio || {}).reduce((a, b) => a + b, 0);
       const totalResLevels = Object.values(state.researchLevels || {}).reduce((a, b) => a + b, 0);
 
+      const claimableQuests = getClaimableQuestsCount();
       const homeCards = [
         { id: 'banka',      title: 'Banka',       action: "switchTab('finans')" },
         { id: 'fabrika',    title: 'Fabrika',     action: "switchTab('fabrikalar')" },
@@ -3530,7 +3680,8 @@
         { id: 'sirketim',   title: 'Şirketim',    action: "switchTab('sirketim')" },
         { id: 'pazar',      title: 'Pazar Yeri',  action: "switchTab('pazar')" },
         { id: 'arge',       title: 'Ar-Ge',       action: "switchTab('arge')" },
-        { id: 'borsa',      title: 'Borsa',       action: "openBorsaModal()" }
+        { id: 'borsa',      title: 'Borsa',       action: "openBorsaModal()" },
+        { id: 'gorevler',   title: 'Görevler',    action: "switchTab('gorevler')", badge: claimableQuests }
       ];
 
       const fx = ensureFxMarket();
@@ -3564,11 +3715,12 @@
       el.innerHTML = `
         <div class="grid grid-cols-4 gap-2 sm:gap-2.5">
           ${homeCards.map(c => `
-            <button onclick="${c.action}" class="home-tile-btn bg-[#f2e4ca] hover:bg-[#ead7b7] border border-[#c4a67c] hover:border-emerald-500/60 rounded-2xl p-2.5 sm:p-3.5 text-center transition shadow-sm flex flex-col items-center justify-center gap-1.5 group min-w-0">
+            <button onclick="${c.action}" class="home-tile-btn relative bg-gradient-to-b from-[#f7ebd4] to-[#e9d5b2] hover:from-[#faefd9] hover:to-[#ecd9b8] border border-[#c4a67c] hover:border-emerald-500/70 rounded-2xl p-2.5 sm:p-3.5 text-center transition shadow-sm flex flex-col items-center justify-center gap-1.5 group min-w-0">
+              ${c.badge > 0 ? `<span class="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold flex items-center justify-center shadow ring-2 ring-[#f2e4ca]">${c.badge}</span>` : ''}
               <div class="flex items-center justify-center">
                 ${getHomeCardSVG(c.id)}
               </div>
-              <div class="font-bold text-[11px] sm:text-xs text-stone-900 truncate w-full text-center">${c.title}</div>
+              <div class="font-extrabold text-[11px] sm:text-xs text-stone-900 truncate w-full text-center">${c.title}</div>
             </button>
           `).join('')}
         </div>
@@ -3607,34 +3759,258 @@
       `;
     }
 
+    function claimTopRankReward() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (mpState.connected) {
+        apiFetchJson('/api/leaderboard/claim-reward', {
+          method: 'POST',
+          body: JSON.stringify({ player_id: getPlayerId() })
+        }).then(res => {
+          const cash = Number(res.cash || 0);
+          const xp = Number(res.xp || 0);
+          state.company.cash += cash;
+          state.lastRankRewardDate = today;
+          addXP(xp);
+          logTransaction('Sıralama Ödülü', `${res.rank}. Sıra Ödülü (${res.label})`, cash);
+          addBulletin(`Sıralama Ödülü: ${state.company.name}, #${res.rank} sıradaki başarısıyla ${fmtTL(cash)} ve +${xp} XP kazandı!`);
+          SoundFX.levelUp();
+          saveGame(true);
+          updateHUD();
+          syncCompanyToServer();
+          showToast(`#${res.rank} Sıralama Ödülü Alındı: +${fmtTL(cash)} ve +${xp} XP!`, 'success');
+          renderActiveTab();
+        }).catch(err => {
+          SoundFX.error();
+          showToast(err.message || 'Ödül alınamadı.', 'error');
+        });
+        return;
+      }
+
+      if (state.lastRankRewardDate === today) {
+        return showToast('Bugünkü sıralama ödülünüzü zaten aldınız.', 'info');
+      }
+      const netWorth = getNetWorth();
+      const ranking = [
+        { netWorth, isPlayer: true },
+        ...state.competitors
+      ].sort((a, b) => b.netWorth - a.netWorth);
+      const rank = ranking.findIndex(r => r.isPlayer) + 1;
+      if (rank > 3) {
+        SoundFX.error();
+        return showToast('Sıralama ödülü yalnızca ilk 3 sıradaki şirketlere verilir.', 'error');
+      }
+      const table = { 1: { cash: 100000, xp: 500 }, 2: { cash: 60000, xp: 300 }, 3: { cash: 35000, xp: 150 } };
+      const rw = table[rank];
+      state.lastRankRewardDate = today;
+      state.company.cash += rw.cash;
+      addXP(rw.xp);
+      logTransaction('Sıralama Ödülü', `${rank}. Sıra Günlük Ödülü`, rw.cash);
+      SoundFX.levelUp();
+      saveGame(true);
+      updateHUD();
+      showToast(`#${rank} Sıralama Ödülü Alındı: +${fmtTL(rw.cash)} ve +${rw.xp} XP!`, 'success');
+      renderActiveTab();
+    }
+
+    function openPlayerProfileModal(playerData) {
+      let p = playerData;
+      if (typeof p === 'string') {
+        try { p = JSON.parse(decodeURIComponent(p)); } catch (e) { p = null; }
+      }
+      if (!p) return;
+      let extra = {};
+      if (p.state_json) {
+        try { extra = typeof p.state_json === 'string' ? JSON.parse(p.state_json) : p.state_json; } catch (e) {}
+      }
+      const isMe = p.isPlayer || p.id === getPlayerId();
+      const lvl = isMe ? state.company.level : (p.level || 1);
+      const lakap = extra.title || getLevelTitle(lvl);
+      const avImg = isMe ? state.company.avatarImage : (extra.avatarImage || '');
+      const avEmoji = isMe ? (state.company.avatar || '🏢') : (extra.avatar || '🏢');
+      const rep = isMe ? state.company.reputation : (extra.reputation || 25);
+      const bCount = isMe
+        ? ((state.unlockedFactories?.length || 0) + (state.unlockedDukkans?.length || 0) + (state.unlockedMagazas?.length || 0) + (state.unlockedTarlas?.length || 0))
+        : (extra.buildingsCount || 1);
+      const tSales = isMe ? (state.questStats?.sales || 0) : (extra.totalSales || 0);
+      const nw = isMe ? getNetWorth() : Number(p.net_worth || p.netWorth || 0);
+      const uname = (isMe ? state.company.username : (p.username || 'oyuncu')).replace(/^#/, '');
+      const cname = isMe ? state.company.name : (p.name || 'Şirket');
+
+      openModal('Oyuncu Profil Bilgisi', `
+        <div class="space-y-4">
+          <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#e5d2b0] border border-[#b9986b]">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 border-2 border-[#b9986b] flex items-center justify-center text-3xl text-white overflow-hidden shrink-0 shadow-sm">
+              ${avImg ? `<img src="${avImg}" class="w-full h-full object-cover" />` : avEmoji}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <h3 class="text-base font-extrabold text-stone-900 truncate">${cname}</h3>
+                ${isMe ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Siz</span>` : ''}
+              </div>
+              <div class="text-xs font-bold text-stone-600">#${uname}</div>
+              <div class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-extrabold">
+                <span>👑 ${lakap}</span>
+                <span>• Sev. ${lvl}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-[#e5d2b0] border border-[#c4a67c]">
+              <div class="text-[10px] font-semibold text-stone-600">Net Şirket Değeri</div>
+              <div class="text-sm font-extrabold text-emerald-800 mt-0.5 tabular-nums">${fmtTL(nw)}</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#e5d2b0] border border-[#c4a67c]">
+              <div class="text-[10px] font-semibold text-stone-600">Ticari İtibar</div>
+              <div class="text-sm font-extrabold text-stone-900 mt-0.5 tabular-nums">${rep} / 100</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#e5d2b0] border border-[#c4a67c]">
+              <div class="text-[10px] font-semibold text-stone-600">Toplam İşletme</div>
+              <div class="text-sm font-extrabold text-stone-900 mt-0.5 tabular-nums">${bCount} tesis</div>
+            </div>
+            <div class="p-3 rounded-xl bg-[#e5d2b0] border border-[#c4a67c]">
+              <div class="text-[10px] font-semibold text-stone-600">Toplam Satış</div>
+              <div class="text-sm font-extrabold text-amber-800 mt-0.5 tabular-nums">${tSales} adet</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-end gap-2 pt-1">
+            ${isMe ? `<button onclick="closeModal(); openProfileModal();" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Profili Düzenle</button>` : ''}
+            <button onclick="closeModal(); state.marketTab='p2p'; switchTab('pazar');" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Oyuncu Pazarına Git</button>
+          </div>
+        </div>
+      `);
+    }
+
+    function renderQuests(el) {
+      ensureQuests();
+      const daily = DAILY_QUESTS_DEF;
+      const career = ONE_TIME_QUESTS;
+      const claimable = getClaimableQuestsCount();
+
+      const renderQuestCard = (q, isDaily) => {
+        const cur = Math.min(q.target, getQuestProgressValue(q, isDaily));
+        const pct = Math.min(100, Math.round((cur / q.target) * 100));
+        const claimed = isDaily ? state.dailyQuests.claimed.includes(q.id) : state.claimedQuests.includes(q.id);
+        const ready = !claimed && cur >= q.target;
+
+        return `
+          <div class="bg-[#f2e4ca] border ${ready ? 'border-emerald-500 ring-1 ring-emerald-500/30' : 'border-[#b9986b]'} rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-sm text-stone-900">${q.title}</div>
+                <div class="text-xs text-stone-600 mt-0.5">${q.desc}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${claimed ? 'bg-stone-200 text-stone-600' : ready ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-[#e5d2b0] text-stone-700 border border-[#c4a67c]'}">
+                ${claimed ? 'Alındı ✓' : ready ? 'Hazır!' : `${cur} / ${q.target}`}
+              </span>
+            </div>
+
+            <div class="w-full h-2.5 bg-[#dec9a4] border border-[#c4a67c] rounded-full overflow-hidden">
+              <div class="h-full ${claimed ? 'bg-stone-400' : 'bg-emerald-600'} transition-all duration-300 rounded-full" style="width:${pct}%"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#dec9a4]">
+              <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-300">+${fmtTL(q.cash)}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 border border-amber-300">+${q.xp} XP</span>
+              </div>
+              ${claimed ? `
+                <span class="text-xs font-bold text-stone-500">Tamamlandı</span>
+              ` : ready ? `
+                <button onclick="claimQuest('${q.id}', ${isDaily})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Ödülü Al</button>
+              ` : `
+                <span class="text-[11px] font-semibold text-stone-500">İlerleme %${pct}</span>
+              `}
+            </div>
+          </div>
+        `;
+      };
+
+      el.innerHTML = `
+        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-sm text-white shrink-0">
+              <i data-lucide="award" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-extrabold text-stone-900">Görevler & Ödüller</h2>
+              <p class="text-xs text-stone-600 mt-0.5">Günlük ve tek seferlik kariyer görevlerini tamamlayarak nakit ve XP kazanın.</p>
+            </div>
+          </div>
+          <span class="px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold">Alınabilir Ödül: ${claimable}</span>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
+              <i data-lucide="sun" class="w-4 h-4 text-amber-600"></i>
+              Günlük Görevler (${state.dailyQuests.date})
+            </h3>
+            <span class="text-[11px] font-semibold text-stone-600">Her gün yenilenir</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${daily.map(q => renderQuestCard(q, true)).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-3 pt-2">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
+              <i data-lucide="flag" class="w-4 h-4 text-emerald-700"></i>
+              Kariyer Görevleri (Tek Seferlik)
+            </h3>
+            <span class="text-[11px] font-semibold text-stone-600">${state.claimedQuests.length} / ${career.length} Tamamlandı</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${career.map(q => renderQuestCard(q, false)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
     function renderCompany(el) {
       const netWorth = getNetWorth();
       const myId = getPlayerId();
+      const myLakap = getLevelTitle(state.company.level);
       let ranking = [];
       const isOnlineRank = mpState.connected && Array.isArray(mpState.leaderboard) && mpState.leaderboard.length > 0;
       if (isOnlineRank) {
-        ranking = mpState.leaderboard.map(r => ({
-          id: r.id,
-          name: r.id === myId ? `${state.company.name} (Siz)` : r.name,
-          username: r.username || 'oyuncu',
-          level: r.id === myId ? state.company.level : (r.level || 1),
-          netWorth: r.id === myId ? netWorth : Number(r.net_worth || 0),
-          isPlayer: r.id === myId
-        }));
+        ranking = mpState.leaderboard.map(r => {
+          let extra = {};
+          try { extra = typeof r.state_json === 'string' ? JSON.parse(r.state_json) : (r.state_json || {}); } catch (e) {}
+          return {
+            id: r.id,
+            name: r.id === myId ? `${state.company.name} (Siz)` : r.name,
+            rawName: r.name,
+            username: r.username || 'oyuncu',
+            level: r.id === myId ? state.company.level : (r.level || 1),
+            lakap: extra.title || getLevelTitle(r.level || 1),
+            netWorth: r.id === myId ? netWorth : Number(r.net_worth || 0),
+            state_json: r.state_json,
+            isPlayer: r.id === myId
+          };
+        });
         if (!ranking.some(r => r.isPlayer)) {
-          ranking.push({ id: myId, name: state.company.name + ' (Siz)', username: state.company.username || 'oyuncu', level: state.company.level, netWorth, isPlayer: true });
+          ranking.push({ id: myId, name: state.company.name + ' (Siz)', username: state.company.username || 'oyuncu', level: state.company.level, lakap: myLakap, netWorth, isPlayer: true });
         }
         ranking.sort((a, b) => b.netWorth - a.netWorth);
       } else {
         ranking = [
-          { name: state.company.name + ' (Siz)', username: state.company.username || 'oyuncu', level: state.company.level, netWorth, isPlayer: true },
-          ...state.competitors
+          { id: myId, name: state.company.name + ' (Siz)', username: state.company.username || 'oyuncu', level: state.company.level, lakap: myLakap, netWorth, isPlayer: true },
+          ...state.competitors.map((c, idx) => ({ id: 'npc-' + idx, name: c.name, username: 'holding', level: 4 - idx, lakap: getLevelTitle(Math.max(2, 5 - idx)), netWorth: c.netWorth, isPlayer: false }))
         ].sort((a, b) => b.netWorth - a.netWorth);
       }
       const myRank = ranking.findIndex(r => r.isPlayer) + 1;
       const ownedReCount = (state.realEstate || []).length;
       const rentedReCount = REAL_ESTATE_LIST.filter(re => state.realEstateTimers?.[re.id]?.rented).length;
       const xpPct = Math.min(100, Math.round((state.company.xp / state.company.xpNext) * 100));
+      const today = new Date().toISOString().slice(0, 10);
+      const canClaimTop3 = myRank >= 1 && myRank <= 3 && state.lastRankRewardDate !== today;
+
+      const recentPlayers = (mpState.connected && Array.isArray(mpState.recentCompanies) && mpState.recentCompanies.length > 0)
+        ? mpState.recentCompanies
+        : ranking.slice(0, 4);
 
       el.innerHTML = `
         <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
@@ -3644,19 +4020,22 @@
                 <i data-lucide="briefcase" class="w-5 h-5"></i>
               </div>
               <div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                   <h2 class="text-lg font-extrabold text-stone-900">${state.company.name}</h2>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 text-[11px] font-bold">Seviye ${state.company.level}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 text-[11px] font-bold">Seviye ${state.company.level} • ${myLakap}</span>
                 </div>
-                <p class="text-xs text-stone-600 mt-0.5">Ticaret & Sanayi Holdingi • Piyasa Sıralaması: <strong class="text-emerald-700">#${myRank}</strong></p>
+                <p class="text-xs text-stone-600 mt-0.5">#${(state.company.username || 'oyuncu').replace(/^#/, '')} • Piyasa Sıralaması: <strong class="text-emerald-700">#${myRank}</strong></p>
               </div>
             </div>
-            <span class="px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold">İtibar: ${state.company.reputation} / 100</span>
+            <div class="flex items-center gap-2">
+              <button onclick="openPlayerProfileModal({ id: '${myId}', isPlayer: true })" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Profil Kartım</button>
+              <span class="px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold">İtibar: ${state.company.reputation} / 100</span>
+            </div>
           </div>
 
           <div class="space-y-1.5">
             <div class="flex justify-between text-xs">
-              <span class="font-semibold text-stone-700">Seviye İlerlemesi</span>
+              <span class="font-semibold text-stone-700">Seviye İlerlemesi (${myLakap})</span>
               <span class="font-extrabold text-stone-900 tabular-nums">${state.company.xp} / ${state.company.xpNext} XP (%${xpPct})</span>
             </div>
             <div class="w-full h-2.5 bg-[#dec9a4] border border-[#c4a67c] rounded-full overflow-hidden">
@@ -3680,6 +4059,68 @@
           </div>
         </div>
 
+        <!-- İlk 3 Sıralama Ödülleri & Yeni Gelen Şirketler -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
+                <i data-lucide="crown" class="w-4 h-4 text-amber-600"></i>
+                İlk 3 Sıralama Ödülleri (Günlük)
+              </h3>
+              ${canClaimTop3
+                ? `<button onclick="claimTopRankReward()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">#${myRank} Ödülünü Al</button>`
+                : `<span class="text-[11px] font-bold text-stone-600">${myRank <= 3 ? 'Bugünkü ödül alındı ✓' : 'İlk 3 sıraya girin'}</span>`
+              }
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="p-2.5 rounded-xl bg-amber-100/80 border border-amber-300">
+                <div class="text-base">🥇 1.</div>
+                <div class="font-extrabold text-amber-900 mt-0.5">₺100.000</div>
+                <div class="text-[10px] font-bold text-amber-700">+500 XP</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-stone-200/80 border border-stone-300">
+                <div class="text-base">🥈 2.</div>
+                <div class="font-extrabold text-stone-900 mt-0.5">₺60.000</div>
+                <div class="text-[10px] font-bold text-stone-700">+300 XP</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-orange-100/80 border border-orange-300">
+                <div class="text-base">🥉 3.</div>
+                <div class="font-extrabold text-orange-900 mt-0.5">₺35.000</div>
+                <div class="text-[10px] font-bold text-orange-700">+150 XP</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
+                <i data-lucide="users" class="w-4 h-4 text-sky-700"></i>
+                Yeni Gelen Şirketler
+              </h3>
+              <span class="text-[11px] text-stone-500">Profili görmek için dokunun</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
+              ${recentPlayers.map(rp => {
+                let extra = {};
+                try { extra = typeof rp.state_json === 'string' ? JSON.parse(rp.state_json) : (rp.state_json || {}); } catch (e) {}
+                const rName = rp.rawName || rp.name || 'Şirket';
+                const rUser = (rp.username || 'oyuncu').replace(/^#/, '');
+                const rLakap = rp.lakap || extra.title || getLevelTitle(rp.level || 1);
+                const payload = encodeURIComponent(JSON.stringify(rp));
+                return `
+                  <button type="button" onclick="openPlayerProfileModal('${payload}')" class="player-card-btn text-left p-2.5 rounded-xl bg-[#e5d2b0] hover:bg-[#ead7b7] border border-[#b9986b] flex items-center gap-2.5 transition">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center text-base shrink-0">${extra.avatar || '🏢'}</div>
+                    <div class="min-w-0 flex-1">
+                      <div class="font-extrabold text-xs text-stone-900 truncate">${rName}</div>
+                      <div class="text-[10px] text-stone-600 truncate">#${rUser} • ${rLakap}</div>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3690,24 +4131,26 @@
               <div class="flex items-center gap-1.5">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOnlineRank ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">${isOnlineRank ? '🟢 Çevrimiçi' : '🟡 Çevrimdışı'}</span>
                 ${isOnlineRank
-                  ? `<button onclick="fetchLeaderboard(false)" class="px-2 py-1 rounded-lg bg-[#e5d2b0] border border-[#b9986b] text-[10px] font-bold text-stone-800">Yenile</button>`
-                  : `<button onclick="openProfileModal()" class="px-2 py-1 rounded-lg bg-sky-600 text-white text-[10px] font-bold">Sunucu Bağla</button>`
+                  ? `<button onclick="fetchLeaderboard(false)" class="bg-[#e5d2b0] border border-[#b9986b] text-stone-800 text-[10px] font-bold">Yenile</button>`
+                  : `<button onclick="openProfileModal()" class="bg-sky-600 text-white text-[10px] font-bold">Sunucu Bağla</button>`
                 }
               </div>
             </div>
             <div class="space-y-2">
-              ${ranking.map((r, i) => `
-                <div class="flex items-center justify-between p-3 rounded-xl border text-xs transition ${r.isPlayer ? 'bg-emerald-50 border-emerald-500/50 shadow-sm' : 'bg-[#e5d2b0] border-[#c4a67c]'}">
+              ${ranking.map((r, i) => {
+                const payload = encodeURIComponent(JSON.stringify(r));
+                return `
+                <button type="button" onclick="openPlayerProfileModal('${payload}')" class="player-card-btn w-full text-left flex items-center justify-between p-3 rounded-xl border text-xs transition ${r.isPlayer ? 'bg-emerald-50 border-emerald-500/50 shadow-sm' : 'bg-[#e5d2b0] hover:bg-[#ead7b7] border-[#c4a67c]'}">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-6 h-6 rounded-lg flex items-center justify-center font-extrabold text-[11px] shrink-0 ${i === 0 ? 'bg-amber-500 text-white' : r.isPlayer ? 'bg-emerald-600 text-white' : 'bg-[#f2e4ca] text-stone-700 border border-[#b9986b]'}">${i+1}</span>
+                    <span class="w-6 h-6 rounded-lg flex items-center justify-center font-extrabold text-[11px] shrink-0 ${i === 0 ? 'bg-amber-500 text-white' : i === 1 ? 'bg-stone-500 text-white' : i === 2 ? 'bg-orange-600 text-white' : r.isPlayer ? 'bg-emerald-600 text-white' : 'bg-[#f2e4ca] text-stone-700 border border-[#b9986b]'}">${i+1}</span>
                     <div class="min-w-0">
                       <div class="font-bold truncate ${r.isPlayer ? 'text-emerald-800' : 'text-stone-900'}">${r.name}</div>
-                      ${r.username ? `<div class="text-[10px] text-stone-500 truncate">#${r.username} • Sev. ${r.level || 1}</div>` : ''}
+                      <div class="text-[10px] text-stone-500 truncate">#${(r.username || 'oyuncu').replace(/^#/, '')} • ${r.lakap || getLevelTitle(r.level || 1)} (Sev. ${r.level || 1})</div>
                     </div>
                   </div>
                   <span class="font-extrabold tabular-nums text-stone-900 shrink-0">${fmtTL(r.netWorth)}</span>
-                </div>
-              `).join('')}
+                </button>
+              `}).join('')}
             </div>
           </div>
 
@@ -3734,22 +4177,21 @@
                           <div class="font-extrabold text-sm text-stone-900 truncate">${re.name}</div>
                           <span class="px-2 py-0.5 rounded-md bg-[#e5d2b0] border border-[#c4a67c] text-[10px] font-semibold text-stone-700 shrink-0">${re.type}</span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5 mt-1.5 text-xs">
-                          <span class="text-emerald-700 font-bold">Günlük Kira: ${fmtTL(re.dailyRent)}</span>
-                          <span class="text-stone-700 font-semibold">Fiyat: ${fmtTL(re.cost)}</span>
-                        </div>
+                        <p class="text-[11px] text-stone-600 mt-0.5">${re.desc}</p>
+                        <div class="text-xs font-bold text-emerald-700 mt-1">Kira Geliri: ${fmtTL(re.dailyRent)}</div>
                       </div>
                     </div>
-                    <div class="flex items-center justify-between pt-2.5 border-t border-[#dec9a4]">
-                      ${isRented
-                        ? `<span class="text-xs font-semibold text-amber-800">Sonraki Kira: <span class="re-countdown tabular-nums font-bold" data-re="${re.id}">${formatRemainingMs(remMs)}</span></span>
-                           <span class="px-3 py-1 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold">Kirada</span>`
-                        : owned
-                        ? `<span class="text-xs text-stone-600">Kiraya hazır mülk</span>
-                           <button onclick="rentOutRealEstate('${re.id}')" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">Kirala</button>`
-                        : `<span class="text-xs text-stone-500">Satılık Mülk</span>
-                           <button onclick="buyRealEstate('${re.id}')" class="px-4 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-sm transition">Satın Al</button>`
-                      }
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#dec9a4]">
+                      ${!owned ? `
+                        <span class="text-xs font-extrabold text-stone-900">Fiyat: ${fmtTL(re.cost)}</span>
+                        <button onclick="buyRealEstate('${re.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Satın Al</button>
+                      ` : isRented ? `
+                        <span class="text-xs font-bold text-emerald-700">Kiracıda • <span class="re-countdown tabular-nums" data-re="${re.id}">${formatRemainingMs(remMs)}</span></span>
+                        <span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-[11px] font-bold">Aktif Kira</span>
+                      ` : `
+                        <span class="text-xs font-bold text-amber-800">Boşta • Kiracı Bekliyor</span>
+                        <button onclick="rentOutRealEstate('${re.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Kiraya Ver</button>
+                      `}
                     </div>
                   </div>
                 `;
@@ -3758,221 +4200,7 @@
           </div>
         </div>
       `;
-      if (window.lucide) lucide.createIcons();
     }
-
-    function renderFactories(el) {
-      state.unlockedFactories = state.unlockedFactories || [];
-      const openCount = state.unlockedFactories.length;
-      const totalCount = FACTORY_CATALOG.length;
-
-      el.innerHTML = `
-        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-orange-600 to-amber-700 flex items-center justify-center shadow-sm text-white shrink-0">
-              <i data-lucide="factory" class="w-5 h-5"></i>
-            </div>
-            <div>
-              <div class="flex items-center gap-2">
-                <h2 class="text-lg font-extrabold text-stone-900">Fabrikalar</h2>
-                <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 text-[11px] font-bold">${openCount} / ${totalCount} Açık</span>
-              </div>
-              <p class="text-xs text-stone-600 mt-0.5">Üretim tesislerini açarak hammadde işleyin ve yüksek kârlı ürünler üretin.</p>
-            </div>
-          </div>
-          <button onclick="switchTab('depolar')" class="px-3.5 py-2 rounded-xl bg-[#e5d2b0] hover:bg-[#d6be96] border border-[#b9986b] text-stone-800 text-xs font-bold transition">Depoyu Gör</button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          ${FACTORY_CATALOG.map(fac => {
-            const isOpen = state.unlockedFactories.includes(fac.id);
-            const item = ITEMS[fac.itemId];
-            const recTxt = (!fac.freeRecipe && item?.recipe)
-              ? Object.entries(item.recipe).map(([m, q]) => `${ITEMS[m].name} x${q} (Stok: ${state.inventory[m]||0})`).join(' + ')
-              : 'Hammadde gerektirmez';
-            return `
-              <div class="bg-[#f2e4ca] border ${isOpen ? 'border-emerald-500/60' : 'border-[#b9986b]'} rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="relative">
-                    ${getBuildingVisualSVG('fabrika', fac.accent, fac.style)}
-                    <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow ${isOpen ? 'bg-emerald-600 text-white' : 'bg-stone-800/85 text-amber-200'}">
-                      ${isOpen ? 'Aktif Tesis' : 'Kilitli'}
-                    </span>
-                  </div>
-                  <div class="p-4 space-y-2">
-                    <div class="flex items-start justify-between gap-2">
-                      <h3 class="font-extrabold text-base text-stone-900">${fac.name}</h3>
-                      <span class="px-2 py-0.5 rounded-md bg-[#e5d2b0] border border-[#c4a67c] text-[10px] font-bold text-stone-700 shrink-0">+${fac.yield} birim</span>
-                    </div>
-                    <p class="text-xs text-stone-600">${fac.desc}</p>
-                    <div class="p-2.5 rounded-xl bg-[#e5d2b0] border border-[#c4a67c] space-y-1 text-xs">
-                      <div class="text-stone-800">Çıktı: <strong>${item.icon} ${item.name}</strong></div>
-                      <div class="text-[11px] text-amber-800 font-medium">Gereken: ${recTxt}</div>
-                    </div>
-                  </div>
-                </div>
-                <div class="px-4 py-3 bg-[#e5d2b0] border-t border-[#c4a67c] flex items-center justify-between gap-2">
-                  ${isOpen ? `
-                    <div class="flex flex-wrap gap-1.5">
-                      <button onclick="produceFromCatalogFactory('${fac.id}')" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-sm transition">1 Parti Üret</button>
-                      ${!fac.freeRecipe ? `<button onclick="buyRecipeMaterials('${fac.itemId}')" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-sm transition">Hammadde Al</button>` : ''}
-                    </div>
-                    <span class="text-[11px] font-bold text-emerald-700">Hazır</span>
-                  ` : `
-                    <button onclick="unlockCatalogFactory('${fac.id}')" class="px-4 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-bold shadow-sm transition">Fabrikayı Aç</button>
-                    <span class="text-sm font-extrabold text-stone-900 tabular-nums">${fmtTL(fac.cost)}</span>
-                  `}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderShopGrid(el, kind) {
-      processRealTimeShelves();
-      const cat = kind === 'dukkan' ? DUKKAN_CATALOG : MAGAZA_CATALOG;
-      const listKey = kind === 'dukkan' ? 'unlockedDukkans' : 'unlockedMagazas';
-      state[listKey] = state[listKey] || (kind === 'dukkan' ? ['duk-bakkal'] : []);
-      const title = kind === 'dukkan' ? 'Dükkanlarım' : 'Mağazalar';
-      const iconName = kind === 'dukkan' ? 'shopping-bag' : 'store';
-      const openCount = state[listKey].length;
-
-      let totalOpenShelves = 0;
-      let totalMaxShelves = 0;
-      let totalActiveStock = 0;
-      let totalExpectedRev = 0;
-      cat.forEach(item => {
-        const maxSh = (item.shelfCosts || [0,0,0,0,0,0,0]).length;
-        totalMaxShelves += maxSh;
-        if (state[listKey].includes(item.id)) {
-          const sh = ensureShopShelves(item.id);
-          totalOpenShelves += sh.openCount || 1;
-          (sh.slots || []).forEach(sl => {
-            if (sl && sl.itemId && sl.qty > 0) {
-              totalActiveStock += sl.qty;
-              totalExpectedRev += sl.qty * (sl.price || 0);
-            }
-          });
-        }
-      });
-
-      el.innerHTML = `
-        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center shadow-sm text-white shrink-0">
-                <i data-lucide="${iconName}" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <h2 class="text-lg font-extrabold text-stone-900">${title}</h2>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 text-[11px] font-bold">${openCount} / ${cat.length} Açık</span>
-                </div>
-                <p class="text-xs text-stone-600 mt-0.5">Perakende satış noktalarınızı yönetin, 7 raflı vitrinleri doldurun ve sürekli gelir kazanın.</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="switchTab('depolar')" class="bg-[#e5d2b0] hover:bg-[#d6be96] border border-[#b9986b] text-stone-800 font-bold">Stokları Gör</button>
-              <button onclick="switchTab('pazar')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Pazaryeri</button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
-              <div class="text-[10px] font-semibold text-stone-600">Açık İşletme</div>
-              <div class="text-sm font-extrabold text-stone-900 tabular-nums mt-0.5">${openCount} / ${cat.length}</div>
-            </div>
-            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
-              <div class="text-[10px] font-semibold text-stone-600">Açık Raf</div>
-              <div class="text-sm font-extrabold text-amber-800 tabular-nums mt-0.5">${totalOpenShelves} / ${totalMaxShelves}</div>
-            </div>
-            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
-              <div class="text-[10px] font-semibold text-stone-600">Raftaki Ürün</div>
-              <div class="text-sm font-extrabold text-stone-900 tabular-nums mt-0.5">${totalActiveStock.toLocaleString('tr-TR')} adet</div>
-            </div>
-            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
-              <div class="text-[10px] font-semibold text-stone-600">Beklenen Ciro</div>
-              <div class="text-sm font-extrabold text-emerald-700 tabular-nums mt-0.5">${fmtTL(totalExpectedRev)}</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          ${cat.map(item => {
-            const isOpen = state[listKey].includes(item.id);
-            const shelves = ensureShopShelves(item.id);
-            const maxShelves = (item.shelfCosts || [0,0,0,0,0,0,0]).length;
-            const activeSlots = (shelves.slots || []).filter(s => s && s.itemId && s.qty > 0);
-            const shopRev = activeSlots.reduce((sum, s) => sum + s.qty * (s.price || 0), 0);
-            const slotBars = Array.from({ length: maxShelves }, (_, idx) => {
-              const sl = shelves.slots?.[idx];
-              const isUnlocked = idx < (shelves.openCount || 1);
-              const isFilled = isUnlocked && sl && sl.itemId && sl.qty > 0;
-              return `<span title="Raf #${idx+1}: ${isFilled ? ITEMS[sl.itemId]?.name + ' (' + sl.qty + ')' : isUnlocked ? 'Boş' : 'Kilitli'}" class="h-2 flex-1 rounded-full ${isFilled ? 'bg-emerald-600' : isUnlocked ? 'bg-amber-300 border border-amber-500/50' : 'bg-[#d6be96]'}"></span>`;
-            }).join('');
-
-            const previewPills = activeSlots.slice(0, 3).map(sl => {
-              const it = ITEMS[sl.itemId];
-              return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-300 text-[10px] font-bold text-emerald-800">${it?.icon || '📦'} ${sl.qty}</span>`;
-            }).join('');
-
-            return `
-              <div class="bg-[#f2e4ca] border ${isOpen ? 'border-emerald-500/60' : 'border-[#b9986b]'} rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
-                <div>
-                  <div class="relative overflow-hidden">
-                    ${getBuildingVisualSVG(kind, item.accent, item.type)}
-                    <div class="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-stone-900/35 to-transparent pointer-events-none"></div>
-                    <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-stone-900/75 text-amber-100 text-[10px] font-bold backdrop-blur-sm">
-                      ${kind === 'dukkan' ? 'Perakende Dükkan' : 'Büyük Mağaza'}
-                    </span>
-                    <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full text-[11px] font-bold shadow ${isOpen ? 'bg-emerald-600 text-white' : 'bg-stone-800/85 text-amber-200'}">
-                      ${isOpen ? `Açık • ${shelves.openCount}/${maxShelves} Raf` : 'Kilitli'}
-                    </span>
-                  </div>
-                  <div class="p-4 space-y-2.5">
-                    <div class="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 class="font-extrabold text-base text-stone-900 leading-tight">${item.name}</h3>
-                        <p class="text-xs text-stone-600 mt-0.5">${item.desc}</p>
-                      </div>
-                      ${isOpen ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 text-[10px] font-bold shrink-0">${activeSlots.length} Dolu</span>` : ''}
-                    </div>
-                    ${isOpen ? `
-                      <div class="space-y-1.5 pt-1">
-                        <div class="flex items-center justify-between text-[11px]">
-                          <span class="text-stone-600 font-semibold">7 Raflı Vitrin Durumu</span>
-                          <span class="font-bold text-emerald-700">${shopRev > 0 ? `Ciro: ${fmtTL(shopRev)}` : `${shelves.openCount}/${maxShelves} Açık`}</span>
-                        </div>
-                        <div class="flex items-center gap-1">${slotBars}</div>
-                        <div class="flex flex-wrap items-center gap-1 pt-1">
-                          ${activeSlots.length ? previewPills : '<span class="text-[11px] text-stone-500">Raflar boş — ürün yerleştirip satışa başlayın.</span>'}
-                        </div>
-                      </div>
-                    ` : ''}
-                  </div>
-                </div>
-                <div class="px-4 py-3 bg-[#e5d2b0] border-t border-[#c4a67c] flex items-center justify-between gap-2">
-                  ${isOpen ? `
-                    <button onclick="openShopShelvesModal('${kind}', '${item.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold">Rafları Yönet & Sat</button>
-                    <span class="text-xs font-bold text-emerald-700">${item.starter ? 'Başlangıç Hediyesi' : 'Aktif İşletme'}</span>
-                  ` : `
-                    <button onclick="unlockShop('${kind}', '${item.id}')" class="bg-sky-600 hover:bg-sky-500 text-white font-bold">Aç / Satın Al</button>
-                    <span class="text-sm font-extrabold text-stone-900 tabular-nums">${fmtTL(item.cost)}</span>
-                  `}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderDukkans(el) { renderShopGrid(el, 'dukkan'); }
-    function renderStores(el) { renderShopGrid(el, 'magaza'); }
 
     function renderUretim(el) {
       processRealTimeTarlas();
@@ -4462,7 +4690,8 @@
           state.purchasedInventory[itemId] = (state.purchasedInventory[itemId] || 0) + gotQty;
           state.inventory[itemId] = (state.inventory[itemId] || 0) + gotQty;
           logTransaction('Oyuncu Pazarı (Online)', `${l.sellerName}: ${gotQty} ${ITEMS[itemId]?.name || itemId} alındı`, -paid);
-          addXP(12);
+          addXP(15);
+          trackQuest('buys', 1);
           SoundFX.cash();
           saveGame(true);
           updateHUD();
@@ -4505,7 +4734,8 @@
       if (l.qty <= 0) list.splice(idx, 1);
 
       logTransaction('Oyuncu Pazarı', `${l.sellerName}: ${buyQty} ${ITEMS[l.itemId].name} alındı`, -totalCost);
-      addXP(10);
+      addXP(12);
+      trackQuest('buys', 1);
       SoundFX.cash();
       saveGame(true);
       updateHUD();

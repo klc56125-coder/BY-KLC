@@ -43,6 +43,15 @@ db.serialize(() => {
     qty INTEGER NOT NULL,
     created_at INTEGER NOT NULL
   )`);
+  db.run(`CREATE TABLE IF NOT EXISTS rank_rewards (
+    player_id TEXT NOT NULL,
+    reward_date TEXT NOT NULL,
+    rank INTEGER NOT NULL,
+    amount REAL NOT NULL,
+    xp INTEGER NOT NULL,
+    claimed_at INTEGER NOT NULL,
+    PRIMARY KEY (player_id, reward_date)
+  )`);
 });
 
 module.exports = db;

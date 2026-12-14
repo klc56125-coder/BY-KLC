@@ -52,6 +52,22 @@ db.serialize(() => {
     claimed_at INTEGER NOT NULL,
     PRIMARY KEY (player_id, reward_date)
   )`);
+  db.run(`CREATE TABLE IF NOT EXISTS messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    room_id TEXT NOT NULL,
+    sender_id TEXT NOT NULL,
+    sender_name TEXT NOT NULL,
+    sender_title TEXT DEFAULT '',
+    text TEXT NOT NULL,
+    created_at INTEGER NOT NULL
+  )`);
+
+  db.run(`CREATE TABLE IF NOT EXISTS weekly_rank_streaks (
+    player_id TEXT PRIMARY KEY,
+    streak_days INTEGER DEFAULT 0,
+    last_checked_day TEXT DEFAULT '',
+    last_reward_at INTEGER DEFAULT 0
+  )`);
 });
 
 module.exports = db;

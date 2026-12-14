@@ -981,7 +981,11 @@
       leaderboard: null,
       p2pListings: null,
       socket: null,
-      connecting: false
+      connecting: false,
+      chatRoom: { type: 'global', roomId: 'global', title: 'Genel Sohbet' },
+      chatMessages: [],
+      dmThreads: [],
+      weeklyStreak: { inTop3: false, rank: 0, streakDays: 0 }
     };
 
     function getPlayerId() {
@@ -1043,6 +1047,19 @@
             if (data && data.seller_id === getPlayerId()) pollP2PPayouts();
           });
           sock.on('leaderboard:update', () => fetchLeaderboard(true));
+          sock.on('chat:message', (msg) => {
+            if (!msg || !msg.room_id) return;
+            const myId = getPlayerId();
+            if (msg.room_id.startsWith('dm:') && !msg.room_id.slice(3).split(':').includes(myId)) return;
+            if (state.activeTab === 'mesajlar' && mpState.chatRoom && mpState.chatRoom.roomId === msg.room_id) {
+              if (!mpState.chatMessages.some(m => m.id === msg.id)) {
+                mpState.chatMessages.push(msg);
+                renderChatMessagesList();
+              }
+            } else if (msg.room_id.startsWith('dm:') && msg.sender_id !== myId) {
+              showToast(`Yeni özel mesaj: ${msg.sender_name}`, 'info');
+            }
+          });
         } catch (e) {}
       };
       if (typeof io === 'function') {
@@ -1075,7 +1092,7 @@
           initMultiplayerSocket(url);
           await syncCompanyToServer();
           await pollP2PPayouts();
-          await Promise.all([fetchLeaderboard(true), fetchP2PListings(true)]);
+          await Promise.all([fetchLeaderboard(true), fetchP2PListings(true), checkWeeklyTop3Reward()]);
           if (!silent) showToast('Çok oyunculu sunucuya bağlanıldı!', 'success');
           if (state.activeTab === 'sirketim' || state.activeTab === 'pazar' || state.activeTab === 'ayarlar') renderActiveTab();
           return true;
@@ -1300,6 +1317,170 @@
     function logTransaction(type, desc, amount) {
       state.transactions.unshift({ id: uid('tx'), day: state.day, type, desc, amount });
       if (state.transactions.length > 60) state.transactions.pop();
+    }
+
+    async function checkWeeklyTop3Reward() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (mpState.connected) {
+        try {
+          const data = await apiFetchJson('/api/leaderboard/weekly-check', {
+            method: 'POST',
+            body: JSON.stringify({ player_id: getPlayerId() })
+          });
+          if (data && data.ok) {
+            mpState.weeklyStreak = {
+              inTop3: Boolean(data.inTop3),
+              rank: Number(data.rank || 0),
+              streakDays: Number(data.streakDays || 0)
+            };
+            if (data.reward && data.reward.cash) {
+              const rw = data.reward;
+              state.company.cash += Number(rw.cash);
+              addXP(Number(rw.xp || 0));
+              logTransaction('Haftalık Sıralama Ödülü', `${rw.rank}. Sıra (7 Günlük Seri)`, rw.cash);
+              addBulletin(`Haftalık Şampiyonluk: ${state.company.name}, 1 hafta boyunca ilk 3'te kalarak ${fmtTL(rw.cash)} ve +${rw.xp} XP otomatik ödül kazandı!`);
+              addNotification(`Tebrikler! 7 gün boyunca ilk 3'te kaldığınız için ${fmtTL(rw.cash)} + ${rw.xp} XP kazandınız!`);
+              SoundFX.levelUp();
+              saveGame(true);
+              updateHUD();
+              showToast(`Haftalık İlk 3 Ödülü: +${fmtTL(rw.cash)} ve +${rw.xp} XP!`, 'success');
+              syncCompanyToServer();
+            }
+          }
+        } catch (e) {}
+        return;
+      }
+
+      // Çevrimdışı yerel haftalık ilk 3 takibi
+      state.weeklyTop3 = state.weeklyTop3 || { streakDays: 0, lastDay: '', lastRewardAt: 0 };
+      const netWorth = getNetWorth();
+      const ranking = [{ netWorth, isPlayer: true }, ...state.competitors].sort((a, b) => b.netWorth - a.netWorth);
+      const rank = ranking.findIndex(r => r.isPlayer) + 1;
+      if (rank <= 3) {
+        if (state.weeklyTop3.lastDay !== today) {
+          state.weeklyTop3.streakDays = Math.min(7, (state.weeklyTop3.streakDays || 0) + 1);
+          state.weeklyTop3.lastDay = today;
+        }
+        mpState.weeklyStreak = { inTop3: true, rank, streakDays: state.weeklyTop3.streakDays };
+        if (state.weeklyTop3.streakDays >= 7 && (Date.now() - (state.weeklyTop3.lastRewardAt || 0)) >= 6 * 24 * 60 * 60 * 1000) {
+          const tbl = { 1: { cash: 250000, xp: 1000 }, 2: { cash: 150000, xp: 600 }, 3: { cash: 90000, xp: 350 } };
+          const rw = tbl[rank];
+          state.company.cash += rw.cash;
+          addXP(rw.xp);
+          state.weeklyTop3.lastRewardAt = Date.now();
+          state.weeklyTop3.streakDays = 0;
+          logTransaction('Haftalık Sıralama Ödülü', `${rank}. Sıra (7 Günlük Seri)`, rw.cash);
+          SoundFX.levelUp();
+          saveGame(true);
+          updateHUD();
+          showToast(`Haftalık İlk 3 Ödülü: +${fmtTL(rw.cash)} ve +${rw.xp} XP!`, 'success');
+        }
+      } else {
+        state.weeklyTop3.streakDays = 0;
+        state.weeklyTop3.lastDay = today;
+        mpState.weeklyStreak = { inTop3: false, rank, streakDays: 0 };
+      }
+    }
+
+    function openGlobalChat() {
+      mpState.chatRoom = { type: 'global', roomId: 'global', title: 'Genel Sohbet' };
+      switchTab('mesajlar');
+    }
+
+    function openPrivateChat(targetId, targetName, targetTitle) {
+      const myId = getPlayerId();
+      if (!targetId || targetId === myId) return openGlobalChat();
+      const pair = [myId, targetId].sort().join(':');
+      mpState.chatRoom = {
+        type: 'dm',
+        roomId: 'dm:' + pair,
+        targetId,
+        title: `${targetName}${targetTitle ? ' • ' + targetTitle : ''}`
+      };
+      closeModal();
+      switchTab('mesajlar');
+    }
+
+    async function loadChatMessages() {
+      if (!mpState.connected || !mpState.chatRoom) return;
+      try {
+        const roomId = mpState.chatRoom.roomId || 'global';
+        const data = await apiFetchJson('/api/messages?room_id=' + encodeURIComponent(roomId) + '&player_id=' + encodeURIComponent(getPlayerId()));
+        if (data && data.ok) {
+          mpState.chatMessages = data.messages || [];
+          renderChatMessagesList();
+        }
+      } catch (e) {}
+      try {
+        const tData = await apiFetchJson('/api/dm-threads/' + encodeURIComponent(getPlayerId()));
+        if (tData && tData.ok) {
+          mpState.dmThreads = tData.threads || [];
+        }
+      } catch (e) {}
+    }
+
+    function renderChatMessagesList() {
+      const box = document.getElementById('chat-messages-box');
+      if (!box) return;
+      const myId = getPlayerId();
+      const msgs = mpState.chatMessages || [];
+      if (!mpState.connected) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-stone-600">Canlı mesajlaşma için sunucuya bağlanılıyor...</div>`;
+        return;
+      }
+      if (msgs.length === 0) {
+        box.innerHTML = `<div class="p-6 text-center text-xs text-stone-500">Henüz mesaj yok. İlk mesajı siz gönderin!</div>`;
+        return;
+      }
+      box.innerHTML = msgs.map(m => {
+        const mine = m.sender_id === myId;
+        const dt = new Date(m.created_at || Date.now());
+        const hm = dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        return `
+          <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[82%] rounded-2xl px-3.5 py-2 shadow-sm border ${mine ? 'bg-teal-600 text-white border-teal-700 rounded-br-sm' : 'bg-[#f7ebd4] text-stone-900 border-[#c4a67c] rounded-bl-sm'}">
+              ${!mine ? `<div class="text-[10px] font-extrabold text-teal-800 mb-0.5">${m.sender_name}${m.sender_title ? ` <span class="font-semibold text-stone-500">• ${m.sender_title}</span>` : ''}</div>` : ''}
+              <div class="text-xs leading-relaxed break-words">${String(m.text || '').replace(/</g, '&lt;')}</div>
+              <div class="text-[9px] text-right mt-0.5 ${mine ? 'text-teal-100' : 'text-stone-500'}">${hm}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage() {
+      const inp = document.getElementById('chat-input');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+      if (!mpState.connected) {
+        SoundFX.error();
+        return showToast('Mesaj göndermek için sunucu bağlantısı gerekiyor.', 'error');
+      }
+      inp.value = '';
+      try {
+        const roomId = mpState.chatRoom?.roomId || 'global';
+        const res = await apiFetchJson('/api/messages', {
+          method: 'POST',
+          body: JSON.stringify({
+            room_id: roomId,
+            sender_id: getPlayerId(),
+            sender_name: `${state.company.name} (#${(state.company.username || 'oyuncu').replace(/^#/, '')})`,
+            sender_title: getLevelTitle(state.company.level),
+            text
+          })
+        });
+        if (res && res.ok && res.message) {
+          if (!mpState.chatMessages.some(m => m.id === res.message.id)) {
+            mpState.chatMessages.push(res.message);
+            renderChatMessagesList();
+          }
+          SoundFX.click();
+        }
+      } catch (e) {
+        SoundFX.error();
+        showToast('Mesaj gönderilemedi: ' + (e.message || 'Hata'), 'error');
+      }
     }
 
     const LEVEL_TITLES = [
@@ -3171,17 +3352,7 @@
             </label>
           </div>
 
-          <div class="p-3.5 rounded-2xl bg-[#e5d2b0] border border-[#b9986b] space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <div class="text-xs font-extrabold text-stone-900">Çok Oyunculu Sunucu (APK / Online)</div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${mpState.connected ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">${mpState.connected ? '🟢 Bağlı' : '⚪ Çevrimdışı'}</span>
-            </div>
-            <div class="flex gap-2">
-              <input id="profile-server-url" type="url" value="${state.settings.serverUrl || DEFAULT_MP_SERVER_URL}" placeholder="https://sunucu-adresiniz.com" class="flex-1 bg-[#f2e4ca] border border-[#b9986b] rounded-xl px-3 py-1.5 text-stone-900 text-xs font-semibold" />
-              <button type="button" onclick="state.settings.serverUrl = (document.getElementById('profile-server-url')?.value || '').trim(); saveGame(true); connectMultiplayer(false);" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Bağlan</button>
-            </div>
-            <div class="text-[10px] text-stone-600">İki farklı telefonda (APK) birbirinizle al-sat yapmak ve canlı sıralamayı görmek için aynı sunucu adresini girin.</div>
-          </div>
+
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <div class="flex gap-2">
@@ -3205,12 +3376,11 @@
       state.company.avatar = draftProfileAvatar || '🏢';
       state.company.avatarImage = draftProfileAvatarImage || '';
 
-      const srvUrl = (document.getElementById('profile-server-url')?.value || '').trim().replace(/\/+$/, '');
       state.settings = {
+        ...(state.settings || {}),
         soundEnabled: Boolean(document.getElementById('profile-sound-toggle')?.checked),
         showTicker: Boolean(document.getElementById('profile-ticker-toggle')?.checked),
-        toastsEnabled: Boolean(document.getElementById('profile-toast-toggle')?.checked),
-        serverUrl: srvUrl
+        toastsEnabled: Boolean(document.getElementById('profile-toast-toggle')?.checked)
       };
 
       applyGameSettings();
@@ -3219,8 +3389,7 @@
       closeModal();
       updateHUD();
       renderActiveTab();
-      if (srvUrl && srvUrl !== mpState.serverUrl) connectMultiplayer(false);
-      else syncCompanyToServer();
+      syncCompanyToServer();
       showToast('Profil ve oyun ayarları güncellendi!', 'success');
     }
 
@@ -3343,6 +3512,8 @@
 
       (function(container) {
       if (t === 'sirketim') renderCompany(container);
+      else if (t === 'siralama') renderLeaderboardPage(container);
+      else if (t === 'mesajlar') renderChatPage(container);
       else if (t === 'gorevler') renderQuests(container);
       else if (t === 'uretim') renderUretim(container);
       else if (t === 'fabrikalar') renderFactories(container);
@@ -3654,6 +3825,22 @@
           <rect x="28" y="42.5" width="13" height="3" rx="1.5" fill="#b45309" opacity="0.55"/>
           <circle cx="48" cy="47" r="9" fill="#059669" stroke="#ecfdf5" stroke-width="1.5"/>
           <text x="48" y="50.5" text-anchor="middle" font-size="10" font-weight="bold" fill="#fef08a">★</text>
+        </svg>`,
+        siralama: `<svg viewBox="0 0 64 64" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="trpG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs>
+          <rect x="10" y="38" width="13" height="18" rx="2" fill="#94a3b8"/>
+          <rect x="25.5" y="28" width="13" height="28" rx="2" fill="#f59e0b"/>
+          <rect x="41" y="42" width="13" height="14" rx="2" fill="#b45309"/>
+          <path d="M23 11 H41 V18 C41 24 37 28 32 28 C27 28 23 24 23 18 Z" fill="url(#trpG)" stroke="#92400e" stroke-width="1.3"/>
+          <path d="M23 13 H18 C17 13 17 20 22 21" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+          <path d="M41 13 H46 C47 13 47 20 42 21" fill="none" stroke="#d97706" stroke-width="2" stroke-linecap="round"/>
+          <text x="32" y="45" text-anchor="middle" font-size="10" font-weight="bold" fill="#fff">1</text>
+        </svg>`,
+        mesajlar: `<svg viewBox="0 0 64 64" class="${cls}" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="waTq" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#0d9488"/></linearGradient></defs>
+          <circle cx="32" cy="31" r="24" fill="url(#waTq)" stroke="#0f766e" stroke-width="1.5"/>
+          <path d="M18 48 L21 39 A17 17 0 1 1 28 45 Z" fill="#ffffff" opacity="0.96"/>
+          <path d="M25 25 C25 24 26 23 27 23 L29.5 23 C30 23 30.4 23.4 30.6 24 L31.6 27 C31.7 27.5 31.5 28 31 28.4 L29.6 29.5 C30.6 31.6 32.3 33.3 34.4 34.3 L35.5 32.9 C35.9 32.4 36.4 32.2 36.9 32.3 L39.9 33.3 C40.5 33.5 40.9 33.9 40.9 34.4 L40.9 36.9 C40.9 37.9 40 38.9 38.9 38.9 C30.8 38.9 25 33.1 25 25 Z" fill="#0d9488"/>
         </svg>`
       };
       return svgs[id] || '';
@@ -3681,7 +3868,9 @@
         { id: 'pazar',      title: 'Pazar Yeri',  action: "switchTab('pazar')" },
         { id: 'arge',       title: 'Ar-Ge',       action: "switchTab('arge')" },
         { id: 'borsa',      title: 'Borsa',       action: "openBorsaModal()" },
-        { id: 'gorevler',   title: 'Görevler',    action: "switchTab('gorevler')", badge: claimableQuests }
+        { id: 'gorevler',   title: 'Görevler',    action: "switchTab('gorevler')", badge: claimableQuests },
+        { id: 'siralama',   title: 'Sıralama',    action: "switchTab('siralama')" },
+        { id: 'mesajlar',   title: 'Mesajlar',    action: "openGlobalChat()" }
       ];
 
       const fx = ensureFxMarket();
@@ -3875,8 +4064,11 @@
           </div>
 
           <div class="flex flex-wrap justify-end gap-2 pt-1">
-            ${isMe ? `<button onclick="closeModal(); openProfileModal();" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Profili Düzenle</button>` : ''}
-            <button onclick="closeModal(); state.marketTab='p2p'; switchTab('pazar');" class="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold">Oyuncu Pazarına Git</button>
+            ${isMe
+              ? `<button onclick="closeModal(); openProfileModal();" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Profili Düzenle</button>`
+              : `<button onclick="openPrivateChat('${String(p.id || '').replace(/'/g, '')}', '${cname.replace(/'/g, '')}', '${lakap.replace(/'/g, '')}')" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold inline-flex items-center gap-1.5">💬 Mesaj At</button>`
+            }
+            <button onclick="closeModal(); state.marketTab='p2p'; switchTab('pazar');" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Oyuncu Pazarı</button>
           </div>
         </div>
       `);
@@ -3973,6 +4165,113 @@
       const netWorth = getNetWorth();
       const myId = getPlayerId();
       const myLakap = getLevelTitle(state.company.level);
+      const ownedReCount = (state.realEstate || []).length;
+      const rentedReCount = REAL_ESTATE_LIST.filter(re => state.realEstateTimers?.[re.id]?.rented).length;
+      const xpPct = Math.min(100, Math.round((state.company.xp / state.company.xpNext) * 100));
+      const bCount = (state.unlockedFactories?.length || 0) + (state.unlockedDukkans?.length || 0) + (state.unlockedMagazas?.length || 0) + (state.unlockedTarlas?.length || 0);
+
+      el.innerHTML = `
+        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center shadow-sm text-white shrink-0 overflow-hidden text-xl">
+                ${state.company.avatarImage ? `<img src="${state.company.avatarImage}" class="w-full h-full object-cover" />` : (state.company.avatar || '<i data-lucide="briefcase" class="w-5 h-5"></i>')}
+              </div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-lg font-extrabold text-stone-900">${state.company.name}</h2>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 text-[11px] font-bold">Seviye ${state.company.level} • ${myLakap}</span>
+                </div>
+                <p class="text-xs text-stone-600 mt-0.5">#${(state.company.username || 'oyuncu').replace(/^#/, '')} • Ticaret & Sanayi Holdingi</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openPlayerProfileModal({ id: '${myId}', isPlayer: true })" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Profil Kartım</button>
+              <button onclick="openProfileModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Profili Düzenle</button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs">
+              <span class="font-semibold text-stone-700">Seviye İlerlemesi (${myLakap})</span>
+              <span class="font-extrabold text-stone-900 tabular-nums">${state.company.xp} / ${state.company.xpNext} XP (%${xpPct})</span>
+            </div>
+            <div class="w-full h-2.5 bg-[#dec9a4] border border-[#c4a67c] rounded-full overflow-hidden">
+              <div class="h-full bg-emerald-600 transition-all duration-300 rounded-full" style="width:${xpPct}%"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
+              <div class="text-[10px] font-semibold text-stone-600">Net Şirket Değeri</div>
+              <div class="text-sm font-extrabold text-stone-900 tabular-nums mt-0.5">${fmtTL(netWorth)}</div>
+            </div>
+            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
+              <div class="text-[10px] font-semibold text-stone-600">Nakit Bakiye</div>
+              <div class="text-sm font-extrabold text-emerald-700 tabular-nums mt-0.5">${fmtTL(state.company.cash)}</div>
+            </div>
+            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
+              <div class="text-[10px] font-semibold text-stone-600">Ticari İtibar</div>
+              <div class="text-sm font-extrabold text-amber-800 tabular-nums mt-0.5">${state.company.reputation} / 100</div>
+            </div>
+            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
+              <div class="text-[10px] font-semibold text-stone-600">Aktif İşletmeler</div>
+              <div class="text-sm font-extrabold text-stone-900 tabular-nums mt-0.5">${bCount} tesis • ${ownedReCount} mülk</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between">
+            <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
+              <i data-lucide="landmark" class="w-4 h-4 text-emerald-700"></i>
+              Gayrimenkul Yatırımları
+            </h3>
+            <span class="text-[11px] font-semibold text-stone-600">${ownedReCount} / ${REAL_ESTATE_LIST.length} Sahip (${rentedReCount} kirada)</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${REAL_ESTATE_LIST.map(re => {
+              const owned = state.realEstate.includes(re.id);
+              const timer = state.realEstateTimers?.[re.id];
+              const isRented = Boolean(timer && timer.rented && timer.nextRentAt);
+              const remMs = isRented ? Math.max(0, timer.nextRentAt - Date.now()) : 0;
+              return `
+                <div class="bg-[#f2e4ca] border ${isRented ? 'border-emerald-500/60' : owned ? 'border-amber-500/60' : 'border-[#b9986b]'} rounded-2xl p-3.5 shadow-sm flex flex-col justify-between gap-2.5">
+                  <div class="flex items-start gap-3">
+                    ${getRealEstateSVG(re.type)}
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-center justify-between gap-2">
+                        <div class="font-extrabold text-sm text-stone-900 truncate">${re.name}</div>
+                        <span class="px-2 py-0.5 rounded-md bg-[#e5d2b0] border border-[#c4a67c] text-[10px] font-semibold text-stone-700 shrink-0">${re.type}</span>
+                      </div>
+                      <p class="text-[11px] text-stone-600 mt-0.5">${re.desc}</p>
+                      <div class="text-xs font-bold text-emerald-700 mt-1">Kira Geliri: ${fmtTL(re.dailyRent)}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#dec9a4]">
+                    ${!owned ? `
+                      <span class="text-xs font-extrabold text-stone-900">Fiyat: ${fmtTL(re.cost)}</span>
+                      <button onclick="buyRealEstate('${re.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Satın Al</button>
+                    ` : isRented ? `
+                      <span class="text-xs font-bold text-emerald-700">Kiracıda • <span class="re-countdown tabular-nums" data-re="${re.id}">${formatRemainingMs(remMs)}</span></span>
+                      <span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-[11px] font-bold">Aktif Kira</span>
+                    ` : `
+                      <span class="text-xs font-bold text-amber-800">Boşta • Kiracı Bekliyor</span>
+                      <button onclick="rentOutRealEstate('${re.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Kiraya Ver</button>
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLeaderboardPage(el) {
+      const netWorth = getNetWorth();
+      const myId = getPlayerId();
+      const myLakap = getLevelTitle(state.company.level);
       let ranking = [];
       const isOnlineRank = mpState.connected && Array.isArray(mpState.leaderboard) && mpState.leaderboard.length > 0;
       if (isOnlineRank) {
@@ -3982,7 +4281,6 @@
           return {
             id: r.id,
             name: r.id === myId ? `${state.company.name} (Siz)` : r.name,
-            rawName: r.name,
             username: r.username || 'oyuncu',
             level: r.id === myId ? state.company.level : (r.level || 1),
             lakap: extra.title || getLevelTitle(r.level || 1),
@@ -4002,204 +4300,116 @@
         ].sort((a, b) => b.netWorth - a.netWorth);
       }
       const myRank = ranking.findIndex(r => r.isPlayer) + 1;
-      const ownedReCount = (state.realEstate || []).length;
-      const rentedReCount = REAL_ESTATE_LIST.filter(re => state.realEstateTimers?.[re.id]?.rented).length;
-      const xpPct = Math.min(100, Math.round((state.company.xp / state.company.xpNext) * 100));
-      const today = new Date().toISOString().slice(0, 10);
-      const canClaimTop3 = myRank >= 1 && myRank <= 3 && state.lastRankRewardDate !== today;
-
-      const recentPlayers = (mpState.connected && Array.isArray(mpState.recentCompanies) && mpState.recentCompanies.length > 0)
-        ? mpState.recentCompanies
-        : ranking.slice(0, 4);
+      const streak = mpState.weeklyStreak || { inTop3: myRank <= 3, rank: myRank, streakDays: 0 };
+      const streakPct = Math.min(100, Math.round(((streak.streakDays || 0) / 7) * 100));
 
       el.innerHTML = `
-        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center shadow-sm text-white shrink-0">
-                <i data-lucide="briefcase" class="w-5 h-5"></i>
-              </div>
-              <div>
-                <div class="flex flex-wrap items-center gap-2">
-                  <h2 class="text-lg font-extrabold text-stone-900">${state.company.name}</h2>
-                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 text-[11px] font-bold">Seviye ${state.company.level} • ${myLakap}</span>
-                </div>
-                <p class="text-xs text-stone-600 mt-0.5">#${(state.company.username || 'oyuncu').replace(/^#/, '')} • Piyasa Sıralaması: <strong class="text-emerald-700">#${myRank}</strong></p>
-              </div>
+        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-sm text-white shrink-0">
+              <i data-lucide="trophy" class="w-5 h-5"></i>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="openPlayerProfileModal({ id: '${myId}', isPlayer: true })" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Profil Kartım</button>
-              <span class="px-3 py-1.5 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold">İtibar: ${state.company.reputation} / 100</span>
+            <div>
+              <h2 class="text-lg font-extrabold text-stone-900">Şirket Sıralaması</h2>
+              <p class="text-xs text-stone-600 mt-0.5">Sıranız: <strong class="text-emerald-700">#${myRank}</strong> • Profil ve mesajlaşma için bir şirkete dokunun.</p>
             </div>
           </div>
-
-          <div class="space-y-1.5">
-            <div class="flex justify-between text-xs">
-              <span class="font-semibold text-stone-700">Seviye İlerlemesi (${myLakap})</span>
-              <span class="font-extrabold text-stone-900 tabular-nums">${state.company.xp} / ${state.company.xpNext} XP (%${xpPct})</span>
-            </div>
-            <div class="w-full h-2.5 bg-[#dec9a4] border border-[#c4a67c] rounded-full overflow-hidden">
-              <div class="h-full bg-emerald-600 transition-all duration-300 rounded-full" style="width:${xpPct}%"></div>
-            </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isOnlineRank ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">${isOnlineRank ? '🟢 Canlı Sıralama' : '🟡 Çevrimdışı'}</span>
+            <button onclick="fetchLeaderboard(false); checkWeeklyTop3Reward();" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Yenile</button>
           </div>
+        </div>
 
-          <div class="grid grid-cols-3 gap-2.5 pt-1">
-            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
-              <div class="text-[10px] font-semibold text-stone-600">Net Değer</div>
-              <div class="text-sm font-extrabold text-stone-900 tabular-nums mt-0.5">${fmtTL(netWorth)}</div>
+        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
+              <i data-lucide="crown" class="w-4 h-4 text-amber-600"></i>
+              Haftalık İlk 3 Otomatik Ödül
             </div>
-            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
-              <div class="text-[10px] font-semibold text-stone-600">Sıralama</div>
-              <div class="text-sm font-extrabold text-emerald-700 tabular-nums mt-0.5">${myRank}. / ${ranking.length}</div>
+            <span class="text-xs font-bold ${streak.inTop3 ? 'text-emerald-700' : 'text-stone-600'}">
+              ${streak.inTop3 ? `Seri: ${streak.streakDays} / 7 Gün` : 'İlk 3 sıraya girerek 7 günlük seri başlatın'}
+            </span>
+          </div>
+          <p class="text-xs text-stone-600">1 hafta (7 gün) boyunca ilk 3 sıradaki yerini koruyan şirketlere sistem tarafından otomatik ödül verilir:</p>
+          <div class="w-full h-2.5 bg-[#dec9a4] border border-[#c4a67c] rounded-full overflow-hidden">
+            <div class="h-full bg-amber-500 transition-all duration-300 rounded-full" style="width:${streakPct}%"></div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div class="p-2.5 rounded-xl bg-amber-100/80 border border-amber-300">
+              <div class="font-extrabold text-amber-900">🥇 1. Sıra</div>
+              <div class="font-bold text-stone-900 mt-0.5">₺250.000</div>
+              <div class="text-[10px] font-bold text-amber-700">+1.000 XP</div>
             </div>
-            <div class="bg-[#e5d2b0] border border-[#c4a67c] rounded-xl p-2.5">
-              <div class="text-[10px] font-semibold text-stone-600">Gayrimenkul</div>
-              <div class="text-sm font-extrabold text-amber-800 tabular-nums mt-0.5">${ownedReCount} mülk (${rentedReCount} kirada)</div>
+            <div class="p-2.5 rounded-xl bg-stone-200/80 border border-stone-300">
+              <div class="font-extrabold text-stone-900">🥈 2. Sıra</div>
+              <div class="font-bold text-stone-900 mt-0.5">₺150.000</div>
+              <div class="text-[10px] font-bold text-stone-700">+600 XP</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-orange-100/80 border border-orange-300">
+              <div class="font-extrabold text-orange-900">🥉 3. Sıra</div>
+              <div class="font-bold text-stone-900 mt-0.5">₺90.000</div>
+              <div class="text-[10px] font-bold text-orange-700">+350 XP</div>
             </div>
           </div>
         </div>
 
-        <!-- İlk 3 Sıralama Ödülleri & Yeni Gelen Şirketler -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
-                <i data-lucide="crown" class="w-4 h-4 text-amber-600"></i>
-                İlk 3 Sıralama Ödülleri (Günlük)
-              </h3>
-              ${canClaimTop3
-                ? `<button onclick="claimTopRankReward()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">#${myRank} Ödülünü Al</button>`
-                : `<span class="text-[11px] font-bold text-stone-600">${myRank <= 3 ? 'Bugünkü ödül alındı ✓' : 'İlk 3 sıraya girin'}</span>`
-              }
-            </div>
-            <div class="grid grid-cols-3 gap-2 text-center text-xs">
-              <div class="p-2.5 rounded-xl bg-amber-100/80 border border-amber-300">
-                <div class="text-base">🥇 1.</div>
-                <div class="font-extrabold text-amber-900 mt-0.5">₺100.000</div>
-                <div class="text-[10px] font-bold text-amber-700">+500 XP</div>
-              </div>
-              <div class="p-2.5 rounded-xl bg-stone-200/80 border border-stone-300">
-                <div class="text-base">🥈 2.</div>
-                <div class="font-extrabold text-stone-900 mt-0.5">₺60.000</div>
-                <div class="text-[10px] font-bold text-stone-700">+300 XP</div>
-              </div>
-              <div class="p-2.5 rounded-xl bg-orange-100/80 border border-orange-300">
-                <div class="text-base">🥉 3.</div>
-                <div class="font-extrabold text-orange-900 mt-0.5">₺35.000</div>
-                <div class="text-[10px] font-bold text-orange-700">+150 XP</div>
-              </div>
-            </div>
+        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between pb-1">
+            <h3 class="font-extrabold text-sm text-stone-900">Şirket Listesi</h3>
+            <span class="text-[11px] font-semibold text-stone-600">${ranking.length} Şirket</span>
           </div>
-
-          <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex items-center justify-between">
-              <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
-                <i data-lucide="users" class="w-4 h-4 text-sky-700"></i>
-                Yeni Gelen Şirketler
-              </h3>
-              <span class="text-[11px] text-stone-500">Profili görmek için dokunun</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-40 overflow-y-auto pr-1">
-              ${recentPlayers.map(rp => {
-                let extra = {};
-                try { extra = typeof rp.state_json === 'string' ? JSON.parse(rp.state_json) : (rp.state_json || {}); } catch (e) {}
-                const rName = rp.rawName || rp.name || 'Şirket';
-                const rUser = (rp.username || 'oyuncu').replace(/^#/, '');
-                const rLakap = rp.lakap || extra.title || getLevelTitle(rp.level || 1);
-                const payload = encodeURIComponent(JSON.stringify(rp));
-                return `
-                  <button type="button" onclick="openPlayerProfileModal('${payload}')" class="player-card-btn text-left p-2.5 rounded-xl bg-[#e5d2b0] hover:bg-[#ead7b7] border border-[#b9986b] flex items-center gap-2.5 transition">
-                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center text-base shrink-0">${extra.avatar || '🏢'}</div>
-                    <div class="min-w-0 flex-1">
-                      <div class="font-extrabold text-xs text-stone-900 truncate">${rName}</div>
-                      <div class="text-[10px] text-stone-600 truncate">#${rUser} • ${rLakap}</div>
-                    </div>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
-                <i data-lucide="trophy" class="w-4 h-4 text-amber-600"></i>
-                ${isOnlineRank ? 'Canlı Oyuncu Sıralaması' : 'Piyasa Sıralaması (Yerel Rakipler)'}
-              </h3>
-              <div class="flex items-center gap-1.5">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isOnlineRank ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">${isOnlineRank ? '🟢 Çevrimiçi' : '🟡 Çevrimdışı'}</span>
-                ${isOnlineRank
-                  ? `<button onclick="fetchLeaderboard(false)" class="bg-[#e5d2b0] border border-[#b9986b] text-stone-800 text-[10px] font-bold">Yenile</button>`
-                  : `<button onclick="openProfileModal()" class="bg-sky-600 text-white text-[10px] font-bold">Sunucu Bağla</button>`
-                }
-              </div>
-            </div>
-            <div class="space-y-2">
-              ${ranking.map((r, i) => {
-                const payload = encodeURIComponent(JSON.stringify(r));
-                return `
-                <button type="button" onclick="openPlayerProfileModal('${payload}')" class="player-card-btn w-full text-left flex items-center justify-between p-3 rounded-xl border text-xs transition ${r.isPlayer ? 'bg-emerald-50 border-emerald-500/50 shadow-sm' : 'bg-[#e5d2b0] hover:bg-[#ead7b7] border-[#c4a67c]'}">
+          <div class="space-y-2">
+            ${ranking.map((r, i) => {
+              const payload = encodeURIComponent(JSON.stringify(r));
+              return `
+                <button type="button" onclick="openPlayerProfileModal('${payload}')" class="player-card-btn w-full text-left flex items-center justify-between p-3 rounded-xl border text-xs transition ${r.isPlayer ? 'bg-emerald-50 border-emerald-500/60 shadow-sm' : 'bg-[#e5d2b0] hover:bg-[#ead7b7] border-[#c4a67c]'}">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-6 h-6 rounded-lg flex items-center justify-center font-extrabold text-[11px] shrink-0 ${i === 0 ? 'bg-amber-500 text-white' : i === 1 ? 'bg-stone-500 text-white' : i === 2 ? 'bg-orange-600 text-white' : r.isPlayer ? 'bg-emerald-600 text-white' : 'bg-[#f2e4ca] text-stone-700 border border-[#b9986b]'}">${i+1}</span>
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-xs shrink-0 ${i === 0 ? 'bg-amber-500 text-white' : i === 1 ? 'bg-stone-500 text-white' : i === 2 ? 'bg-orange-600 text-white' : r.isPlayer ? 'bg-emerald-600 text-white' : 'bg-[#f2e4ca] text-stone-700 border border-[#b9986b]'}">${i+1}</span>
                     <div class="min-w-0">
-                      <div class="font-bold truncate ${r.isPlayer ? 'text-emerald-800' : 'text-stone-900'}">${r.name}</div>
-                      <div class="text-[10px] text-stone-500 truncate">#${(r.username || 'oyuncu').replace(/^#/, '')} • ${r.lakap || getLevelTitle(r.level || 1)} (Sev. ${r.level || 1})</div>
+                      <div class="font-extrabold truncate ${r.isPlayer ? 'text-emerald-800' : 'text-stone-900'}">${r.name}</div>
+                      <div class="text-[10px] text-stone-600 truncate">#${(r.username || 'oyuncu').replace(/^#/, '')} • ${r.lakap || getLevelTitle(r.level || 1)} (Sev. ${r.level || 1})</div>
                     </div>
                   </div>
                   <span class="font-extrabold tabular-nums text-stone-900 shrink-0">${fmtTL(r.netWorth)}</span>
                 </button>
-              `}).join('')}
-            </div>
-          </div>
-
-          <div class="space-y-3">
-            <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl px-4 py-3 shadow-sm flex items-center justify-between">
-              <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
-                <i data-lucide="landmark" class="w-4 h-4 text-emerald-700"></i>
-                Gayrimenkul Yatırımları
-              </h3>
-              <span class="text-[11px] font-semibold text-stone-600">${ownedReCount} / ${REAL_ESTATE_LIST.length} Sahip</span>
-            </div>
-            <div class="space-y-3">
-              ${REAL_ESTATE_LIST.map(re => {
-                const owned = state.realEstate.includes(re.id);
-                const timer = state.realEstateTimers?.[re.id];
-                const isRented = Boolean(timer && timer.rented && timer.nextRentAt);
-                const remMs = isRented ? Math.max(0, timer.nextRentAt - Date.now()) : 0;
-                return `
-                  <div class="bg-[#f2e4ca] border ${isRented ? 'border-emerald-500/60' : owned ? 'border-amber-500/60' : 'border-[#b9986b]'} rounded-2xl p-3.5 shadow-sm flex flex-col justify-between gap-2.5">
-                    <div class="flex items-start gap-3">
-                      ${getRealEstateSVG(re.type)}
-                      <div class="flex-1 min-w-0">
-                        <div class="flex items-center justify-between gap-2">
-                          <div class="font-extrabold text-sm text-stone-900 truncate">${re.name}</div>
-                          <span class="px-2 py-0.5 rounded-md bg-[#e5d2b0] border border-[#c4a67c] text-[10px] font-semibold text-stone-700 shrink-0">${re.type}</span>
-                        </div>
-                        <p class="text-[11px] text-stone-600 mt-0.5">${re.desc}</p>
-                        <div class="text-xs font-bold text-emerald-700 mt-1">Kira Geliri: ${fmtTL(re.dailyRent)}</div>
-                      </div>
-                    </div>
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#dec9a4]">
-                      ${!owned ? `
-                        <span class="text-xs font-extrabold text-stone-900">Fiyat: ${fmtTL(re.cost)}</span>
-                        <button onclick="buyRealEstate('${re.id}')" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Satın Al</button>
-                      ` : isRented ? `
-                        <span class="text-xs font-bold text-emerald-700">Kiracıda • <span class="re-countdown tabular-nums" data-re="${re.id}">${formatRemainingMs(remMs)}</span></span>
-                        <span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800 text-[11px] font-bold">Aktif Kira</span>
-                      ` : `
-                        <span class="text-xs font-bold text-amber-800">Boşta • Kiracı Bekliyor</span>
-                        <button onclick="rentOutRealEstate('${re.id}')" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Kiraya Ver</button>
-                      `}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
+              `;
+            }).join('')}
           </div>
         </div>
       `;
+    }
+
+    function renderChatPage(el) {
+      const room = mpState.chatRoom || { type: 'global', roomId: 'global', title: 'Genel Sohbet' };
+      const isDM = room.type === 'dm';
+      el.innerHTML = `
+        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-700 flex items-center justify-center shadow-sm text-white shrink-0">
+              <i data-lucide="message-circle" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h2 class="text-lg font-extrabold text-stone-900">${isDM ? 'Özel Mesajlaşma' : 'Genel Oyun Sohbeti'}</h2>
+              <p class="text-xs text-stone-600 mt-0.5">${isDM ? `Yalnızca <strong>${room.title}</strong> ile aranızdaki gizli sohbet` : 'Tüm oyuncularla ticaret, ilan ve ittifak konuşmaları'}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            ${isDM ? `<button onclick="openGlobalChat()" class="bg-stone-700 text-white text-xs font-bold">Genel Sohbete Dön</button>` : ''}
+            <button onclick="loadChatMessages()" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold">Yenile</button>
+          </div>
+        </div>
+
+        <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-3.5 shadow-sm flex flex-col gap-3" style="height: calc(100vh - 250px); min-height: 320px;">
+          <div id="chat-messages-box" class="flex-1 overflow-y-auto space-y-2.5 pr-1 bg-[#e5d2b0]/55 border border-[#c4a67c] rounded-xl p-3">
+            <div class="p-6 text-center text-xs text-stone-500">Mesajlar yükleniyor...</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="chat-input" type="text" maxlength="450" placeholder="${isDM ? 'Özel mesajınızı yazın...' : 'Genel sohbete mesaj yazın...'}" onkeydown="if(event.key==='Enter') sendChatMessage();" class="flex-1 bg-[#e5d2b0] border border-[#b9986b] rounded-xl px-3.5 py-2.5 text-sm text-stone-900 font-medium" />
+            <button onclick="sendChatMessage()" class="bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shrink-0">Gönder</button>
+          </div>
+        </div>
+      `;
+      loadChatMessages();
     }
 
     function renderUretim(el) {

@@ -225,6 +225,130 @@ app.get('/api/p2p/payouts/:sellerId', (req, res) => {
   });
 });
 
+const WEEKLY_TOP3_REWARDS = {
+  1: { cash: 250000, xp: 1000, label: 'Haftalık 1. Sıra Şampiyonu' },
+  2: { cash: 150000, xp: 600,  label: 'Haftalık 2. Sıra Ödülü' },
+  3: { cash: 90000,  xp: 350,  label: 'Haftalık 3. Sıra Ödülü' }
+};
+
+// API: Haftalık İlk 3 Koruma Kontrolü ve Otomatik Ödül
+app.post('/api/leaderboard/weekly-check', (req, res) => {
+  const playerId = String(req.body?.player_id || '').trim();
+  if (!playerId) return res.status(400).json({ ok: false, error: 'Oyuncu kimliği eksik.' });
+  const today = new Date().toISOString().slice(0, 10);
+  const now = Date.now();
+
+  db.all('SELECT id FROM companies ORDER BY net_worth DESC LIMIT 3', [], (err, topRows) => {
+    if (err) return res.status(500).json({ ok: false, error: err.message });
+    const rankIdx = (topRows || []).findIndex(r => r.id === playerId);
+    const inTop3 = rankIdx !== -1;
+    const rank = inTop3 ? rankIdx + 1 : 0;
+
+    db.get('SELECT * FROM weekly_rank_streaks WHERE player_id = ?', [playerId], (sErr, row) => {
+      if (sErr) return res.status(500).json({ ok: false, error: sErr.message });
+      if (!inTop3) {
+        db.run(
+          'INSERT INTO weekly_rank_streaks (player_id, streak_days, last_checked_day, last_reward_at) VALUES (?, 0, ?, ?) ON CONFLICT(player_id) DO UPDATE SET streak_days=0, last_checked_day=excluded.last_checked_day',
+          [playerId, today, row ? row.last_reward_at : 0],
+          () => res.json({ ok: true, inTop3: false, streakDays: 0, reward: null })
+        );
+        return;
+      }
+
+      let streakDays = row ? Number(row.streak_days || 0) : 0;
+      const lastDay = row ? String(row.last_checked_day || '') : '';
+      let lastRewardAt = row ? Number(row.last_reward_at || 0) : 0;
+
+      if (lastDay !== today) {
+        streakDays = Math.min(7, streakDays + 1);
+      } else if (streakDays === 0) {
+        streakDays = 1;
+      }
+
+      let grantedReward = null;
+      if (streakDays >= 7 && (now - lastRewardAt) >= 6 * 24 * 60 * 60 * 1000) {
+        const rw = WEEKLY_TOP3_REWARDS[rank];
+        grantedReward = { rank, cash: rw.cash, xp: rw.xp, label: rw.label };
+        lastRewardAt = now;
+        streakDays = 0;
+      }
+
+      db.run(
+        `INSERT INTO weekly_rank_streaks (player_id, streak_days, last_checked_day, last_reward_at)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(player_id) DO UPDATE SET streak_days=excluded.streak_days, last_checked_day=excluded.last_checked_day, last_reward_at=excluded.last_reward_at`,
+        [playerId, streakDays, today, lastRewardAt],
+        () => res.json({ ok: true, inTop3: true, rank, streakDays, reward: grantedReward })
+      );
+    });
+  });
+});
+
+// API: Genel & Özel (DM) Mesajlaşma
+app.get('/api/messages', (req, res) => {
+  const roomId = String(req.query.room_id || 'global').trim();
+  const playerId = String(req.query.player_id || '').trim();
+  if (roomId.startsWith('dm:')) {
+    const parts = roomId.slice(3).split(':');
+    if (!playerId || !parts.includes(playerId)) {
+      return res.status(403).json({ ok: false, error: 'Bu özel sohbete erişim yetkiniz yok.' });
+    }
+  }
+  db.all(
+    'SELECT id, room_id, sender_id, sender_name, sender_title, text, created_at FROM messages WHERE room_id = ? ORDER BY id DESC LIMIT 60',
+    [roomId],
+    (err, rows) => {
+      if (err) return res.status(500).json({ ok: false, error: err.message });
+      res.json({ ok: true, messages: (rows || []).reverse() });
+    }
+  );
+});
+
+app.get('/api/dm-threads/:playerId', (req, res) => {
+  const pid = String(req.params.playerId || '').trim();
+  if (!pid) return res.json({ ok: true, threads: [] });
+  db.all(
+    `SELECT room_id, MAX(created_at) AS last_at
+     FROM messages
+     WHERE room_id LIKE 'dm:%' AND (room_id LIKE ? OR room_id LIKE ?)
+     GROUP BY room_id
+     ORDER BY last_at DESC LIMIT 25`,
+    [`dm:${pid}:%`, `dm:%:${pid}`],
+    (err, rows) => {
+      if (err) return res.status(500).json({ ok: false, error: err.message });
+      res.json({ ok: true, threads: rows || [] });
+    }
+  );
+});
+
+app.post('/api/messages', (req, res) => {
+  const roomId = String(req.body?.room_id || 'global').trim();
+  const senderId = String(req.body?.sender_id || '').trim();
+  const senderName = String(req.body?.sender_name || 'Oyuncu').trim().slice(0, 60);
+  const senderTitle = String(req.body?.sender_title || '').trim().slice(0, 40);
+  const text = String(req.body?.text || '').trim().slice(0, 500);
+  if (!senderId || !text) {
+    return res.status(400).json({ ok: false, error: 'Mesaj boş olamaz.' });
+  }
+  if (roomId.startsWith('dm:')) {
+    const parts = roomId.slice(3).split(':');
+    if (!parts.includes(senderId)) {
+      return res.status(403).json({ ok: false, error: 'Yetkisiz mesaj gönderimi.' });
+    }
+  }
+  const now = Date.now();
+  db.run(
+    'INSERT INTO messages (room_id, sender_id, sender_name, sender_title, text, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    [roomId, senderId, senderName, senderTitle, text, now],
+    function (err) {
+      if (err) return res.status(500).json({ ok: false, error: err.message });
+      const msgObj = { id: this.lastID, room_id: roomId, sender_id: senderId, sender_name: senderName, sender_title: senderTitle, text, created_at: now };
+      io.emit('chat:message', msgObj);
+      res.json({ ok: true, message: msgObj });
+    }
+  );
+});
+
 io.on('connection', (socket) => {
   socket.emit('market:update', globalMarket);
   socket.on('company:sync', (data) => {

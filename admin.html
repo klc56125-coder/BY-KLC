@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yönetici İzleme ve Güvenlik Paneli — Ticaret İmparatorluğu 3D</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #e6d4b5;
+      color: #2d2015;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="bg-[#dfcba9] border-b border-[#c4a67c] px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 flex items-center justify-center shadow-sm">
+        <i data-lucide="shield-alert" class="w-5 h-5 text-white"></i>
+      </div>
+      <div>
+        <h1 class="font-extrabold text-sm sm:text-base text-stone-900 leading-tight">Ticaret İmparatorluğu 3D — Yönetici Paneli</h1>
+        <p class="text-[11px] text-stone-600">Aktif oyuncular, giriş logları, şüpheli işlem uyarıları ve ban yönetimi</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="mode-badge" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#e5d2b0] border border-[#b9986b] text-stone-700">Bağlantı Bekleniyor</span>
+      <button onclick="refreshData()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm">
+        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i> Yenile
+      </button>
+      <button id="btn-logout" onclick="logoutAdmin()" class="hidden px-3 py-1.5 rounded-xl bg-[#e5d2b0] hover:bg-[#d6be96] border border-[#b9986b] text-stone-800 text-xs font-bold">
+        Çıkış
+      </button>
+    </div>
+  </header>
+
+  <!-- LOGIN GATE -->
+  <main id="auth-gate" class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-6 shadow-lg space-y-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-emerald-600/15 border border-emerald-600/30 flex items-center justify-center text-emerald-700">
+          <i data-lucide="key-round" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 class="font-extrabold text-base text-stone-900">Yönetici Doğrulaması</h2>
+          <p class="text-xs text-stone-600">Sunucu <code class="px-1 bg-[#e5d2b0] rounded">.env</code> dosyasındaki <code class="px-1 bg-[#e5d2b0] rounded">ADMIN_KEY</code> anahtarını girin.</p>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold text-stone-700 mb-1">Yönetici Anahtarı (ADMIN_KEY)</label>
+        <input id="admin-key-input" type="password" placeholder="Gizli yönetici anahtarınız" class="w-full bg-[#e5d2b0] border border-[#b9986b] rounded-xl px-3 py-2.5 text-sm text-stone-900" />
+      </div>
+
+      <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow">
+        Panele Giriş Yap
+      </button>
+
+      <div class="pt-2 border-t border-[#c4a67c] flex items-center justify-between gap-2">
+        <span class="text-[11px] text-stone-600">Sunucu bağlı değilse paneli test etmek için:</span>
+        <button onclick="enterDemoMode()" class="px-3 py-1.5 rounded-xl bg-[#e5d2b0] hover:bg-[#d6be96] border border-[#b9986b] text-xs font-bold text-stone-800 shrink-0">
+          Önizleme Modunu Aç
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- DASHBOARD -->
+  <main id="dashboard" class="hidden flex-1 p-4 max-w-7xl w-full mx-auto space-y-4">
+
+    <!-- KPI SUMMARY -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-stone-600">Aktif Oyuncular</div>
+        <div id="kpi-online" class="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">0</div>
+      </div>
+      <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-stone-600">Toplam Hesap</div>
+        <div id="kpi-users" class="text-2xl font-extrabold text-stone-900 mt-1 tabular-nums">0</div>
+      </div>
+      <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-stone-600">Banlı Hesap</div>
+        <div id="kpi-banned" class="text-2xl font-extrabold text-rose-700 mt-1 tabular-nums">0</div>
+      </div>
+      <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm">
+        <div class="text-xs font-semibold text-stone-600">Şüpheli Uyarılar</div>
+        <div id="kpi-alerts" class="text-2xl font-extrabold text-amber-700 mt-1 tabular-nums">0</div>
+      </div>
+    </section>
+
+    <!-- SEARCH + MANUAL BAN -->
+    <section class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div class="flex-1 min-w-[220px]">
+        <input id="search-input" oninput="renderAll()" type="text" placeholder="Kullanıcı adı veya şirket ara..." class="w-full bg-[#e5d2b0] border border-[#b9986b] rounded-xl px-3 py-2 text-sm text-stone-900" />
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="quick-ban-user" type="text" placeholder="#kullaniciadi" class="bg-[#e5d2b0] border border-[#b9986b] rounded-xl px-3 py-2 text-xs text-stone-900 w-36" />
+        <input id="quick-ban-reason" type="text" placeholder="Ban sebebi (opsiyonel)" class="bg-[#e5d2b0] border border-[#b9986b] rounded-xl px-3 py-2 text-xs text-stone-900 w-48" />
+        <button onclick="quickBan()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold">
+          Kullanıcıyı Banla
+        </button>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <!-- ONLINE PLAYERS -->
+      <section class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            Canlı Bağlı Oyuncular
+          </h3>
+          <span class="text-[11px] text-stone-600">Telefon / e-posta gizli</span>
+        </div>
+        <div id="online-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      </section>
+
+      <!-- SUSPICIOUS ALERTS -->
+      <section class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-extrabold text-sm text-stone-900 flex items-center gap-2">
+            <i data-lucide="triangle-alert" class="w-4 h-4 text-amber-600"></i>
+            Şüpheli İşlem Uyarıları
+          </h3>
+          <button onclick="clearAlerts()" class="text-[11px] font-bold text-stone-700 hover:text-rose-700 underline">Uyarıları Temizle</button>
+        </div>
+        <div id="alerts-list" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+      </section>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- ALL USERS -->
+      <section class="lg:col-span-2 bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm">
+        <h3 class="font-extrabold text-sm text-stone-900 mb-3">Kayıtlı Hesaplar ve Ban Durumu</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-[#c4a67c] text-stone-600">
+                <th class="py-2 pr-3">Kullanıcı</th>
+                <th class="py-2 pr-3">Giriş Sayısı</th>
+                <th class="py-2 pr-3">Son Giriş</th>
+                <th class="py-2 pr-3">Durum</th>
+                <th class="py-2 text-right">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-[#dec9a4]"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- LOGIN LOGS -->
+      <section class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 shadow-sm">
+        <h3 class="font-extrabold text-sm text-stone-900 mb-3">Son Giriş Kayıtları</h3>
+        <div id="logs-list" class="space-y-2 max-h-96 overflow-y-auto pr-1"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-4 right-4 hidden px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg z-50"></div>
+
+  <script>
+    let adminKey = sessionStorage.getItem('ti3d_admin_key') || '';
+    let isDemo = false;
+    let currentData = { onlinePlayers: [], users: [], suspiciousEvents: [], loginLogs: [] };
+
+    const DEMO_DATA = {
+      onlinePlayers: [
+        { username: 'anadolu_ceo', companyName: 'Anadolu Holding A.Ş.', level: 7, netWorth: 1840000, connectedAt: new Date(Date.now() - 14 * 60000).toISOString() },
+        { username: 'marmara_lojistik', companyName: 'Marmara Lojistik', level: 4, netWorth: 520000, connectedAt: new Date(Date.now() - 4 * 60000).toISOString() },
+        { username: 'hizli_bot_99', companyName: 'MegaCoin Ltd.', level: 2, netWorth: 19500000, connectedAt: new Date(Date.now() - 90000).toISOString() }
+      ],
+      users: [
+        { id: 1, username: 'anadolu_ceo', verified: 1, is_banned: 0, ban_reason: null, last_login_at: new Date(Date.now() - 14 * 60000).toISOString(), login_count: 18 },
+        { id: 2, username: 'marmara_lojistik', verified: 1, is_banned: 0, ban_reason: null, last_login_at: new Date(Date.now() - 4 * 60000).toISOString(), login_count: 6 },
+        { id: 3, username: 'hizli_bot_99', verified: 1, is_banned: 0, ban_reason: null, last_login_at: new Date(Date.now() - 90000).toISOString(), login_count: 2 },
+        { id: 4, username: 'spam_hesap', verified: 1, is_banned: 1, ban_reason: 'Otomatik istek spamı', last_login_at: new Date(Date.now() - 3600000).toISOString(), login_count: 41 }
+      ],
+      suspiciousEvents: [
+        { id: 102, username: 'hizli_bot_99', event_type: 'ANORMAL_VARLIK_ARTISI', details: 'Tek senkronizasyonda nakit +18.900.000 TL, net değer +19.200.000 TL', created_at: new Date(Date.now() - 60000).toISOString() },
+        { id: 101, username: 'spam_hesap', event_type: 'ASIRI_GIRIS_DENEMESI', details: 'Dakikada 24 kimlik doğrulama isteği engellendi.', created_at: new Date(Date.now() - 3650000).toISOString() }
+      ],
+      loginLogs: [
+        { id: 503, username: 'hizli_bot_99', auth_method: 'telefon', created_at: new Date(Date.now() - 90000).toISOString() },
+        { id: 502, username: 'marmara_lojistik', auth_method: 'e-posta', created_at: new Date(Date.now() - 4 * 60000).toISOString() },
+        { id: 501, username: 'anadolu_ceo', auth_method: 'telefon', created_at: new Date(Date.now() - 14 * 60000).toISOString() }
+      ]
+    };
+
+    function showToast(msg, type = 'info') {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'fixed bottom-4 right-4 px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg z-50 ' +
+        (type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-stone-800 text-white');
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function fmtTime(iso) {
+      if (!iso) return '—';
+      try {
+        return new Date(iso).toLocaleString('tr-TR', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' });
+      } catch (e) { return iso; }
+    }
+
+    function fmtTL(n) {
+      return '₺' + Math.round(Number(n || 0)).toLocaleString('tr-TR');
+    }
+
+    async function loginAdmin() {
+      const val = (document.getElementById('admin-key-input').value || '').trim();
+      if (!val) return showToast('Lütfen yönetici anahtarını girin.', 'error');
+      adminKey = val;
+      isDemo = false;
+      const ok = await refreshData();
+      if (ok) {
+        sessionStorage.setItem('ti3d_admin_key', adminKey);
+        openDashboard('Canlı Sunucu');
+      }
+    }
+
+    function enterDemoMode() {
+      isDemo = true;
+      currentData = JSON.parse(JSON.stringify(DEMO_DATA));
+      openDashboard('Önizleme (Demo)');
+      renderAll();
+    }
+
+    function openDashboard(badgeText) {
+      document.getElementById('auth-gate').classList.add('hidden');
+      document.getElementById('dashboard').classList.remove('hidden');
+      document.getElementById('btn-logout').classList.remove('hidden');
+      document.getElementById('mode-badge').textContent = badgeText;
+    }
+
+    function logoutAdmin() {
+      adminKey = '';
+      isDemo = false;
+      sessionStorage.removeItem('ti3d_admin_key');
+      document.getElementById('dashboard').classList.add('hidden');
+      document.getElementById('btn-logout').classList.add('hidden');
+      document.getElementById('auth-gate').classList.remove('hidden');
+      document.getElementById('mode-badge').textContent = 'Bağlantı Bekleniyor';
+    }
+
+    async function refreshData() {
+      if (isDemo) {
+        renderAll();
+        return true;
+      }
+      if (!adminKey) return false;
+      try {
+        const res = await fetch('/api/admin/overview', {
+          headers: { 'x-admin-key': adminKey }
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || !data.ok) {
+          showToast(data?.error || 'Sunucuya bağlanılamadı.', 'error');
+          return false;
+        }
+        currentData = data;
+        renderAll();
+        return true;
+      } catch (e) {
+        showToast('Sunucu bağlantısı yok. Önizleme modunu kullanabilirsiniz.', 'error');
+        return false;
+      }
+    }
+
+    async function banUser(username, reason) {
+      const clean = String(username || '').trim().replace(/^#/, '');
+      if (!clean) return;
+      const finalReason = reason || prompt(`#${clean} için ban sebebi:`, 'Kural ihlali / Kötüye kullanım');
+      if (finalReason === null) return;
+
+      if (isDemo) {
+        const u = currentData.users.find(x => x.username.toLowerCase() === clean.toLowerCase());
+        if (u) { u.is_banned = 1; u.ban_reason = finalReason; }
+        currentData.onlinePlayers = currentData.onlinePlayers.filter(x => x.username.toLowerCase() !== clean.toLowerCase());
+        showToast(`#${clean} banlandı ve bağlantısı kesildi (Önizleme).`, 'success');
+        renderAll();
+        return;
+      }
+
+      const res = await fetch('/api/admin/ban', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+        body: JSON.stringify({ username: clean, reason: finalReason })
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) {
+        showToast(data.message, 'success');
+        refreshData();
+      } else {
+        showToast(data?.error || 'Ban işlemi başarısız.', 'error');
+      }
+    }
+
+    async function unbanUser(username) {
+      const clean = String(username || '').trim().replace(/^#/, '');
+      if (isDemo) {
+        const u = currentData.users.find(x => x.username.toLowerCase() === clean.toLowerCase());
+        if (u) { u.is_banned = 0; u.ban_reason = null; }
+        showToast(`#${clean} banı kaldırıldı (Önizleme).`, 'success');
+        renderAll();
+        return;
+      }
+
+      const res = await fetch('/api/admin/unban', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': adminKey },
+        body: JSON.stringify({ username: clean })
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.ok) {
+        showToast(data.message, 'success');
+        refreshData();
+      } else {
+        showToast(data?.error || 'İşlem başarısız.', 'error');
+      }
+    }
+
+    function quickBan() {
+      const u = (document.getElementById('quick-ban-user').value || '').trim().replace(/^#/, '');
+      const r = (document.getElementById('quick-ban-reason').value || '').trim() || 'Kural ihlali';
+      if (!u) return showToast('Kullanıcı adı girin.', 'error');
+      banUser(u, r);
+      document.getElementById('quick-ban-user').value = '';
+      document.getElementById('quick-ban-reason').value = '';
+    }
+
+    async function clearAlerts() {
+      if (isDemo) {
+        currentData.suspiciousEvents = [];
+        renderAll();
+        return showToast('Uyarılar temizlendi (Önizleme).', 'info');
+      }
+      const res = await fetch('/api/admin/clear-alerts', {
+        method: 'POST',
+        headers: { 'x-admin-key': adminKey }
+      });
+      if (res.ok) {
+        showToast('Şüpheli uyarılar temizlendi.', 'info');
+        refreshData();
+      }
+    }
+
+    function renderAll() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const online = currentData.onlinePlayers.filter(p => !q || p.username.toLowerCase().includes(q) || (p.companyName || '').toLowerCase().includes(q));
+      const users = currentData.users.filter(u => !q || u.username.toLowerCase().includes(q));
+      const alerts = currentData.suspiciousEvents.filter(a => !q || a.username.toLowerCase().includes(q) || a.event_type.toLowerCase().includes(q));
+      const logs = currentData.loginLogs.filter(l => !q || l.username.toLowerCase().includes(q));
+
+      document.getElementById('kpi-online').textContent = currentData.onlinePlayers.length;
+      document.getElementById('kpi-users').textContent = currentData.users.length;
+      document.getElementById('kpi-banned').textContent = currentData.users.filter(u => u.is_banned === 1).length;
+      document.getElementById('kpi-alerts').textContent = currentData.suspiciousEvents.length;
+
+      document.getElementById('online-list').innerHTML = online.length
+        ? online.map(p => `
+            <div class="p-3 rounded-xl bg-[#e5d2b0] border border-[#b9986b] flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-stone-900 truncate">#${p.username} <span class="text-stone-500 font-normal">• ${p.companyName}</span></div>
+                <div class="text-[11px] text-stone-600 mt-0.5">Sev. ${p.level} • Net: ${fmtTL(p.netWorth)} • Bağlantı: ${fmtTime(p.connectedAt)}</div>
+              </div>
+              <button onclick="banUser('${p.username}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold shrink-0">Banla</button>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-stone-500 py-6 text-center">Şu an aktif oyuncu yok.</div>';
+
+      document.getElementById('alerts-list').innerHTML = alerts.length
+        ? alerts.map(a => `
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-300 flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-xs text-amber-900">#${a.username} — <span class="text-rose-700">${a.event_type}</span></div>
+                <div class="text-[11px] text-stone-700 mt-0.5">${a.details}</div>
+                <div class="text-[10px] text-stone-500 mt-0.5">${fmtTime(a.created_at)}</div>
+              </div>
+              <button onclick="banUser('${a.username}', '${a.event_type}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold shrink-0">Banla</button>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-stone-500 py-6 text-center">Şüpheli işlem uyarısı yok.</div>';
+
+      document.getElementById('users-tbody').innerHTML = users.length
+        ? users.map(u => `
+            <tr>
+              <td class="py-2 pr-3 font-bold text-stone-900">#${u.username}</td>
+              <td class="py-2 pr-3 tabular-nums">${u.login_count || 0}</td>
+              <td class="py-2 pr-3 text-stone-600">${fmtTime(u.last_login_at)}</td>
+              <td class="py-2 pr-3">
+                ${u.is_banned === 1
+                  ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold text-[10px]" title="${u.ban_reason || ''}">Banlı</span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Aktif</span>`}
+              </td>
+              <td class="py-2 text-right">
+                ${u.is_banned === 1
+                  ? `<button onclick="unbanUser('${u.username}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Banı Kaldır</button>`
+                  : `<button onclick="banUser('${u.username}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold">Banla</button>`}
+              </td>
+            </tr>
+          `).join('')
+        : '<tr><td colspan="5" class="py-6 text-center text-stone-500">Kayıtlı hesap bulunamadı.</td></tr>';
+
+      document.getElementById('logs-list').innerHTML = logs.length
+        ? logs.map(l => `
+            <div class="p-2.5 rounded-xl bg-[#e5d2b0] border border-[#b9986b] flex items-center justify-between text-xs">
+              <div>
+                <span class="font-bold text-stone-900">#${l.username}</span>
+                <span class="ml-1.5 px-1.5 py-0.5 rounded bg-[#f2e4ca] text-[10px] font-semibold text-stone-700">${l.auth_method}</span>
+              </div>
+              <span class="text-[11px] text-stone-600">${fmtTime(l.created_at)}</span>
+            </div>
+          `).join('')
+        : '<div class="text-xs text-stone-500 py-6 text-center">Henüz giriş kaydı yok.</div>';
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    if (adminKey) {
+      refreshData().then(ok => { if (ok) openDashboard('Canlı Sunucu'); });
+    }
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

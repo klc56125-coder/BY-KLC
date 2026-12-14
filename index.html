@@ -1537,16 +1537,24 @@
       if (!box) return;
       const myId = getPlayerId();
       const msgs = mpState.chatMessages || [];
+      const isAnnRoom = getActiveChatRoom().roomId === 'announcements';
+      const updateSummaryHtml = isAnnRoom ? `
+        <div class="rounded-2xl px-3.5 py-2.5 shadow-sm border bg-gradient-to-br from-[#fff5dc] to-[#f4dfb1] text-stone-900 border-[#d4a13e] space-y-1">
+          <div class="text-[11px] font-black text-amber-900">✨ ${LATEST_UPDATE_NOTES.version}</div>
+          <ul class="space-y-0.5 text-xs text-stone-800 list-disc pl-4">
+            ${LATEST_UPDATE_NOTES.items.map(item => `<li>${item}</li>`).join('')}
+          </ul>
+        </div>
+      ` : '';
       if (!mpState.connected) {
-        box.innerHTML = `<div class="p-6 text-center text-xs text-stone-600">Canlı mesajlaşma için sunucuya bağlanılıyor...</div>`;
+        box.innerHTML = updateSummaryHtml + `<div class="p-6 text-center text-xs text-stone-600">Canlı mesajlaşma için sunucuya bağlanılıyor...</div>`;
         return;
       }
       if (msgs.length === 0) {
-        const isAnnRoom = getActiveChatRoom().roomId === 'announcements';
-        box.innerHTML = `<div class="p-6 text-center text-xs text-stone-500">${isAnnRoom ? 'Henüz duyuru yok.' : 'Henüz mesaj yok. İlk mesajı siz gönderin!'}</div>`;
+        box.innerHTML = updateSummaryHtml + `<div class="p-6 text-center text-xs text-stone-500">${isAnnRoom ? 'Henüz duyuru yok.' : 'Henüz mesaj yok. İlk mesajı siz gönderin!'}</div>`;
         return;
       }
-      box.innerHTML = msgs.map(m => {
+      box.innerHTML = updateSummaryHtml + msgs.map(m => {
         const mine = m.sender_id === myId;
         const dt = new Date(m.created_at || Date.now());
         const hm = dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
@@ -4801,6 +4809,17 @@
         </div>
       `;
     }
+
+    const LATEST_UPDATE_NOTES = {
+      version: 'Yeni Güncelleme Özeti',
+      items: [
+        'Ayarlar butonu eklendi',
+        'Ar-Ge’ye yeni ürün araştırması geldi',
+        'Esnaf Birliği paneli kuruldu',
+        'Profil avatarları ve Nasıl Oynanır eklendi',
+        'Borsa, Depo ve Görevler güncellendi'
+      ]
+    };
 
     function renderChatPage(el) {
       mpState.unreadMessages = 0;

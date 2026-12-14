@@ -22,7 +22,8 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '2mb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(__dirname));
+, 'public')));
 
 let globalMarket = {};
 

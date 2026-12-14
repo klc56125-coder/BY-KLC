@@ -4638,12 +4638,6 @@
       const bCount = (state.unlockedFactories?.length || 0) + (state.unlockedDukkans?.length || 0) + (state.unlockedMagazas?.length || 0) + (state.unlockedTarlas?.length || 0);
 
       el.innerHTML = `
-        ${recentConfirm ? `
-          <div class="p-3.5 rounded-2xl bg-emerald-100 border-2 border-emerald-500 text-emerald-900 text-xs font-bold flex items-center justify-between gap-2 shadow-sm">
-            <span>✅ ${recentConfirm.text}</span>
-            <button onclick="state.lastWarehouseConfirm=null; renderActiveTab();" class="px-2 py-0.5 rounded-lg bg-emerald-200 text-emerald-900 text-[10px] font-extrabold">Kapat</button>
-          </div>
-        ` : ''}
         <div class="bg-[#f2e4ca] border border-[#b9986b] rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">

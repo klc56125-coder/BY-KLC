@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Ticaret İmparatorluğu 3D — Profesyonel Ticaret ve Ekonomi Simülasyonu</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -986,13 +990,15 @@
       return pid;
     }
 
+    const DEFAULT_MP_SERVER_URL = 'https://by-klc.onrender.com';
+
     function getServerUrl() {
       const custom = (state.settings && state.settings.serverUrl ? state.settings.serverUrl : '').trim().replace(/\/+$/, '');
       if (custom) return custom;
-      if (typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:')) {
+      if (typeof location !== 'undefined' && (location.protocol === 'http:' || location.protocol === 'https:') && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         return location.origin;
       }
-      return '';
+      return DEFAULT_MP_SERVER_URL;
     }
 
     async function apiFetchJson(path, options = {}, timeoutMs = 4500) {
@@ -1056,7 +1062,7 @@
       if (mpState.connecting) return mpState.connected;
       mpState.connecting = true;
       try {
-        const h = await apiFetchJson('/api/health', {}, 3500);
+        const h = await apiFetchJson('/api/health', {}, silent ? 6000 : 15000);
         if (h && h.ok) {
           mpState.connected = true;
           mpState.serverUrl = url;
@@ -3041,7 +3047,7 @@
               <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${mpState.connected ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-amber-100 text-amber-800 border border-amber-300'}">${mpState.connected ? '🟢 Bağlı' : '⚪ Çevrimdışı'}</span>
             </div>
             <div class="flex gap-2">
-              <input id="profile-server-url" type="url" value="${state.settings.serverUrl || ''}" placeholder="https://sunucu-adresiniz.com" class="flex-1 bg-[#f2e4ca] border border-[#b9986b] rounded-xl px-3 py-1.5 text-stone-900 text-xs font-semibold" />
+              <input id="profile-server-url" type="url" value="${state.settings.serverUrl || DEFAULT_MP_SERVER_URL}" placeholder="https://sunucu-adresiniz.com" class="flex-1 bg-[#f2e4ca] border border-[#b9986b] rounded-xl px-3 py-1.5 text-stone-900 text-xs font-semibold" />
               <button type="button" onclick="state.settings.serverUrl = (document.getElementById('profile-server-url')?.value || '').trim(); saveGame(true); connectMultiplayer(false);" class="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold">Bağlan</button>
             </div>
             <div class="text-[10px] text-stone-600">İki farklı telefonda (APK) birbirinizle al-sat yapmak ve canlı sıralamayı görmek için aynı sunucu adresini girin.</div>
@@ -5050,7 +5056,7 @@
             </div>
             <p class="text-xs text-stone-600 leading-relaxed">Farklı telefonlardaki APK kurulumlarının birbirleriyle P2P al-sat yapması ve canlı sıralamada yarışması için ortak <code class="px-1.5 py-0.5 rounded bg-[#e5d2b0] text-emerald-800 font-semibold">server.js</code> sunucu adresinizi girin.</p>
             <div class="flex gap-2">
-              <input id="set-server-url" type="url" value="${state.settings?.serverUrl || ''}" placeholder="https://sunucu-adresiniz.com" class="flex-1 bg-[#e5d2b0] border border-[#b9986b] rounded-xl px-3 py-2 text-xs text-stone-900 font-semibold" />
+              <input id="set-server-url" type="url" value="${state.settings?.serverUrl || DEFAULT_MP_SERVER_URL}" placeholder="https://sunucu-adresiniz.com" class="flex-1 bg-[#e5d2b0] border border-[#b9986b] rounded-xl px-3 py-2 text-xs text-stone-900 font-semibold" />
               <button onclick="state.settings = state.settings || {}; state.settings.serverUrl = (document.getElementById('set-server-url')?.value || '').trim().replace(/\/+$/, ''); saveGame(true); connectMultiplayer(false);" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold shadow-sm transition">Bağlan</button>
             </div>
           </div>

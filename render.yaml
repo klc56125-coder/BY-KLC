@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: ticaret-imparatorlugu-3d
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js

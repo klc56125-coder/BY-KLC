@@ -1,0 +1,12 @@
+{
+  "appId": "com.byklc.ticaretimparatorlugu",
+  "appName": "Ticaret Imparatorlugu 3D",
+  "webDir": "public",
+  "server": {
+    "url": "https://by-klc.onrender.com",
+    "cleartext": false
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

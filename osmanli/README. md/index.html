@@ -130,7 +130,7 @@
 
   <!-- 12-Card Interactive Visual Tutorial Overlay -->
   <!-- WhatsApp-Themed Dual-Tab Chat Panel -->
-  <div id="chat-panel" style="display:none" class="fixed top-2 bottom-2 left-2 right-2 sm:left-auto sm:right-3 sm:top-2 sm:bottom-2 sm:w-[355px] max-h-[calc(100dvh-16px)] sm:max-h-[430px] sm:mt-auto z-[180] rounded-2xl overflow-hidden shadow-2xl border border-[#2a3942] flex flex-col bg-[#0b141a] text-[#e9edef] select-none">
+  <div id="chat-panel" style="display:none" class="absolute top-2 bottom-2 left-2 right-2 sm:left-auto sm:right-3 sm:top-2 sm:bottom-2 sm:w-[355px] max-h-[calc(100%-16px)] sm:max-h-[430px] sm:mt-auto z-[180] rounded-2xl overflow-hidden shadow-2xl border border-[#2a3942] flex flex-col bg-[#0b141a] text-[#e9edef] select-none">
     <!-- Emerald WhatsApp Header -->
     <div class="bg-[#075e54] px-3 py-2 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
@@ -138,7 +138,7 @@
         <div class="w-8 h-8 rounded-full bg-[#128c7e] border border-white/40 flex items-center justify-center text-sm shrink-0" id="chat-head-avatar">🌍</div>
         <div class="min-w-0">
           <div id="chat-head-title" class="text-xs font-extrabold text-white truncate">Osmanlı Meydanı</div>
-          <div id="chat-head-sub" class="text-[9px] text-emerald-100/85 truncate">Çevrimiçi beylikler sohbeti</div>
+          <div id="chat-head-sub" class="hidden"></div>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -199,8 +199,8 @@
     </div>
   </div>
 
-  <div id="register-screen" style="display:flex" class="absolute inset-0 z-[200] flex items-center justify-center p-4 bg-[radial-gradient(circle_at_top,#4a3216_0%,#1c130a_58%,#0d0804_100%)]">
-    <div class="w-full max-w-sm max-h-[calc(100dvh-16px)] overflow-y-auto rounded-2xl border-2 border-amber-500/80 bg-gradient-to-b from-stone-900/95 via-amber-950/95 to-stone-950/95 p-4 sm:p-5 shadow-2xl text-amber-100 relative">
+  <div id="register-screen" style="display:none" class="absolute inset-0 z-[200] flex items-center justify-center p-4 bg-[radial-gradient(circle_at_top,#4a3216_0%,#1c130a_58%,#0d0804_100%)]">
+    <div class="w-full max-w-sm max-h-[92%] overflow-y-auto rounded-2xl border-2 border-amber-500/80 bg-gradient-to-b from-stone-900/95 via-amber-950/95 to-stone-950/95 p-4 sm:p-5 shadow-2xl text-amber-100 relative">
       <div class="flex flex-col items-center text-center mb-4">
         <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-800 border-2 border-yellow-200 flex items-center justify-center text-2xl shadow-lg mb-2">⚔️</div>
         <h1 class="text-lg font-extrabold tracking-wide text-amber-300 drop-shadow">OSMANLI SAVAŞLARI</h1>
@@ -299,13 +299,13 @@
       <div class="pointer-events-auto flex items-center gap-1 flex-nowrap justify-end shrink-0">
         <div class="ow-bar rounded-full pl-1 pr-2 py-0.5 flex items-center gap-1" title="Altın">
           <svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow shrink-0"><defs><radialGradient id="gCoin" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#fff4b8"/><stop offset="45%" stop-color="#f0b429"/><stop offset="100%" stop-color="#8c5806"/></radialGradient></defs><circle cx="12" cy="12" r="10.5" fill="url(#gCoin)" stroke="#ffe58f" stroke-width="1.2"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="#9e670b" stroke-width="0.9" stroke-dasharray="1.8 1.5"/><path d="M12 7.2c-2.3 0-4 1.8-4 4.1 0 2.5 2 4.5 4.4 4.5 1.1 0 2.1-.4 2.9-1.1-1.9.3-3.6-1-3.6-3.1 0-1.9 1.2-3.4 2.9-3.7-.7-.4-1.6-.7-2.6-.7z" fill="#7c4a03" opacity="0.85"/><circle cx="15.3" cy="11.2" r="1" fill="#7c4a03" opacity="0.85"/></svg>
-          <span id="res-gold" class="text-[10px] sm:text-[11px] font-bold text-amber-200 tabular-nums">5.000.000</span>
+          <span id="res-gold" class="text-[10px] sm:text-[11px] font-bold text-amber-200 tabular-nums">30.000</span>
         </div>
         <div class="ow-bar rounded-full pl-1 pr-2 py-0.5 flex items-center gap-1" title="Erzak">
           <svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow shrink-0"><defs><linearGradient id="wSheaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#d99a1e"/><stop offset="100%" stop-color="#7c5308"/></linearGradient></defs><path d="M12 21V6" stroke="#854d0e" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="9.2" cy="8.5" rx="1.9" ry="3.2" transform="rotate(-28 9.2 8.5)" fill="url(#wSheaf)" stroke="#713f12" stroke-width="0.6"/><ellipse cx="14.8" cy="8.5" rx="1.9" ry="3.2" transform="rotate(28 14.8 8.5)" fill="url(#wSheaf)" stroke="#713f12" stroke-width="0.6"/><ellipse cx="8.6" cy="12.8" rx="2" ry="3.3" transform="rotate(-34 8.6 12.8)" fill="url(#wSheaf)" stroke="#713f12" stroke-width="0.6"/><ellipse cx="15.4" cy="12.8" rx="2" ry="3.3" transform="rotate(34 15.4 12.8)" fill="url(#wSheaf)" stroke="#713f12" stroke-width="0.6"/><ellipse cx="12" cy="5.6" rx="1.6" ry="2.8" fill="url(#wSheaf)" stroke="#713f12" stroke-width="0.6"/><rect x="9.5" y="16.2" width="5" height="2" rx="1" fill="#92400e"/></svg>
-          <span id="res-food" class="text-[10px] sm:text-[11px] font-bold text-lime-200 tabular-nums">5.000.000</span>
+          <span id="res-food" class="text-[10px] sm:text-[11px] font-bold text-lime-200 tabular-nums">30.000</span>
         </div>
-        <div class="ow-bar rounded-full pl-1 pr-2 py-0.5 flex items-center gap-1" title="Akçe">
+        <div class="hidden ow-bar rounded-full pl-1 pr-2 py-0.5 flex items-center gap-1" style="display:none" title="Akçe">
           <svg viewBox="0 0 24 24" class="w-5 h-5 drop-shadow shrink-0"><defs><radialGradient id="sAkce" cx="35%" cy="30%" r="72%"><stop offset="0%" stop-color="#ffffff"/><stop offset="48%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#475569"/></radialGradient></defs><circle cx="12" cy="12" r="10.2" fill="url(#sAkce)" stroke="#f1f5f9" stroke-width="1.1"/><circle cx="12" cy="12" r="7.4" fill="none" stroke="#64748b" stroke-width="0.9" stroke-dasharray="1.4 1.4"/><path d="M8.5 14.5c1.6-2.4 3.5-4.4 6.2-5.4-.3 1.4-.4 3.2.8 4.2-2.2.8-4.5.9-7 1.2z" fill="#475569" opacity="0.8"/><path d="M10.2 9.2c1.2-.5 2.4-.7 3.7-.7" stroke="#334155" stroke-width="1" stroke-linecap="round"/></svg>
           <span id="res-akce" class="text-[10px] sm:text-[11px] font-bold text-slate-100 tabular-nums">100</span>
         </div>
@@ -339,7 +339,7 @@
       <button id="btn-ranking" class="ow-circle-btn w-9 h-9 rounded-full flex items-center justify-center text-stone-900" title="Sıralama">
         <span class="text-base leading-none">🏆</span>
       </button>
-      <button id="btn-chat" class="relative w-9 h-9 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] border-2 border-white/90 shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition" title="Mesajlaşma">
+      <button id="btn-chat" class="relative w-9 h-9 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] border-2 border-white/90 shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition" aria-label="Mesajlaşma">
         <svg viewBox="0 0 24 24" class="w-5 h-5 fill-white drop-shadow"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.5 14.08c-.23.64-1.34 1.23-1.84 1.3-.47.07-1.08.1-1.74-.11-.4-.13-.92-.3-1.58-.58-2.78-1.2-4.6-4.02-4.74-4.2-.14-.19-1.13-1.5-1.13-2.86 0-1.36.71-2.03.97-2.31.26-.28.56-.35.75-.35.19 0 .38 0 .54.01.17.01.41-.07.64.49.23.56.79 1.94.86 2.08.07.14.12.3.02.49-.09.19-.14.3-.28.47-.14.16-.29.37-.42.49-.14.14-.28.29-.12.56.16.28.73 1.2 1.56 1.94 1.07.96 1.98 1.26 2.26 1.4.28.14.44.12.6-.07.16-.19.7-.82.88-1.1.19-.28.37-.23.63-.14.26.09 1.63.77 1.91.91.28.14.47.21.54.33.07.11.07.67-.16 1.31z"/></svg>
         <span id="badge-chat" class="hidden absolute -top-1 -right-1 min-w-[16px] h-[16px] px-0.5 rounded-full bg-red-600 text-[8px] font-extrabold text-white flex items-center justify-center border border-white">0</span>
       </button>
@@ -399,7 +399,7 @@
 
   <!-- ==================== MODAL ==================== -->
   <div id="modal-backdrop" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4">
-    <div class="ow-panel rounded-2xl w-[94%] max-w-xl max-h-[calc(100dvh-16px)] flex flex-col overflow-hidden">
+    <div class="ow-panel rounded-2xl w-[94%] max-w-xl max-h-[90%] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-3 py-2 border-b border-amber-700/50 bg-black/25 shrink-0">
         <h2 id="modal-title" class="font-title text-xs sm:text-sm font-bold text-amber-200 truncate pr-2">Başlık</h2>
         <button id="modal-close" class="ow-btn-dark w-7 h-7 rounded-lg text-xs font-bold shrink-0">✕</button>
@@ -520,8 +520,8 @@
     const QUESTS = [
       { id: 'q1', title: 'İlk Yapıyı Kur', desc: 'Köyüne yeni bir bina inşa et.', key: 'built', target: 1, reward: { gold: 5000, food: 5000 } },
       { id: 'q2', title: 'Birlik Eğit', desc: 'Kışladan 5 asker eğit.', key: 'trained', target: 5, reward: { gold: 6000, food: 4000 } },
-      { id: 'q3', title: 'İlk Baskın', desc: '1 rakip köye saldırıp en az 1 yıldız al.', key: 'raidsWon', target: 1, reward: { gold: 15000, food: 10000, akce: 15 } },
-      { id: 'q4', title: 'Yükseltme Ustası', desc: 'Bir yapıyı yükselt.', key: 'upgraded', target: 1, reward: { gold: 8000, akce: 10 } },
+      { id: 'q3', title: 'İlk Baskın', desc: '1 rakip köye saldırıp en az 1 yıldız al.', key: 'raidsWon', target: 1, reward: { gold: 15000, food: 10000 } },
+      { id: 'q4', title: 'Yükseltme Ustası', desc: 'Bir yapıyı yükselt.', key: 'upgraded', target: 1, reward: { gold: 8000 } },
     ];
 
     /* Hand-crafted walled enemy bases matching Ottoman Wars grid compartments */
@@ -600,7 +600,7 @@
     function createDefaultState() {
       const v = createInitialVillage();
       return {
-        resources: { gold: 5000000, food: 5000000, akce: 100 },
+        resources: { gold: 30000, food: 30000, akce: 0 },
         trophies: 1200,
         stars: 0,
         buildings: v.buildings,
@@ -2831,7 +2831,7 @@
             <div>
               <div class="font-bold text-amber-200 text-xs">${q.title} (${cur}/${q.target})</div>
               <div class="text-[11px] text-stone-300">${q.desc}</div>
-              <div class="text-[10px] text-lime-300 mt-1">Ödül: ${q.reward.gold ? '🪙'+fmt(q.reward.gold)+' ' : ''}${q.reward.food ? '🌾'+fmt(q.reward.food)+' ' : ''}${q.reward.akce ? '⚪'+q.reward.akce : ''}</div>
+              <div class="text-[10px] text-lime-300 mt-1">Ödül: ${q.reward.gold ? '🪙'+fmt(q.reward.gold)+' ' : ''}${q.reward.food ? '🌾'+fmt(q.reward.food)+' ' : ''}</div>
             </div>
             <button data-cl="${q.id}" ${!done || cl ? 'disabled' : ''} class="${cl ? 'ow-btn-dark' : 'ow-btn-green'} px-3 py-1.5 rounded-lg text-xs font-bold">${cl ? 'Alındı ✓' : done ? 'Al' : '...'}</button>
           </div>`;
@@ -4203,7 +4203,7 @@
     function updateHud() {
       document.getElementById('res-gold').textContent = fmt(state.resources.gold);
       document.getElementById('res-food').textContent = fmt(state.resources.food);
-      document.getElementById('res-akce').textContent = fmt(state.resources.akce);
+      const _akceEl = document.getElementById('res-akce'); if (_akceEl) _akceEl.textContent = fmt(state.resources.akce || 0);
       const freeB = Math.max(0, MAX_BUILDERS - activeUpgrades.length);
       document.getElementById('hud-builders').textContent = `${freeB}/${MAX_BUILDERS}`;
       const wkEl = document.getElementById('hud-workers');
@@ -4608,7 +4608,7 @@
         backBtn.classList.add('hidden');
         sendTroopBtn.classList.add('hidden');
         headTitle.textContent = 'Genel Mesajlaşma';
-        headSub.textContent = `${ONLINE_PLAYERS.filter(p => p.online).length + 1} oyuncu çevrimiçi`;
+        headSub.textContent = '';
         headAv.textContent = '🌍';
         inputBar.style.display = 'flex';
         body.innerHTML = state.chatGeneral.map(m => {
@@ -4622,7 +4622,7 @@
         backBtn.classList.add('hidden');
         sendTroopBtn.classList.add('hidden');
         headTitle.textContent = 'Özel Sohbetler';
-        headSub.textContent = 'Bir bey seç ve mesajlaş';
+        headSub.textContent = '';
         headAv.textContent = '💬';
         inputBar.style.display = 'none';
         body.innerHTML = ONLINE_PLAYERS.map(p => {
@@ -4650,7 +4650,7 @@
           openSendTroopsModal(p);
         };
         headTitle.textContent = p.name;
-        headSub.textContent = `${p.beylik} • ${p.online ? 'çevrimiçi' : 'çevrimdışı'}`;
+        headSub.textContent = '';
         headAv.textContent = p.avatar;
         inputBar.style.display = 'flex';
         const list = state.chatDMs[p.id] || [];
@@ -4862,7 +4862,7 @@
             trophies: state.trophies || 0,
           }));
           const sub = document.getElementById('chat-head-sub');
-          if (sub && chatTab === 'general') sub.textContent = '🟢 Canlı sunucuya bağlı';
+          /* chat subtitle hidden */
         };
         sock.onmessage = (ev) => {
           try {
@@ -4908,8 +4908,8 @@
         sock.onclose = () => {
           ws = null;
           const sub = document.getElementById('chat-head-sub');
-          if (sub && chatTab === 'general') sub.textContent = 'Çevrimdışı önizleme';
-          setTimeout(connectOnlineServer, 5000);
+          /* chat subtitle hidden */
+          if (/^https?:$/.test(location.protocol) && location.host !== '') setTimeout(connectOnlineServer, 8000);
         };
         sock.onerror = () => { ws = null; };
       } catch (e) {}
@@ -4919,7 +4919,7 @@
     let autoSaveTimer = 0;
     const TUTORIAL_CARDS = [
       { cat: 'Başlangıç', icon: '⛺', title: 'Bey Otağı', body: 'Obanın merkezi burasıdır. Yapıya dokunup açılan çubuktan yükseltebilir veya bilgisine bakabilirsin.', focus: [0, 0], targetSel: null, pos: 'center' },
-      { cat: 'Kaynaklar', icon: '🪙', title: 'Altın, Erzak ve Akçe', body: 'Altın, Erzak ve Akçe miktarını buradan takip edersin. Depoları yükseltip daha fazla kaynak biriktir.', focus: null, targetSel: '#res-gold', pos: 'top-right' },
+      { cat: 'Kaynaklar', icon: '🪙', title: 'Altın ve Erzak', body: 'Altın ve Erzak miktarını buradan takip edersin. Depoları yükseltip daha fazla kaynak biriktir.', focus: null, targetSel: '#res-gold', pos: 'top-right' },
       { cat: 'İnşaat', icon: '🔨', title: 'Yeni Yapı Kur', body: 'Buraya dokunup yapını seç ve haritaya yerleştir. Ağaç üzerine koyarsan ağaç kendiliğinden kalkar.', focus: null, targetSel: '#btn-open-build', pos: 'bottom-center' },
       { cat: 'Ustalar', icon: '👷', title: 'Ustalar', body: 'Boştaki ustalarını buradan görürsün. Her yükseltme için bir usta görevlendirilir; bitince boşa çıkar.', focus: null, targetSel: '#hud-builders', pos: 'top-left' },
       { cat: 'Oba Halkı', icon: '👥', title: 'Oba Çadırları ve Halk', body: 'Oba çadırı kurdukça halkın yürüyerek obaya katılır ve obanı canlandırır. Nüfusunu buradan takip et.', focus: null, targetSel: '#hud-pop', pos: 'top-left' },
@@ -5110,7 +5110,11 @@
       };
     }
 
-    window.onload = () => {
+    // Run registration check immediately without waiting for external fonts/CDN images
+    let _regInitDone = false;
+    function bootGame() {
+      if (_regInitDone) return;
+      _regInitDone = true;
       resize();
       renderVillage(state.buildings);
       syncVillagersToTents(false);
@@ -5118,7 +5122,13 @@
       initRegistrationScreen();
       last = performance.now();
       requestAnimationFrame(loop);
-    };
+    }
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootGame, { once: true });
+    } else {
+      bootGame();
+    }
+    window.addEventListener('load', () => { resize(); updateHud(); }, { once: true });
   })();
   </script>
 </body>

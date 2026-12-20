@@ -1,0 +1,12 @@
+{
+  "name": "osmanli-savaslari-online",
+  "version": "1.0.0",
+  "description": "Osmanli Savaslari 3D gercek zamanli online sunuculu surum",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

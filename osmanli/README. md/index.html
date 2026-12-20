@@ -130,7 +130,7 @@
 
   <!-- 12-Card Interactive Visual Tutorial Overlay -->
   <!-- WhatsApp-Themed Dual-Tab Chat Panel -->
-  <div id="chat-panel" style="display:none" class="absolute inset-2 sm:inset-auto sm:right-3 sm:bottom-3 sm:w-[370px] sm:h-[430px] z-[180] rounded-2xl overflow-hidden shadow-2xl border border-[#2a3942] flex flex-col bg-[#0b141a] text-[#e9edef] select-none">
+  <div id="chat-panel" style="display:none" class="fixed top-2 bottom-2 left-2 right-2 sm:left-auto sm:right-3 sm:top-2 sm:bottom-2 sm:w-[355px] max-h-[calc(100dvh-16px)] sm:max-h-[430px] sm:mt-auto z-[180] rounded-2xl overflow-hidden shadow-2xl border border-[#2a3942] flex flex-col bg-[#0b141a] text-[#e9edef] select-none">
     <!-- Emerald WhatsApp Header -->
     <div class="bg-[#075e54] px-3 py-2 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2 min-w-0">
@@ -154,7 +154,7 @@
     </div>
 
     <!-- Message Feed / DM Conversation List -->
-    <div id="chat-body" class="flex-1 overflow-y-auto p-2.5 space-y-1.5" style="background-color:#0b141a; background-image:radial-gradient(rgba(255,255,255,0.035) 1px, transparent 0); background-size:18px 18px;"></div>
+    <div id="chat-body" class="flex-1 min-h-0 overflow-y-auto p-2.5 space-y-1.5" style="background-color:#0b141a; background-image:radial-gradient(rgba(255,255,255,0.035) 1px, transparent 0); background-size:18px 18px;"></div>
 
     <!-- Input Bar (hidden when browsing DM contact list) -->
     <div id="chat-input-bar" class="bg-[#202c33] px-2 py-1.5 flex items-center gap-1.5 shrink-0">
@@ -200,7 +200,7 @@
   </div>
 
   <div id="register-screen" style="display:flex" class="absolute inset-0 z-[200] flex items-center justify-center p-4 bg-[radial-gradient(circle_at_top,#4a3216_0%,#1c130a_58%,#0d0804_100%)]">
-    <div class="w-full max-w-sm rounded-2xl border-2 border-amber-500/80 bg-gradient-to-b from-stone-900/95 via-amber-950/95 to-stone-950/95 p-5 shadow-2xl text-amber-100 relative overflow-hidden">
+    <div class="w-full max-w-sm max-h-[calc(100dvh-16px)] overflow-y-auto rounded-2xl border-2 border-amber-500/80 bg-gradient-to-b from-stone-900/95 via-amber-950/95 to-stone-950/95 p-4 sm:p-5 shadow-2xl text-amber-100 relative">
       <div class="flex flex-col items-center text-center mb-4">
         <div class="w-12 h-12 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-800 border-2 border-yellow-200 flex items-center justify-center text-2xl shadow-lg mb-2">⚔️</div>
         <h1 class="text-lg font-extrabold tracking-wide text-amber-300 drop-shadow">OSMANLI SAVAŞLARI</h1>
@@ -399,7 +399,7 @@
 
   <!-- ==================== MODAL ==================== -->
   <div id="modal-backdrop" class="hidden absolute inset-0 z-50 bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4">
-    <div class="ow-panel rounded-2xl w-[94%] max-w-xl max-h-[88%] flex flex-col overflow-hidden">
+    <div class="ow-panel rounded-2xl w-[94%] max-w-xl max-h-[calc(100dvh-16px)] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between px-3 py-2 border-b border-amber-700/50 bg-black/25 shrink-0">
         <h2 id="modal-title" class="font-title text-xs sm:text-sm font-bold text-amber-200 truncate pr-2">Başlık</h2>
         <button id="modal-close" class="ow-btn-dark w-7 h-7 rounded-lg text-xs font-bold shrink-0">✕</button>
@@ -4686,35 +4686,44 @@
       ensureChatSeeds();
       inp.value = '';
       hideVirtualKeyboard();
+      const isLive = ws && ws.readyState === 1;
       if (chatTab === 'general') {
         state.chatGeneral.push({ from: state.username || 'Bey', beylik: state.beylikName || 'Beylik', text, time: nowTimeStr(), mine: true });
-        if (state.chatGeneral.length > 50) state.chatGeneral.shift();
+        if (state.chatGeneral.length > 60) state.chatGeneral.shift();
         saveState();
         renderChat();
-        setTimeout(() => {
-          const bot = ONLINE_PLAYERS[Math.floor(Math.random() * ONLINE_PLAYERS.length)];
-          const reply = CHAT_REPLIES[Math.floor(Math.random() * CHAT_REPLIES.length)];
-          state.chatGeneral.push({ from: bot.name, beylik: bot.beylik, text: reply, time: nowTimeStr(), mine: false });
-          if (state.chatGeneral.length > 50) state.chatGeneral.shift();
-          saveState();
-          const panel = document.getElementById('chat-panel');
-          if (panel && panel.style.display === 'flex' && chatTab === 'general') renderChat();
-        }, 1600);
+        if (isLive) {
+          ws.send(JSON.stringify({ type: 'chat_general', text }));
+        } else {
+          setTimeout(() => {
+            const bot = ONLINE_PLAYERS[Math.floor(Math.random() * ONLINE_PLAYERS.length)];
+            const reply = CHAT_REPLIES[Math.floor(Math.random() * CHAT_REPLIES.length)];
+            state.chatGeneral.push({ from: bot.name, beylik: bot.beylik, text: reply, time: nowTimeStr(), mine: false });
+            if (state.chatGeneral.length > 60) state.chatGeneral.shift();
+            saveState();
+            const panel = document.getElementById('chat-panel');
+            if (panel && panel.style.display === 'flex' && chatTab === 'general') renderChat();
+          }, 1600);
+        }
       } else if (activeDmId) {
         if (!state.chatDMs[activeDmId]) state.chatDMs[activeDmId] = [];
         state.chatDMs[activeDmId].push({ from: state.username || 'Bey', text, time: nowTimeStr(), mine: true });
         saveState();
         renderChat();
         const pid = activeDmId;
-        const pObj = ONLINE_PLAYERS.find(x => x.id === pid);
-        setTimeout(() => {
-          if (!state.chatDMs[pid]) state.chatDMs[pid] = [];
-          const reply = CHAT_REPLIES[Math.floor(Math.random() * CHAT_REPLIES.length)];
-          state.chatDMs[pid].push({ from: pObj ? pObj.name : 'Bey', text: reply, time: nowTimeStr(), mine: false });
-          saveState();
-          const panel = document.getElementById('chat-panel');
-          if (panel && panel.style.display === 'flex' && chatTab === 'dm' && activeDmId === pid) renderChat();
-        }, 1400);
+        if (isLive) {
+          ws.send(JSON.stringify({ type: 'chat_dm', to: pid, text }));
+        } else {
+          const pObj = ONLINE_PLAYERS.find(x => x.id === pid);
+          setTimeout(() => {
+            if (!state.chatDMs[pid]) state.chatDMs[pid] = [];
+            const reply = CHAT_REPLIES[Math.floor(Math.random() * CHAT_REPLIES.length)];
+            state.chatDMs[pid].push({ from: pObj ? pObj.name : 'Bey', text: reply, time: nowTimeStr(), mine: false });
+            saveState();
+            const panel = document.getElementById('chat-panel');
+            if (panel && panel.style.display === 'flex' && chatTab === 'dm' && activeDmId === pid) renderChat();
+          }, 1400);
+        }
       }
     }
 
@@ -4767,13 +4776,17 @@
           toast(`${q}× ${TROOPS[k].name} ${player.name} beyliğine gönderildi!`, 'green');
           openSendTroopsModal(player);
           const pid = player.id;
-          setTimeout(() => {
-            if (!state.chatDMs[pid]) state.chatDMs[pid] = [];
-            state.chatDMs[pid].push({ from: player.name, text: `Sağ olasın Beyim, ${q}× ${TROOPS[k].name} obamıza yetişti!`, time: nowTimeStr(), mine: false });
-            saveState();
-            const panel = document.getElementById('chat-panel');
-            if (panel && panel.style.display === 'flex' && chatTab === 'dm' && activeDmId === pid) renderChat();
-          }, 1800);
+          if (ws && ws.readyState === 1) {
+            ws.send(JSON.stringify({ type: 'send_troops', to: pid, troop: k, qty: q }));
+          } else {
+            setTimeout(() => {
+              if (!state.chatDMs[pid]) state.chatDMs[pid] = [];
+              state.chatDMs[pid].push({ from: player.name, text: `Sağ olasın Beyim, ${q}× ${TROOPS[k].name} obamıza yetişti!`, time: nowTimeStr(), mine: false });
+              saveState();
+              const panel = document.getElementById('chat-panel');
+              if (panel && panel.style.display === 'flex' && chatTab === 'dm' && activeDmId === pid) renderChat();
+            }, 1800);
+          }
         };
       });
     }
@@ -4848,11 +4861,30 @@
             stars: state.stars || 0,
             trophies: state.trophies || 0,
           }));
+          const sub = document.getElementById('chat-head-sub');
+          if (sub && chatTab === 'general') sub.textContent = '🟢 Canlı sunucuya bağlı';
         };
         sock.onmessage = (ev) => {
           try {
             const msg = JSON.parse(ev.data);
-            if (msg.type === 'chat_general' && msg.entry) {
+            if (msg.type === 'history' && Array.isArray(msg.generalChat)) {
+              if (msg.generalChat.length > 0) {
+                state.chatGeneral = msg.generalChat.map(e => ({ ...e, mine: e.from === (state.username || 'Bey') }));
+                saveState();
+                const panel = document.getElementById('chat-panel');
+                if (panel && panel.style.display === 'flex' && chatTab === 'general') renderChat();
+              }
+            } else if (msg.type === 'leaderboard' && Array.isArray(msg.players)) {
+              for (const pl of msg.players) {
+                if (!pl || !pl.id || pl.id === (state.username || 'Bey')) continue;
+                const ex = ONLINE_PLAYERS.find(x => x.id === pl.id);
+                if (ex) {
+                  ex.stars = pl.stars || 0; ex.trophies = pl.trophies || 0; ex.beylik = pl.beylik || ex.beylik; ex.online = !!pl.online;
+                } else {
+                  ONLINE_PLAYERS.push({ id: pl.id, name: pl.name || pl.id, beylik: pl.beylik || 'Beylik', stars: pl.stars || 0, trophies: pl.trophies || 0, online: !!pl.online, avatar: '🛡️' });
+                }
+              }
+            } else if (msg.type === 'chat_general' && msg.entry) {
               ensureChatSeeds();
               state.chatGeneral.push(msg.entry);
               if (state.chatGeneral.length > 60) state.chatGeneral.shift();
@@ -4873,7 +4905,12 @@
             }
           } catch (e) {}
         };
-        sock.onclose = () => { ws = null; };
+        sock.onclose = () => {
+          ws = null;
+          const sub = document.getElementById('chat-head-sub');
+          if (sub && chatTab === 'general') sub.textContent = 'Çevrimdışı önizleme';
+          setTimeout(connectOnlineServer, 5000);
+        };
         sock.onerror = () => { ws = null; };
       } catch (e) {}
     }

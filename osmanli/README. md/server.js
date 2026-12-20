@@ -15,9 +15,17 @@ function saveDb() {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.url === '/' || req.url === '/index.html') {
+  const reqPath = (req.url || '/').split('?')[0];
+  if (reqPath === '/' || reqPath === '/index.html') {
+    const filePath = path.join(__dirname, 'index.html');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    fs.createReadStream(path.join(__dirname, 'index.html')).pipe(res);
+    if (req.method === 'HEAD') { res.end(); return; }
+    fs.createReadStream(filePath).pipe(res);
+    return;
+  }
+  if (reqPath === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('ok');
     return;
   }
   res.writeHead(404);
@@ -35,6 +43,8 @@ function broadcast(payload, exceptWs = null) {
 }
 
 wss.on('connection', (ws) => {
+  ws.send(JSON.stringify({ type: 'history', generalChat: db.generalChat || [] }));
+  ws.send(JSON.stringify({ type: 'leaderboard', players: Object.values(db.players || {}) }));
   ws.on('message', (raw) => {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return; }
@@ -101,6 +111,6 @@ wss.on('connection', (ws) => {
   });
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log(`Osmanli Savaslari Online calisiyor: http://localhost:${PORT}`);
 });

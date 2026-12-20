@@ -124,7 +124,7 @@
       <div class="w-full h-3.5 sm:h-4 rounded-full bg-stone-950/85 border-2 border-amber-500/85 p-0.5 shadow-2xl overflow-hidden">
         <div id="loading-bar-fill" class="h-full rounded-full bg-gradient-to-r from-amber-700 via-amber-400 to-yellow-200 transition-[width] duration-100 ease-linear" style="width:0%"></div>
       </div>
-      <span id="loading-sub" class="text-[10px] sm:text-[11px] font-bold text-amber-100/85 drop-shadow">Obaya hazırlanılıyor...</span>
+      <span id="loading-sub" class="text-[10px] sm:text-[11px] font-bold text-amber-100/85 drop-shadow">Obanız hazırlanıyor...</span>
     </div>
   </div>
 
@@ -927,21 +927,24 @@
 
     const gPillarMat = new THREE.MeshStandardMaterial({ map: stoneTex, color: 0xd8c296, roughness: 0.82 });
     const gCapMat = new THREE.MeshStandardMaterial({ color: 0x5d3b21, roughness: 0.9 });
-    // Flush wing walls connecting directly into flanking south wall posts at x = ±2.0
+    // Slim flush wing walls connecting solidly into BOTH flanking south walls at x = ±2.0 (buried to y=-0.18)
     [-1.48, 1.48].forEach(wx => {
-      const wing = new THREE.Mesh(new THREE.BoxGeometry(1.12, 1.04, 0.44), gPillarMat);
-      wing.position.set(wx, 0.52, 0); wing.castShadow = true; wing.receiveShadow = true;
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.24, 0.30), gPillarMat);
+      wing.position.set(wx, 0.44, 0); wing.castShadow = true; wing.receiveShadow = true;
       gateGroup.add(wing);
+      const wingCap = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.11, 0.40), gCapMat);
+      wingCap.position.set(wx, 1.11, 0);
+      gateGroup.add(wingCap);
     });
-    [-0.98, 0.98].forEach(px => {
-      const pil = new THREE.Mesh(new THREE.BoxGeometry(0.56, 1.88, 0.64), gPillarMat);
-      pil.position.set(px, 0.94, 0); pil.castShadow = true; pil.receiveShadow = true;
+    [-0.90, 0.90].forEach(px => {
+      const pil = new THREE.Mesh(new THREE.BoxGeometry(0.46, 2.06, 0.48), gPillarMat);
+      pil.position.set(px, 0.85, 0); pil.castShadow = true; pil.receiveShadow = true;
       gateGroup.add(pil);
-      const pcap = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.18, 0.74), gCapMat);
-      pcap.position.set(px, 1.93, 0);
+      const pcap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.16, 0.56), gCapMat);
+      pcap.position.set(px, 1.94, 0);
       gateGroup.add(pcap);
     });
-    const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.64, 0.34, 0.68), gCapMat);
+    const lintel = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.32, 0.52), gCapMat);
     lintel.position.set(0, 1.74, 0); lintel.castShadow = true;
     gateGroup.add(lintel);
     const gateCrest = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.28, 0.12), new THREE.MeshStandardMaterial({ color: 0xd89f2c, metalness: 0.65, roughness: 0.32 }));
@@ -1320,21 +1323,55 @@
       const blocked = new Set();
       state.buildings.forEach(b => {
         const d = BUILDINGS[b.type];
-        if (!d) return;
-        const r = d.size >= 2 ? 1 : 0;
-        if (r === 0) {
-          blocked.add(`${b.gx},${b.gz}`);
-        } else {
-          // 2x2 building centered around (gx, gz)
+        if (!d || b.type === 'kapi') return;
+        if (d.size >= 2) {
+          // Block full footprint of 2x2 buildings so nobody walks through corners or sides
           for (let ox = -1; ox <= 1; ox++) {
             for (let oz = -1; oz <= 1; oz++) {
-              if (Math.abs(ox) <= 0.6 && Math.abs(oz) <= 0.6) blocked.add(`${b.gx + ox},${b.gz + oz}`);
+              const cx = b.gx + ox, cz = b.gz + oz;
+              if (cx === 0 && cz === 4) continue; // Keep front gate doorway walkable
+              blocked.add(`${cx},${cz}`);
             }
           }
+        } else {
           blocked.add(`${b.gx},${b.gz}`);
         }
       });
+      blocked.delete('0,4');
       return blocked;
+    }
+
+    function resolvePersonCollision(pos, pad = 0.28) {
+      for (let i = 0; i < state.buildings.length; i++) {
+        const b = state.buildings[i];
+        if (b.type === 'kapi') continue;
+        const d = BUILDINGS[b.type];
+        if (!d) continue;
+        const wp = gridToWorld(b.gx, b.gz);
+        const half = b.type === 'sur' ? (0.34 + pad) : (d.size * TILE * 0.48 + pad);
+        const dx = pos.x - wp.x;
+        const dz = pos.z - wp.z;
+        const ax = Math.abs(dx), az = Math.abs(dz);
+        if (ax < half && az < half) {
+          // Push out along the shallowest axis
+          if ((half - ax) < (half - az)) {
+            pos.x = wp.x + (dx >= 0 ? half : -half);
+          } else {
+            pos.z = wp.z + (dz >= 0 ? half : -half);
+          }
+        }
+      }
+      // Keep gate side pillars solid while center opening |x| < 0.66 is passable
+      const gz = 4 * TILE;
+      if (Math.abs(pos.z - gz) < (0.36 + pad)) {
+        [-0.90, 0.90].forEach(px => {
+          const dx = pos.x - px;
+          const minD = 0.26 + pad;
+          if (Math.abs(dx) < minD) {
+            pos.x = px + (dx >= 0 ? minD : -minD);
+          }
+        });
+      }
     }
 
     function findFreeNeighborCell(gx, gz, blocked) {
@@ -1370,7 +1407,7 @@
       let found = false;
       let steps = 0;
 
-      while (q.length > 0 && steps < 420) {
+      while (q.length > 0 && steps < 720) {
         steps++;
         const cur = q.shift();
         const cKey = `${cur.gx},${cur.gz}`;
@@ -1479,6 +1516,7 @@
           const spd = 2.2;
           pos.x += (ndx / ndist) * Math.min(ndist, spd * dt);
           pos.z += (ndz / ndist) * Math.min(ndist, spd * dt);
+          resolvePersonCollision(pos, 0.26);
           cw.mesh.rotation.y = lerpAngle(cw.mesh.rotation.y, Math.atan2(ndx, ndz), dt * 9);
         }
         const spd = 2.2;
@@ -1514,6 +1552,7 @@
             else {
               pos.x += (ndx / ndist) * Math.min(ndist, spd * dt);
               pos.z += (ndz / ndist) * Math.min(ndist, spd * dt);
+              resolvePersonCollision(pos, 0.24);
               bm.mesh.rotation.y = lerpAngle(bm.mesh.rotation.y, Math.atan2(ndx, ndz), dt * 10);
             }
             bm.phase += dt * 10;
@@ -1698,31 +1737,31 @@
         const hPost = (isTekfurWall ? 1.55 : 1.24) + (lv - 1) * 0.16;
         const hSeg = (isTekfurWall ? 1.38 : 1.08) + (lv - 1) * 0.15;
 
-        // Ground masonry plinth
-        const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.28, 0.76), plinthMat);
-        pBase.position.y = 0.14; pBase.receiveShadow = true; g.add(pBase);
-        // Main corner/pillar stone shaft
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.62, hPost, 0.62), wMat);
-        post.position.y = hPost * 0.5; post.castShadow = true; post.receiveShadow = true; g.add(post);
-        // Flared parapet cornice + merlons
-        const cornice = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 0.76), plinthMat);
-        cornice.position.y = hPost + 0.06; g.add(cornice);
-        [[-0.24, -0.24], [0.24, -0.24], [-0.24, 0.24], [0.24, 0.24]].forEach(([mx, mz]) => {
-          const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 0.2), lv >= 3 || isTekfurWall ? cMat : wMat);
-          merlon.position.set(mx, hPost + 0.23, mz); merlon.castShadow = true; g.add(merlon);
+        // Slimmer, grounded masonry plinth (buried to y=-0.18 so bottoms never peek out)
+        const pBase = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.44, 0.46), plinthMat);
+        pBase.position.y = 0.04; pBase.receiveShadow = true; g.add(pBase);
+        // Slim corner/pillar stone shaft
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.34, hPost + 0.18, 0.34), wMat);
+        post.position.y = (hPost - 0.18) * 0.5; post.castShadow = true; post.receiveShadow = true; g.add(post);
+        // Parapet cornice + compact merlons
+        const cornice = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.12, 0.46), plinthMat);
+        cornice.position.y = hPost + 0.05; g.add(cornice);
+        [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]].forEach(([mx, mz]) => {
+          const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.2, 0.13), lv >= 3 || isTekfurWall ? cMat : wMat);
+          merlon.position.set(mx, hPost + 0.2, mz); merlon.castShadow = true; g.add(merlon);
         });
 
         const connect = (dx, dz) => {
           const horiz = dx !== 0;
-          const baseSeg = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 1.3 : 0.6, 0.24, horiz ? 0.6 : 1.3), plinthMat);
-          baseSeg.position.set(dx * 0.58, 0.12, dz * 0.58); baseSeg.receiveShadow = true; g.add(baseSeg);
-          const seg = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 1.28 : 0.48, hSeg, horiz ? 0.48 : 1.28), wMat);
-          seg.position.set(dx * 0.58, hSeg * 0.5, dz * 0.58); seg.castShadow = true; seg.receiveShadow = true; g.add(seg);
-          const walk = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 1.28 : 0.62, 0.12, horiz ? 0.62 : 1.28), plinthMat);
-          walk.position.set(dx * 0.58, hSeg + 0.04, dz * 0.58); g.add(walk);
-          // Crenellated merlon teeth along the wall top
-          const tooth = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 0.28 : 0.18, 0.22, horiz ? 0.18 : 0.28), wMat);
-          tooth.position.set(dx * 0.58, hSeg + 0.2, dz * 0.58 + (horiz ? 0.2 : 0)); g.add(tooth);
+          // Full overlap across TILE=2.0 (0.56 + 1.24/2 = 1.18 > 1.0) eliminates all gaps!
+          const baseSeg = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 1.24 : 0.38, 0.40, horiz ? 0.38 : 1.24), plinthMat);
+          baseSeg.position.set(dx * 0.56, 0.02, dz * 0.56); baseSeg.receiveShadow = true; g.add(baseSeg);
+          const seg = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 1.24 : 0.28, hSeg + 0.18, horiz ? 0.28 : 1.24), wMat);
+          seg.position.set(dx * 0.56, (hSeg - 0.18) * 0.5, dz * 0.56); seg.castShadow = true; seg.receiveShadow = true; g.add(seg);
+          const walk = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 1.24 : 0.40, 0.11, horiz ? 0.40 : 1.24), plinthMat);
+          walk.position.set(dx * 0.56, hSeg + 0.04, dz * 0.56); g.add(walk);
+          const tooth = new THREE.Mesh(new THREE.BoxGeometry(horiz ? 0.26 : 0.12, 0.20, horiz ? 0.12 : 0.26), wMat);
+          tooth.position.set(dx * 0.56, hSeg + 0.19, dz * 0.56 + (horiz ? 0.11 : 0)); g.add(tooth);
         };
         if (neighborSet) {
           if (neighborSet.has(`${b.gx + 1},${b.gz}`) || (!raid && b.gz === 4 && b.gx === -1)) connect(1, 0);
@@ -4393,6 +4432,7 @@
         } else {
           pos.x += (dx / dist) * Math.min(dist, v.spd * dt);
           pos.z += (dz / dist) * Math.min(dist, v.spd * dt);
+          resolvePersonCollision(pos, 0.22);
           v.mesh.rotation.y = lerpAngle(v.mesh.rotation.y, Math.atan2(dx, dz), dt * 8);
         }
 
@@ -5058,7 +5098,7 @@
         const rem = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
         if (fill) fill.style.width = pct + '%';
         if (pctEl) pctEl.textContent = pct + '%';
-        if (subEl) subEl.textContent = ratio < 1 ? 'Obaya hazırlanılıyor...' : 'Hazır!';
+        if (subEl) subEl.textContent = ratio < 1 ? 'Obanız hazırlanıyor...' : 'Hazır!';
         if (ratio < 1) {
           requestAnimationFrame(tick);
         } else {
@@ -5077,7 +5117,8 @@
       if (!scr) return;
       if (state.beylikName && state.username) {
         scr.style.display = 'none';
-        if (vhud) vhud.style.display = 'flex';
+        if (vhud) vhud.style.display = 'none';
+        startLoadingScreen(10);
         return;
       }
       if (vhud) vhud.style.display = 'none';

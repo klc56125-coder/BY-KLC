@@ -1,0 +1,17 @@
+{
+  "name": "KELİME ŞİFRESİ",
+  "short_name": "KelimeŞifresi",
+  "description": "Her Kelimenin Bir Sırrı Var!",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060E1A",
+  "theme_color": "#0A1628",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "1024x1024",
+      "type": "image/png"
+    }
+  ]
+}

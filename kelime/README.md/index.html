@@ -110,36 +110,60 @@ tailwind.config = {
   .scroll-thin::-webkit-scrollbar { width: 4px; height: 4px; }
   .scroll-thin::-webkit-scrollbar-thumb { background: rgba(245,196,81,0.28); border-radius: 99px; }
   .scroll-thin::-webkit-scrollbar-track { background: transparent; }
-  /* Profesyonel Çok Katmanlı Çerçeveler */
+  /* Gerçekçi Metalik & Cam Dedektif Çerçeveleri */
+  @keyframes frameSheen {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.16); }
+  }
   .frame-default {
-    border: 2px solid transparent;
-    background: linear-gradient(#0F2038, #0F2038) padding-box, linear-gradient(135deg, #94A3B8, #334155) border-box;
-    box-shadow: inset 0 0 8px rgba(0,0,0,0.45);
+    border: 2.5px solid transparent;
+    background: radial-gradient(circle at 30% 25%, #1E3350, #0C1829) padding-box,
+                linear-gradient(145deg, #CBD5E1 0%, #64748B 35%, #1E293B 65%, #94A3B8 100%) border-box;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.55), inset 0 1px 2px rgba(255,255,255,0.22), inset 0 -2px 6px rgba(0,0,0,0.65);
   }
   .frame-turq {
-    border: 2.5px solid transparent;
-    background: linear-gradient(#0C2230, #0C2230) padding-box, linear-gradient(135deg, #99F6E4, #14B8A6, #0EA5E9) border-box;
-    box-shadow: 0 0 16px rgba(45,212,191,0.55), inset 0 0 10px rgba(45,212,191,0.22);
+    border: 3px solid transparent;
+    background: radial-gradient(circle at 30% 20%, #134E4A, #071F26) padding-box,
+                conic-gradient(from 40deg, #CCFBF1, #2DD4BF, #0F766E, #38BDF8, #99F6E4, #CCFBF1) border-box;
+    box-shadow: 0 0 14px rgba(45,212,191,0.5), 0 3px 10px rgba(0,0,0,0.6), inset 0 1px 3px rgba(204,251,241,0.45), inset 0 -3px 8px rgba(0,0,0,0.65);
+    outline: 1px solid rgba(94,234,212,0.35);
+    outline-offset: -5px;
   }
   .frame-gold {
-    border: 3px solid transparent;
-    background: linear-gradient(#1E1A0C, #1E1A0C) padding-box, linear-gradient(135deg, #FEF08A, #F5C451, #B45309, #F5C451) border-box;
-    box-shadow: 0 0 20px rgba(245,196,81,0.65), inset 0 0 10px rgba(245,196,81,0.25);
+    border: 3.5px solid transparent;
+    background: radial-gradient(circle at 28% 20%, #42330D, #171104) padding-box,
+                conic-gradient(from 25deg, #FFFBEB, #F5C451, #92400E, #FDE68A, #B45309, #FEF08A, #FFFBEB) border-box;
+    box-shadow: 0 0 18px rgba(245,196,81,0.62), 0 4px 12px rgba(0,0,0,0.7), inset 0 1px 4px rgba(254,243,199,0.55), inset 0 -3px 8px rgba(0,0,0,0.72);
+    outline: 1px solid rgba(253,224,71,0.5);
+    outline-offset: -6px;
+    animation: frameSheen 3.2s ease-in-out infinite;
   }
   .frame-crimson {
-    border: 3px solid transparent;
-    background: linear-gradient(#240E18, #240E18) padding-box, linear-gradient(135deg, #FECDD3, #F43F5E, #881337, #FB7185) border-box;
-    box-shadow: 0 0 20px rgba(244,63,94,0.62), inset 0 0 10px rgba(244,63,94,0.24);
+    border: 3.5px solid transparent;
+    background: radial-gradient(circle at 30% 22%, #4C0519, #1A070F) padding-box,
+                conic-gradient(from 35deg, #FFE4E6, #F43F5E, #881337, #FDA4AF, #4C0519, #FB7185, #FFE4E6) border-box;
+    box-shadow: 0 0 18px rgba(244,63,94,0.6), 0 4px 12px rgba(0,0,0,0.72), inset 0 1px 4px rgba(255,228,230,0.48), inset 0 -3px 8px rgba(0,0,0,0.75);
+    outline: 1px solid rgba(251,113,133,0.48);
+    outline-offset: -6px;
+    animation: frameSheen 3.6s ease-in-out infinite;
   }
   .frame-diamond {
-    border: 3px solid transparent;
-    background: linear-gradient(#0B1F36, #0B1F36) padding-box, linear-gradient(135deg, #E0F2FE, #38BDF8, #2DD4BF, #BAE6FD) border-box;
-    box-shadow: 0 0 22px rgba(56,189,248,0.72), inset 0 0 12px rgba(125,211,252,0.28);
+    border: 3.5px solid transparent;
+    background: radial-gradient(circle at 25% 18%, #0C4A6E, #061426) padding-box,
+                conic-gradient(from 10deg, #FFFFFF, #7DD3FC, #0284C7, #99F6E4, #E0F2FE, #38BDF8, #FFFFFF) border-box;
+    box-shadow: 0 0 22px rgba(56,189,248,0.7), 0 4px 14px rgba(0,0,0,0.7), inset 0 2px 5px rgba(255,255,255,0.55), inset 0 -3px 9px rgba(0,0,0,0.72);
+    outline: 1.5px solid rgba(224,242,254,0.6);
+    outline-offset: -6px;
+    animation: frameSheen 2.8s ease-in-out infinite;
   }
   .frame-royal {
-    border: 3px solid transparent;
-    background: linear-gradient(#1B102E, #1B102E) padding-box, linear-gradient(135deg, #F5D0FE, #A855F7, #F5C451, #7E22CE) border-box;
-    box-shadow: 0 0 24px rgba(192,132,252,0.75), inset 0 0 12px rgba(192,132,252,0.3);
+    border: 3.5px solid transparent;
+    background: radial-gradient(circle at 30% 20%, #3B0764, #140826) padding-box,
+                conic-gradient(from 50deg, #FEF08A, #C084FC, #581C87, #F5C451, #A855F7, #F5D0FE, #FEF08A) border-box;
+    box-shadow: 0 0 24px rgba(192,132,252,0.72), 0 0 8px rgba(245,196,81,0.45), 0 4px 14px rgba(0,0,0,0.72), inset 0 2px 5px rgba(245,208,254,0.55), inset 0 -3px 9px rgba(0,0,0,0.75);
+    outline: 1.5px solid rgba(253,224,71,0.55);
+    outline-offset: -6px;
+    animation: frameSheen 3.0s ease-in-out infinite;
   }
   /* Tema sınıfları */
   body.theme-navy .app-shell { background: linear-gradient(180deg, #0D1B30 0%, #0A1628 45%, #07101E 100%); }
@@ -455,12 +479,16 @@ tailwind.config = {
     if (!state.settings.ambient) { stopAmbient(); return; }
     const isDetective = ['detective_hub','detective_chapters','detective_play','detective_cases','detective_case_play'].includes(viewName);
     if (!isDetective) { stopAmbient(); return; }
-    if (ambNodes) return;
+    const style = state.settings.ambientStyle || 'piano';
+    if (ambNodes && ambNodes._style === style) return;
+    if (ambNodes) stopAmbient();
     try {
       const ctx = ensureAudio();
       if (!ctx) return;
       const osc1 = ctx.createOscillator();
       const osc2 = ctx.createOscillator();
+      if (style === 'rain') { osc1.frequency.value = 110; osc2.frequency.value = 165; }
+      else if (style === 'library') { osc1.frequency.value = 65; osc2.frequency.value = 98; }
       const gain = ctx.createGain();
       const filter = ctx.createBiquadFilter();
       osc1.type = 'sine'; osc1.frequency.value = 110; // Derin A2
@@ -1342,6 +1370,7 @@ tailwind.config = {
       wordCollection: [],
       seasonPass: { week: weekKey(), claimed: {} },
       onboardingDone: false,
+      vault: { week: weekKey(), solved: false },
       settings: {
         sound: true,
         ambient: true,
@@ -1353,6 +1382,8 @@ tailwind.config = {
         showCaseHints: false,
         deviceNotifs: false,
         fontSize: 'md',
+        ambientStyle: 'piano',
+        masterMode: false,
       }
     };
   }
@@ -1390,6 +1421,9 @@ tailwind.config = {
       merged.miniCase = { date: '', ...(parsed.miniCase || {}) };
       merged.wordCollection = Array.isArray(parsed.wordCollection) ? parsed.wordCollection.slice(0, 250) : [];
       merged.onboardingDone = !!parsed.onboardingDone;
+      merged.vault = (parsed.vault && parsed.vault.week === weekKey())
+        ? { week: weekKey(), solved: !!parsed.vault.solved }
+        : { week: weekKey(), solved: false };
       merged.seasonPass = (parsed.seasonPass && parsed.seasonPass.week === weekKey())
         ? { week: weekKey(), claimed: parsed.seasonPass.claimed || {} }
         : { week: weekKey(), claimed: {} };
@@ -1778,6 +1812,54 @@ tailwind.config = {
     }
   }
 
+  function openVaultModal() {
+    sfx.tap();
+    const wk = weekKey();
+    const seed = Array.from(wk).reduce((a, ch) => a + ch.charCodeAt(0) * 13, 0);
+    const secret = String(100 + ((seed * 37) % 900)).split('');
+    const done = state.vault && state.vault.week === wk && state.vault.solved;
+    let tries = [];
+    const draw = () => {
+      showModal(`
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-black text-rose-300 uppercase">🔐 Haftalık Gizli Kasa</span>
+            <span class="text-[10px] font-bold text-gold-300">+300🪙 +120 XP</span>
+          </div>
+          ${done ? `<div class="text-center text-xs font-bold text-emerald-300 py-4">Bu haftanın kasası açıldı ✓</div>` : `
+            <p class="text-[11px] text-slate-300">3 haneli gizli rakam şifresini tahmin et (🟢 doğru yer, 🟡 yanlış yer, ⚫ yok).</p>
+            <div class="flex gap-2">
+              <input id="vaultGuessInput" maxlength="3" inputmode="numeric" placeholder="Örn: 472" class="flex-1 px-3 py-2.5 rounded-xl bg-[#0A1628] border border-white/15 text-base font-black text-center tracking-[0.4em] text-white focus:outline-none focus:border-gold-400">
+              <button id="tryVaultBtn" class="px-4 py-2 rounded-xl gold-gradient text-[#0A1628] text-xs font-black">DENE</button>
+            </div>
+            <div class="space-y-1.5 max-h-40 overflow-y-auto scroll-thin">
+              ${tries.map(t => `<div class="flex items-center justify-between bg-[#0A1628] rounded-xl px-3 py-1.5 border border-white/10 text-xs"><span class="font-black tracking-widest text-white">${t.guess}</span><span>${t.hint}</span></div>`).join('')}
+            </div>
+          `}
+          <button id="closeVaultBtn" class="w-full py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-300">Kapat</button>
+        </div>
+      `);
+      document.getElementById('closeVaultBtn').addEventListener('click', closeModal);
+      const tb = document.getElementById('tryVaultBtn');
+      if (tb) tb.addEventListener('click', () => {
+        const g = (document.getElementById('vaultGuessInput').value || '').replace(/[^0-9]/g, '');
+        if (g.length !== 3) { showToast('3 rakam gir!', 'bad'); return; }
+        const gArr = g.split('');
+        if (g === secret.join('')) {
+          state.vault = { week: wk, solved: true };
+          addXpAndGold(120, 300);
+          showCelebrationModal('🔐', 'Kasa Açıldı!', `Şifre: ${g} — Büyük ödül +300🪙 & +120 XP!`);
+          if (currentView === 'home') render();
+          return;
+        }
+        const hint = gArr.map((d, i) => d === secret[i] ? '🟢' : (secret.includes(d) ? '🟡' : '⚫')).join(' ');
+        tries.unshift({ guess: g, hint });
+        sfx.tap(); draw();
+      });
+    };
+    draw();
+  }
+
   function openMiniCaseModal() {
     sfx.tap();
     const pool = [
@@ -2087,6 +2169,23 @@ tailwind.config = {
           })()}
         </div>
 
+        <!-- Haftalık Gizli Kasa (3 Haneli Şifre) -->
+        ${(() => {
+          const vDone = state.vault && state.vault.week === weekKey() && state.vault.solved;
+          return `
+            <button id="openVaultBtn" class="w-full card-panel rounded-2xl px-3.5 py-2.5 flex items-center justify-between border ${vDone ? 'border-emerald-400/35' : 'border-rose-400/45'} transition active:scale-[0.98]">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl ${vDone ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/25 text-rose-200 border border-rose-400/40'} flex items-center justify-center text-lg">🔐</span>
+                <div class="text-left">
+                  <div class="text-xs font-black text-white">Haftalık Gizli Kasa</div>
+                  <div class="text-[10px] ${vDone ? 'text-slate-400' : 'text-rose-300 font-bold'}">${vDone ? 'Bu hafta kırıldı ✓' : '3 Haneli Şifre • +300🪙 +120 XP'}</div>
+                </div>
+              </div>
+              <span class="text-[11px] font-extrabold ${vDone ? 'text-slate-400' : 'text-gold-300'}">${vDone ? 'Açık' : 'KIR →'}</span>
+            </button>
+          `;
+        })()}
+
         <!-- Günün Mini Dosyası (2 Dakikalık Hızlı Vaka) -->
         ${(() => {
           const mDone = state.miniCase && state.miniCase.date === todayKey();
@@ -2162,6 +2261,8 @@ tailwind.config = {
     if (dlb) dlb.addEventListener('click', () => { sfx.tap(); openDailyLoginModal(); });
     const spBtn = document.getElementById('openSpecialCipherBtn');
     if (spBtn) spBtn.addEventListener('click', () => { sfx.tap(); openSpecialCipherModal(); });
+    const _vb = document.getElementById('openVaultBtn');
+    if (_vb) _vb.addEventListener('click', openVaultModal);
     const _mcb = document.getElementById('openMiniCaseBtn');
     if (_mcb) _mcb.addEventListener('click', openMiniCaseModal);
     const _wb = document.getElementById('openWheelBtn');
@@ -4161,7 +4262,8 @@ tailwind.config = {
             state.stats.puzzlesTotal += 2;
             state.stats.puzzlesToday += 1;
             state.stats.puzzlesThisWeek = (state.stats.puzzlesThisWeek || 0) + 2;
-            addXpAndGold(c.rewardXp, c.rewardGold + rankBonus);
+            const mult = (state.settings && state.settings.masterMode) ? 2 : 1;
+            addXpAndGold(c.rewardXp * mult, (c.rewardGold + rankBonus) * mult);
           } else { saveState(); }
           showCelebrationModal('⚖️', `Dava Kapatıldı! (${rank}-Rütbe)`, `${c.title} çözüldü! +${c.rewardGold + rankBonus} Altın kazandın.`);
           render();
@@ -4271,6 +4373,31 @@ tailwind.config = {
               <button id="redeemRefBtn" class="px-3.5 py-2 rounded-xl gold-gradient text-[#0A1628] text-[11px] font-black">Kullan</button>
             </div>
           `}
+        </div>
+
+        <!-- Gizemli Sandık Sistemi -->
+        <div class="card-panel rounded-3xl p-4 space-y-2.5 border border-gold-400/35">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-gold-300 uppercase tracking-wider">🎁 Gizemli Sandıklar</span>
+            <span class="text-[10px] font-bold text-slate-400">Altın • Bilet • Çerçeve</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-chest="bronze" data-price="120" class="open-chest-btn rounded-2xl p-2.5 text-center bg-[#0A1628] border border-amber-700/60 hover:border-amber-500 transition">
+              <div class="text-2xl">🟫</div>
+              <div class="text-[10px] font-black text-amber-300 mt-0.5">Bronz</div>
+              <div class="text-[9px] font-bold text-gold-300">🪙 120</div>
+            </button>
+            <button data-chest="silver" data-price="280" class="open-chest-btn rounded-2xl p-2.5 text-center bg-[#0A1628] border border-slate-300/50 hover:border-white transition">
+              <div class="text-2xl">🥈</div>
+              <div class="text-[10px] font-black text-slate-200 mt-0.5">Gümüş</div>
+              <div class="text-[9px] font-bold text-gold-300">🪙 280</div>
+            </button>
+            <button data-chest="gold" data-price="550" class="open-chest-btn rounded-2xl p-2.5 text-center bg-[#0A1628] border border-gold-400/70 hover:border-gold-300 transition">
+              <div class="text-2xl">🏆</div>
+              <div class="text-[10px] font-black text-gold-300 mt-0.5">Altın</div>
+              <div class="text-[9px] font-bold text-gold-300">🪙 550</div>
+            </button>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2">
@@ -4456,6 +4583,39 @@ tailwind.config = {
       state.profile.gold += 250;
       pushNotification('Davet Ödülü!', `${val} koduyla +250 altın kazandın.`, '🎁');
       saveState(); updateHeader(); sfx.gold(); showToast('+250🪙 Davet ödülü eklendi!', 'gold'); render();
+    });
+    document.querySelectorAll('.open-chest-btn').forEach(cb => {
+      cb.addEventListener('click', () => {
+        const tier = cb.dataset.chest;
+        const price = Number(cb.dataset.price);
+        if (state.profile.gold < price) { sfx.bad(); showToast(`Yeterli altın yok (${price}🪙)`, 'bad'); return; }
+        state.profile.gold -= price;
+        const roll = Math.random();
+        let icon = '🎁', title = 'Sandık Açıldı!', msg = '';
+        const lockedFrames = FRAMES.filter(f => !(state.profile.unlockedFrames || ['default']).includes(f.id));
+        if (tier === 'gold' && roll < 0.35 && lockedFrames.length) {
+          const fr = lockedFrames[Math.floor(Math.random() * lockedFrames.length)];
+          if (!state.profile.unlockedFrames) state.profile.unlockedFrames = ['default'];
+          state.profile.unlockedFrames.push(fr.id);
+          state.profile.frame = fr.id;
+          icon = '🖼️'; msg = `Efsanevi Çerçeve kazandın: ${fr.name}!`;
+        } else if (roll < 0.35) {
+          state.labTicket = { date: '', used: false };
+          icon = '🎟️'; msg = '1 adet -15 dk Laboratuvar Hızlandırıcı kazandın!';
+        } else if (roll < 0.7) {
+          const g = tier === 'gold' ? 700 : tier === 'silver' ? 350 : 160;
+          state.profile.gold += g; icon = '🪙'; msg = `Büyük şans! +${g} Altın çıktı!`;
+        } else {
+          const xp = tier === 'gold' ? 220 : tier === 'silver' ? 120 : 60;
+          const lp = tier === 'gold' ? 60 : tier === 'silver' ? 30 : 15;
+          state.profile.leaguePoints += lp;
+          addXpAndGold(xp, 0);
+          icon = '⭐'; msg = `+${xp} XP ve +${lp} LP kazandın!`;
+        }
+        saveState(); updateHeader();
+        showCelebrationModal(icon, title, msg);
+        render();
+      });
     });
     const wcb = document.getElementById('openWordColBtn');
     if (wcb) wcb.addEventListener('click', () => {
@@ -5032,6 +5192,17 @@ tailwind.config = {
             </div>
             <button id="toggleAmbientBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold ${state.settings.ambient !== false ? 'turq-gradient text-[#062120]' : 'bg-white/10 text-slate-300'}">${state.settings.ambient !== false ? 'AÇIK' : 'KAPALI'}</button>
           </div>
+          <div class="grid grid-cols-3 gap-1.5 pt-1">
+            ${[['rain','🌧️ Yağmur'],['piano','🎹 Piyano'],['library','📚 Kütüphane']].map(([k,l]) => `<button data-amb="${k}" class="amb-style-btn py-1.5 rounded-xl text-[10px] font-bold ${(state.settings.ambientStyle||'piano')===k ? 'gold-gradient text-[#0A1628]' : 'bg-white/10 text-slate-300'}">${l}</button>`).join('')}
+          </div>
+          <div class="h-px bg-white/10"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-white">🔥 Usta Modu (2x Ödül)</div>
+              <div class="text-[11px] text-slate-400">Vakalarda 2 kat altın ve XP kazan</div>
+            </div>
+            <button id="toggleMasterModeBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold ${state.settings.masterMode ? 'bg-rose-500 text-white' : 'bg-white/10 text-slate-300'}">${state.settings.masterMode ? 'AÇIK' : 'KAPALI'}</button>
+          </div>
           <div class="h-px bg-white/10"></div>
           <div class="flex items-center justify-between">
             <div>
@@ -5137,6 +5308,19 @@ tailwind.config = {
         showToast('Cihaz bildirimleri kapatıldı.', 'info');
       }
       saveState(); sfx.tap(); render();
+    });
+    document.querySelectorAll('.amb-style-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.settings.ambientStyle = b.dataset.amb;
+        saveState(); updateAmbient(currentView); sfx.tap(); render();
+      });
+    });
+    const mmb = document.getElementById('toggleMasterModeBtn');
+    if (mmb) mmb.addEventListener('click', () => {
+      state.settings.masterMode = !state.settings.masterMode;
+      saveState(); sfx.tap();
+      showToast(state.settings.masterMode ? '🔥 Usta Modu açıldı (2x Ödül)!' : 'Usta Modu kapatıldı.', state.settings.masterMode ? 'gold' : 'info');
+      render();
     });
     document.querySelectorAll('.font-sz-btn').forEach(b => {
       b.addEventListener('click', () => {

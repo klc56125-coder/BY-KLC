@@ -3803,44 +3803,76 @@ tailwind.config = {
     `;
   }
 
-  // ---- CANLI SIRALAMA TABLOSU (Firebase Realtime Database Destekli) ----
+  // ---- CANLI SIRALAMA TABLOSU (Firebase Realtime Database Destekli - Gerçek Oyuncular) ----
   let liveLbData = null;
   let liveLbLoading = false;
+  let liveLbFetchedOnce = false;
+  let liveLbError = false;
+  function fetchLiveLeaderboard() {
+    const isOnline = !!(window.FB && window.FB.isReady && window.FB.isReady());
+    if (!isOnline || liveLbLoading) return;
+    liveLbLoading = true;
+    liveLbError = false;
+    window.FB.pushLeaderboard({
+      name: state.profile.name, avatar: state.profile.avatar,
+      lp: state.profile.leaguePoints, wins: state.stats.arenaWins,
+      cases: (state.stats.casesSolved || []).length, chapters: (state.stats.chaptersSolved || []).length
+    }).then(() => window.FB.fetchLeaderboard()).then(rows => {
+      liveLbData = Array.isArray(rows) ? rows : [];
+      liveLbFetchedOnce = true;
+      liveLbLoading = false;
+      if (currentView === 'leaderboard') render();
+    }).catch(() => {
+      liveLbFetchedOnce = true;
+      liveLbLoading = false;
+      liveLbError = true;
+      if (currentView === 'leaderboard') render();
+    });
+  }
+
   function renderLeaderboard(mc) {
     const isOnline = !!(window.FB && window.FB.isReady && window.FB.isReady());
-    if (isOnline && !liveLbData && !liveLbLoading) {
-      liveLbLoading = true;
-      window.FB.pushLeaderboard({
-        name: state.profile.name, avatar: state.profile.avatar,
-        lp: state.profile.leaguePoints, wins: state.stats.arenaWins,
-        cases: (state.stats.casesSolved || []).length, chapters: (state.stats.chaptersSolved || []).length
-      }).then(() => window.FB.fetchLeaderboard()).then(rows => {
-        liveLbData = rows || [];
-        liveLbLoading = false;
-        if (currentView === 'leaderboard') render();
-      }).catch(() => { liveLbLoading = false; });
+    if (isOnline && !liveLbFetchedOnce && !liveLbLoading) {
+      fetchLiveLeaderboard();
     }
 
-    const baseList = (liveLbData && liveLbData.length > 0)
+    const myUid = (window.FB && window.FB.getUid && window.FB.getUid()) || null;
+    const youRow = {
+      name: state.profile.name,
+      avatar: state.profile.avatar,
+      lp: state.profile.leaguePoints,
+      cases: (state.stats.casesSolved || []).length,
+      isYou: true,
+      friend: true
+    };
+
+    const hasRealRows = Array.isArray(liveLbData) && liveLbData.length > 0;
+    const baseList = hasRealRows
       ? liveLbData.map(r => ({
-          name: r.name, avatar: r.avatar || '🕵️', lp: r.lp || 0,
-          cases: r.cases || 0, isYou: r.uid === (window.FB && window.FB.getUid && window.FB.getUid()), friend: true
+          name: r.name,
+          avatar: r.avatar || '🕵️',
+          lp: r.lp || 0,
+          cases: r.cases || 0,
+          isYou: myUid ? r.uid === myUid : false,
+          friend: true
         }))
-      : [
-          ...WEEKLY_RIVALS.map(r => ({ ...r, cases: 0 })),
-          { name: state.profile.name, avatar: state.profile.avatar, lp: state.profile.leaguePoints, cases: (state.stats.casesSolved||[]).length, isYou: true, friend: true }
-        ];
+      : [youRow];
+
+    if (hasRealRows && !baseList.some(r => r.isYou)) {
+      baseList.push(youRow);
+    }
 
     const sorted = baseList.sort((a, b) => b.lp - a.lp);
+    const waitingFirstLoad = isOnline && !liveLbFetchedOnce && liveLbLoading && !hasRealRows;
 
     mc.innerHTML = `
       <div class="screen-fade space-y-3.5">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-lg font-black text-white">Canlı Sıralama</h2>
-            <div class="text-[10px] font-bold ${isOnline ? 'text-emerald-300' : 'text-amber-300'}">${isOnline ? '● Çevrim içi senkronize' : '○ Çevrim dışı liste'}</div>
+            <div class="text-[10px] font-bold ${isOnline ? 'text-emerald-300' : 'text-amber-300'}">${isOnline ? (liveLbLoading ? '● Güncelleniyor...' : '● Çevrim içi senkronize') : '○ Çevrim dışı mod'}</div>
           </div>
-          <button id="refreshLbBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-turq-300">↻ Yenile</button>
+          <button id="refreshLbBtn" ${liveLbLoading ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-turq-300 disabled:opacity-60">${liveLbLoading ? '⏳ Yenileniyor' : '↻ Yenile'}</button>
         </div>
 
         <!-- Sezon ve Lig Ödülleri Kartı -->
@@ -3857,7 +3889,11 @@ tailwind.config = {
         </div>
 
         <div class="space-y-2">
-          ${sorted.map((p, idx) => {
+          ${waitingFirstLoad ? `
+            <div class="card-panel rounded-2xl px-4 py-6 text-center text-xs text-slate-300 border border-white/10">
+              Gerçek oyuncu sıralaması yükleniyor...
+            </div>
+          ` : sorted.map((p, idx) => {
             const lg = getLeague(p.lp);
             return `
               <div class="card-panel rounded-2xl px-3.5 py-3 flex items-center justify-between border ${p.isYou ? 'border-gold-400/65 bg-gold-500/10' : 'border-white/10'}">
@@ -3873,16 +3909,26 @@ tailwind.config = {
               </div>
             `;
           }).join('')}
+          ${!waitingFirstLoad && !isOnline ? `
+            <div class="text-center text-[11px] text-slate-400 pt-1">Diğer gerçek oyuncuları görmek için internet bağlantısı gerekir.</div>
+          ` : (!waitingFirstLoad && liveLbError ? `
+            <div class="text-center text-[11px] text-amber-300 pt-1">Sıralama alınamadı. Tekrar yenilemeyi dene.</div>
+          ` : (!waitingFirstLoad && hasRealRows && sorted.length === 1 ? `
+            <div class="text-center text-[11px] text-slate-400 pt-1">Henüz başka kayıtlı oyuncu yok.</div>
+          ` : ''))}
         </div>
       </div>
     `;
 
-    document.getElementById('refreshLbBtn').addEventListener('click', () => {
-      sfx.tap();
-      liveLbData = null;
-      liveLbLoading = false;
-      render();
-    });
+    const refBtn = document.getElementById('refreshLbBtn');
+    if (refBtn) {
+      refBtn.addEventListener('click', () => {
+        if (liveLbLoading) return;
+        sfx.tap();
+        fetchLiveLeaderboard();
+        render();
+      });
+    }
   }
 
   // ---- GELİŞMİŞ AYARLAR ----

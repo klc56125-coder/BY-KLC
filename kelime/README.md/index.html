@@ -174,23 +174,27 @@ tailwind.config = {
 
   <!-- ALT NAVİGASYON -->
   <nav id="bottomNav" class="shrink-0 z-30 bg-[#081222]/95 backdrop-blur-md border-t border-white/10 px-2 py-2">
-    <div class="grid grid-cols-4 gap-1">
+    <div class="grid grid-cols-5 gap-1 items-end">
       <button data-nav="home" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
         <span class="text-lg leading-none">🏠</span>
-        <span class="text-[10px] font-semibold">Ana Menü</span>
-      </button>
-      <button data-nav="profile" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
-        <span class="text-lg leading-none">👤</span>
-        <span class="text-[10px] font-semibold">Profil</span>
+        <span class="text-[9px] font-semibold">Ana Menü</span>
       </button>
       <button data-nav="missions" class="nav-btn relative flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
         <span class="text-lg leading-none">🎯</span>
-        <span class="text-[10px] font-semibold">Görevler</span>
-        <span id="missionDot" class="hidden absolute top-1 right-4 w-2 h-2 rounded-full bg-gold-400"></span>
+        <span class="text-[9px] font-semibold">Görevler</span>
+        <span id="missionDot" class="hidden absolute top-1 right-2.5 w-2 h-2 rounded-full bg-gold-400"></span>
+      </button>
+      <button data-nav="profile" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 -mt-2 rounded-2xl border border-gold-400/35 bg-[#122238] shadow-lg transition">
+        <span class="text-xl leading-none">👤</span>
+        <span class="text-[9px] font-extrabold">Profil</span>
+      </button>
+      <button data-nav="leaderboard" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
+        <span class="text-lg leading-none">🏆</span>
+        <span class="text-[9px] font-semibold">Sıralama</span>
       </button>
       <button data-nav="settings" class="nav-btn flex flex-col items-center gap-0.5 py-1.5 rounded-xl transition">
         <span class="text-lg leading-none">⚙️</span>
-        <span class="text-[10px] font-semibold">Ayarlar</span>
+        <span class="text-[9px] font-semibold">Ayarlar</span>
       </button>
     </div>
   </nav>
@@ -246,6 +250,41 @@ tailwind.config = {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   }
+  function weekKey() {
+    const d = new Date();
+    const tmp = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = tmp.getUTCDay() || 7;
+    tmp.setUTCDate(tmp.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(tmp.getUTCFullYear(), 0, 1));
+    const weekNo = Math.ceil((((tmp - yearStart) / 86400000) + 1) / 7);
+    return `${tmp.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+  }
+  function dailyCountdownText() {
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0);
+    const diff = Math.max(0, next - now);
+    const h = Math.floor(diff / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    return `${h} sa ${m} dk`;
+  }
+  function weeklyCountdownText() {
+    const now = new Date();
+    const day = now.getDay() || 7; // 1=Pzt ... 7=Paz
+    const daysLeft = 8 - day;
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysLeft, 0, 0, 0);
+    const diff = Math.max(0, next - now);
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    return `${d} gün ${h} sa`;
+  }
+  function getDetectiveRank(solvedTotal) {
+    if (solvedTotal >= 60) return 'Efsane Başkomiser';
+    if (solvedTotal >= 35) return 'Başmüfettiş';
+    if (solvedTotal >= 18) return 'Kıdemli Dedektif';
+    if (solvedTotal >= 8) return 'Saha Araştırmacısı';
+    if (solvedTotal >= 2) return 'Özel Dedektif';
+    return 'Aday Dedektif';
+  }
 
   /* =====================================================================
      2. SES EFEKTLERİ (Web Audio API — Dosya Yüklemesi Yok)
@@ -266,7 +305,8 @@ tailwind.config = {
     const gain = ctx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-    gain.gain.setValueAtTime(vol, ctx.currentTime + delay);
+    const volScale = (typeof state.settings.volume === 'number' ? state.settings.volume : 80) / 100;
+    gain.gain.setValueAtTime(vol * volScale, ctx.currentTime + delay);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + dur);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -975,9 +1015,9 @@ tailwind.config = {
       { id: 'd_long5', title: '5+ harfli kelime oluştur', target: 1, rewardGold: 35, rewardXp: 30, field: 'longWordToday' },
     ],
     weekly: [
-      { id: 'w_match20', title: '20 maç tamamla', target: 20, rewardGold: 220, rewardXp: 250, field: 'matchesTotal' },
-      { id: 'w_puzzle50', title: '50 bulmaca çöz', target: 50, rewardGold: 280, rewardXp: 300, field: 'puzzlesTotal' },
-      { id: 'w_xp500', title: '500 deneyim kazan', target: 500, rewardGold: 180, rewardXp: 150, field: 'xpTotal' },
+      { id: 'w_match20', title: '20 maç tamamla', target: 20, rewardGold: 220, rewardXp: 250, field: 'matchesThisWeek' },
+      { id: 'w_puzzle50', title: '50 bulmaca çöz', target: 50, rewardGold: 280, rewardXp: 300, field: 'puzzlesThisWeek' },
+      { id: 'w_xp500', title: '500 deneyim kazan', target: 500, rewardGold: 180, rewardXp: 150, field: 'xpThisWeek' },
     ]
   };
 
@@ -1040,13 +1080,23 @@ tailwind.config = {
         dailyStreak: 0,
         lastDailySolved: '',
         dailyBestScore: 0,
+        matchesThisWeek: 0,
+        puzzlesThisWeek: 0,
+        xpThisWeek: 0,
+        lastWeek: weekKey(),
         lastDay: todayKey(),
       },
       claimedMissions: {},
       claimedAchievements: {},
+      caseNotes: {},
       settings: {
         sound: true,
+        volume: 80,
         haptics: true,
+        animations: true,
+        missionAlerts: true,
+        autoSave: true,
+        showCaseHints: false,
       }
     };
   }
@@ -1064,6 +1114,7 @@ tailwind.config = {
         claimedAchievements: parsed.claimedAchievements || {},
         settings: { ...def.settings, ...(parsed.settings || {}) },
       };
+      merged.caseNotes = parsed.caseNotes || {};
       if (merged.stats.lastDay !== todayKey()) {
         merged.stats.lastDay = todayKey();
         merged.stats.wordsToday = 0;
@@ -1071,6 +1122,13 @@ tailwind.config = {
         merged.stats.winsToday = 0;
         merged.stats.longWordToday = 0;
         MISSION_DEFS.daily.forEach(m => { delete merged.claimedMissions[m.id]; });
+      }
+      if (merged.stats.lastWeek !== weekKey()) {
+        merged.stats.lastWeek = weekKey();
+        merged.stats.matchesThisWeek = 0;
+        merged.stats.puzzlesThisWeek = 0;
+        merged.stats.xpThisWeek = 0;
+        MISSION_DEFS.weekly.forEach(m => { delete merged.claimedMissions[m.id]; });
       }
       return merged;
     } catch (_) {
@@ -1097,6 +1155,7 @@ tailwind.config = {
 
   function addXpAndGold(xp, gold) {
     state.profile.xp += xp;
+    state.stats.xpThisWeek = (state.stats.xpThisWeek || 0) + xp;
     state.profile.gold += gold;
     const newLevel = Math.floor(state.profile.xp / 120) + 1;
     if (newLevel > state.profile.level) {
@@ -1106,6 +1165,16 @@ tailwind.config = {
     }
     saveState();
     updateHeader();
+    if (window.FB && window.FB.isReady && window.FB.isReady() && window.FB.pushLeaderboard) {
+      window.FB.pushLeaderboard({
+        name: state.profile.name,
+        avatar: state.profile.avatar,
+        lp: state.profile.leaguePoints,
+        wins: state.stats.arenaWins,
+        cases: (state.stats.casesSolved || []).length,
+        chapters: (state.stats.chaptersSolved || []).length
+      });
+    }
   }
 
   /* =====================================================================
@@ -1148,9 +1217,9 @@ tailwind.config = {
     return dReady || wReady || aReady;
   }
   function getWeeklyField(f) {
-    if (f === 'matchesTotal') return state.stats.arenaMatches;
-    if (f === 'puzzlesTotal') return state.stats.puzzlesTotal;
-    if (f === 'xpTotal') return state.profile.xp;
+    if (f === 'matchesThisWeek') return state.stats.matchesThisWeek || 0;
+    if (f === 'puzzlesThisWeek') return state.stats.puzzlesThisWeek || 0;
+    if (f === 'xpThisWeek') return state.stats.xpThisWeek || 0;
     return 0;
   }
 
@@ -1182,17 +1251,42 @@ tailwind.config = {
     if (rivalTimer) { clearInterval(rivalTimer); rivalTimer = null; }
   }
 
-  function navigate(view) {
+  let navStack = ['home'];
+  function navigate(view, fromPop = false) {
     if (currentView === 'arena_match' && view !== 'arena_match' && view !== 'arena_end') {
       clearArenaTimers();
     }
     currentView = view;
+    if (!fromPop) {
+      if (view === 'home') {
+        navStack = ['home'];
+        try { history.replaceState({ view: 'home' }, '', '#home'); } catch (_) {}
+      } else {
+        if (navStack[navStack.length - 1] !== view) navStack.push(view);
+        try { history.pushState({ view }, '', '#' + view); } catch (_) {}
+      }
+    }
     updateHeader();
     updateNavHighlight();
     render();
     const mc = document.getElementById('mainContent');
     if (mc) mc.scrollTop = 0;
   }
+
+  window.addEventListener('popstate', e => {
+    const sp = document.getElementById('splashScreen');
+    if (sp && !sp.classList.contains('hidden')) return;
+    if (document.getElementById('modalOverlay') && !document.getElementById('modalOverlay').classList.contains('hidden')) {
+      closeModal();
+      try { history.pushState({ view: currentView }, '', '#' + currentView); } catch (_) {}
+      return;
+    }
+    if (currentView !== 'home') {
+      if (navStack.length > 1) navStack.pop();
+      const prev = navStack[navStack.length - 1] || 'home';
+      navigate(prev, true);
+    }
+  });
 
   /* =====================================================================
      6. EKRAN RENDERLEYİCİLER
@@ -1215,6 +1309,7 @@ tailwind.config = {
       case 'hunter_ws_play': return renderWordSearchPlay(mc);
       case 'profile': return renderProfile(mc);
       case 'missions': return renderMissions(mc);
+      case 'leaderboard': return renderLeaderboard(mc);
       case 'settings': return renderSettings(mc);
       default: return renderHome(mc);
     }
@@ -1257,7 +1352,7 @@ tailwind.config = {
           <div class="absolute inset-0 banner-overlay p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded-full bg-gold-400/20 border border-gold-300/50 text-gold-300 text-[10px] font-bold tracking-wider uppercase">🔍 Gizem & Keşif</span>
-              <span class="text-xs font-bold text-turq-300">${solvedCount}/${totalChapters} Bölüm</span>
+              <span class="text-xs font-bold text-turq-300">${solvedCount}/${totalChapters} Bölüm • ${(state.stats.casesSolved||[]).length}/100 Vaka</span>
             </div>
             <div>
               <h2 class="text-2xl font-black tracking-wide text-white drop-shadow">KELİME DEDEKTİFİ</h2>
@@ -2023,7 +2118,7 @@ tailwind.config = {
     const xpGain = isMulti ? (isWin ? 80 : 45) : (isWin ? 55 : 20);
     const lpDelta = isMulti ? (isWin ? 35 : (youRank === 2 ? 12 : -5)) : (isWin ? 10 : 0);
 
-    if (isMulti) state.stats.arenaMatches++;
+    if (isMulti) { state.stats.arenaMatches++; state.stats.matchesThisWeek = (state.stats.matchesThisWeek || 0) + 1; }
     if (isWin) {
       if (isMulti) { state.stats.arenaWins++; state.stats.winsToday++; }
       sfx.win(); vibe([40, 30, 60]);
@@ -2539,6 +2634,7 @@ tailwind.config = {
           detectiveSession.solved = true;
           state.stats.puzzlesTotal++;
           state.stats.puzzlesToday++;
+          state.stats.puzzlesThisWeek = (state.stats.puzzlesThisWeek || 0) + 1;
           state.stats.wordsTotal++;
           state.stats.wordsToday++;
           if (d.answer.length >= 5) state.stats.longWordToday = 1;
@@ -2649,17 +2745,22 @@ tailwind.config = {
     });
   }
 
-  // ---- VAKA SORUŞTURMA EKRANI (Çok Sekmeli Derin Araştırma) ----
+  // ---- VAKA SORUŞTURMA EKRANI (Dedektif Neo Tarzı Gerçekçi Derin Araştırma) ----
   function renderDetectiveCasePlay(mc) {
     if (!caseSession) return navigate('detective_cases');
     const c = DETECTIVE_CASES.find(x => x.id === caseSession.caseId);
     if (!c) return navigate('detective_cases');
+    if (!caseSession.interrogated) caseSession.interrogated = {};
+    if (!caseSession.unlockedStageHints) caseSession.unlockedStageHints = {};
+    if (typeof caseSession.selectedEvidence !== 'string') caseSession.selectedEvidence = '';
 
     const evCount = caseSession.inspectedEvidence.length;
+    const iqCount = Object.keys(caseSession.interrogated).length;
     const stCount = caseSession.stagesSolved.length;
-    const totalSteps = c.evidence.length + c.stages.length + 1;
-    const doneSteps = evCount + stCount + (caseSession.solved ? 1 : 0);
+    const totalSteps = c.evidence.length + c.suspects.length + c.stages.length + 1;
+    const doneSteps = evCount + iqCount + stCount + (caseSession.solved ? 1 : 0);
     const pct = Math.min(100, Math.round((doneSteps / totalSteps) * 100));
+    const savedNote = (state.caseNotes && state.caseNotes[c.id]) || '';
 
     mc.innerHTML = `
       <div class="screen-fade space-y-3">
@@ -2673,13 +2774,14 @@ tailwind.config = {
           <div class="h-full bg-gradient-to-r from-turq-400 to-gold-400 transition-all duration-500" style="width:${pct}%"></div>
         </div>
 
-        <!-- 4 Sekme: Özet, Deliller, Şüpheliler, Çözüm -->
-        <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[#0F2038] border border-white/10">
+        <!-- 5 Profesyonel Soruşturma Sekmesi -->
+        <div class="grid grid-cols-5 gap-1 p-1 rounded-2xl bg-[#0F2038] border border-white/10">
           ${[
             { id: 'summary', label: 'Dosya' },
-            { id: 'evidence', label: `Delil (${evCount}/${c.evidence.length})` },
-            { id: 'suspects', label: 'Şüpheli' },
-            { id: 'solve', label: 'Çözüm' },
+            { id: 'evidence', label: `Delil` },
+            { id: 'suspects', label: 'Sorgu' },
+            { id: 'notes', label: 'Notlar' },
+            { id: 'solve', label: 'Karar' },
           ].map(t => `
             <button data-ctab="${t.id}" class="case-tab-btn py-2 rounded-xl text-[10px] font-extrabold transition ${caseSession.tab === t.id ? 'gold-gradient text-[#0A1628]' : 'text-slate-300'}">${t.label}</button>
           `).join('')}
@@ -2698,19 +2800,29 @@ tailwind.config = {
 
     if (caseSession.tab === 'summary') {
       body.innerHTML = `
-        <div class="card-panel rounded-3xl p-4 border border-gold-400/25 space-y-3">
+        <div class="card-panel rounded-3xl p-4 border border-rose-400/30 space-y-3">
           <div class="flex items-center justify-between">
-            <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-bold uppercase">${escHtml(c.diff)}</span>
-            <span class="text-xs font-bold text-gold-300">Ödül: +${c.rewardGold}🪙 • +${c.rewardXp} XP</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-bold uppercase tracking-wider">Gizli Soruşturma • ${escHtml(c.diff)}</span>
+            <span class="text-xs font-bold text-gold-300">+${c.rewardGold}🪙 • +${c.rewardXp} XP</span>
           </div>
           <h3 class="text-lg font-black text-white">${escHtml(c.title)}</h3>
           <p class="text-xs text-slate-200 leading-relaxed">${escHtml(c.summary)}</p>
-          <div class="bg-[#0A1628] rounded-2xl p-3 border border-white/10 text-[11px] text-slate-300 space-y-1">
-            <div><b class="text-turq-300">1. Adım:</b> <b>Delil</b> sekmesindeki tüm ipuçlarını incele.</div>
-            <div><b class="text-turq-300">2. Adım:</b> <b>Şüpheli</b> ifadelerini karşılaştır.</div>
-            <div><b class="text-turq-300">3. Adım:</b> <b>Çözüm</b> sekmesinde ara şifreleri çözüp suçluyu seç!</div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-[#0A1628] rounded-xl p-2 border border-white/5">
+              <div class="text-sm font-black text-turq-300">${evCount}/${c.evidence.length}</div>
+              <div class="text-[9px] text-slate-400">Analiz Edilen Delil</div>
+            </div>
+            <div class="bg-[#0A1628] rounded-xl p-2 border border-white/5">
+              <div class="text-sm font-black text-gold-300">${iqCount}/${c.suspects.length}</div>
+              <div class="text-[9px] text-slate-400">Sorgulanan Şüpheli</div>
+            </div>
+            <div class="bg-[#0A1628] rounded-xl p-2 border border-white/5">
+              <div class="text-sm font-black text-white">${stCount}/${c.stages.length}</div>
+              <div class="text-[9px] text-slate-400">Çözülen Bulgu</div>
+            </div>
           </div>
-          <button id="goEvidenceTabBtn" class="w-full py-2.5 rounded-xl turq-gradient text-[#062120] text-xs font-black">DELİLLERİ İNCELE →</button>
+          <p class="text-[11px] text-slate-400 leading-relaxed">Bu dosyada hazır çelişki ipuçları verilmez. Laboratuvar delillerini incele, şüphelileri çapraz sorguya al, notlarını tut ve suçluyu kanıtıyla birlikte ortaya çıkar.</p>
+          <button id="goEvidenceTabBtn" class="w-full py-2.5 rounded-xl turq-gradient text-[#062120] text-xs font-black">OLAY YERİ & DELİLLERE GİT →</button>
         </div>
       `;
       document.getElementById('goEvidenceTabBtn').addEventListener('click', () => { sfx.tap(); caseSession.tab = 'evidence'; render(); });
@@ -2718,7 +2830,7 @@ tailwind.config = {
       body.innerHTML = c.evidence.map(ev => {
         const opened = caseSession.inspectedEvidence.includes(ev.id);
         return `
-          <div class="card-panel rounded-2xl p-3.5 border ${opened ? 'border-turq-400/40' : 'border-white/10'}">
+          <div class="card-panel rounded-2xl p-3.5 border ${opened ? 'border-turq-400/45' : 'border-white/10'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5">
                 <span class="w-10 h-10 rounded-xl bg-[#0F2038] flex items-center justify-center text-xl">${ev.icon}</span>
@@ -2728,40 +2840,80 @@ tailwind.config = {
                 </div>
               </div>
               ${opened
-                ? `<span class="text-[10px] font-bold text-emerald-300">İncelendi ✓</span>`
-                : `<button data-evid="${ev.id}" class="inspect-ev-btn px-3 py-1.5 rounded-xl gold-gradient text-[#0A1628] text-[10px] font-black">İncele</button>`}
+                ? `<span class="text-[10px] font-bold text-emerald-300">Rapor Hazır ✓</span>`
+                : `<button data-evid="${ev.id}" class="inspect-ev-btn px-3 py-1.5 rounded-xl gold-gradient text-[#0A1628] text-[10px] font-black">Laboratuvar İncele</button>`}
             </div>
-            ${opened ? `<p class="mt-2.5 text-xs text-slate-200 bg-[#0A1628] rounded-xl p-2.5 border border-turq-400/20 leading-relaxed">${escHtml(ev.desc)}</p>` : ''}
+            ${opened ? `<p class="mt-2.5 text-xs text-slate-200 bg-[#0A1628] rounded-xl p-2.5 border border-turq-400/20 leading-relaxed">${escHtml(ev.desc)}</p>` : `<p class="mt-2 text-[11px] text-slate-500 italic">Bu delil henüz analiz edilmedi.</p>`}
           </div>
         `;
       }).join('');
       body.querySelectorAll('.inspect-ev-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          sfx.hint();
+          sfx.hint(); vibe(18);
           caseSession.inspectedEvidence.push(btn.dataset.evid);
+          showToast('Laboratuvar raporu dosyaya eklendi!', 'good');
           render();
         });
       });
     } else if (caseSession.tab === 'suspects') {
-      body.innerHTML = c.suspects.map(sp => `
-        <div class="card-panel rounded-2xl p-4 border border-white/10 space-y-2">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-[#0F2038] flex items-center justify-center text-2xl border border-white/10">${sp.avatar}</div>
-            <div>
-              <div class="text-sm font-black text-white">${escHtml(sp.name)}</div>
-              <div class="text-[10px] text-gold-300 font-semibold">${escHtml(sp.role)}</div>
+      body.innerHTML = c.suspects.map(sp => {
+        const asked = !!caseSession.interrogated[sp.id];
+        return `
+          <div class="card-panel rounded-2xl p-4 border ${asked ? 'border-gold-400/35' : 'border-white/10'} space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-[#0F2038] flex items-center justify-center text-2xl border border-white/10">${sp.avatar}</div>
+                <div>
+                  <div class="text-sm font-black text-white">${escHtml(sp.name)}</div>
+                  <div class="text-[10px] text-gold-300 font-semibold">${escHtml(sp.role)}</div>
+                </div>
+              </div>
+              ${asked ? `<span class="text-[10px] font-bold text-turq-300">Sorgulandı</span>` : ''}
             </div>
+            <div class="text-xs text-slate-200 italic bg-[#0A1628] rounded-xl p-2.5 border border-white/5">${escHtml(sp.statement)}</div>
+            ${asked ? `
+              <div class="text-[11px] bg-rose-950/35 border border-rose-400/25 rounded-xl p-2.5 text-slate-200 leading-relaxed">
+                <b class="text-rose-300">Çapraz Sorgu Kaydı:</b> ${escHtml(sp.contradiction)}
+              </div>
+            ` : `
+              <button data-spid="${sp.id}" class="interrogate-btn w-full py-2 rounded-xl bg-white/5 border border-turq-400/40 text-xs font-bold text-turq-300 hover:bg-turq-500/15 transition">
+                🎙️ Çapraz Sorguya Al (Zaman & Delil Sor)
+              </button>
+            `}
           </div>
-          <div class="text-xs text-slate-200 italic bg-[#0A1628] rounded-xl p-2.5 border border-white/5">${escHtml(sp.statement)}</div>
-          <div class="text-[11px] text-turq-300"><b>Analiz Notu:</b> ${escHtml(sp.contradiction)}</div>
+        `;
+      }).join('');
+      body.querySelectorAll('.interrogate-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.tap(); vibe(18);
+          caseSession.interrogated[btn.dataset.spid] = true;
+          showToast('Sorgu tutanağı kaydedildi!', 'info');
+          render();
+        });
+      });
+    } else if (caseSession.tab === 'notes') {
+      body.innerHTML = `
+        <div class="card-panel rounded-3xl p-4 space-y-3 border border-turq-400/25">
+          <div class="text-xs font-black text-turq-300 uppercase tracking-wider">Dedektif Not Defteri</div>
+          <p class="text-[11px] text-slate-400">Şüphelilerin saatlerini, çelişkilerini ve delil bağlantılarını buraya not al. Otomatik kaydedilir.</p>
+          <textarea id="caseNoteArea" rows="6" placeholder="Örn: Murat 02:00'den sonra depodan çıkmadığını söyledi ama cep saati..." class="w-full bg-[#0A1628] border border-white/15 rounded-2xl p-3 text-xs text-white focus:outline-none focus:border-gold-400 leading-relaxed">${escHtml(savedNote)}</textarea>
+          <button id="saveCaseNoteBtn" class="w-full py-2.5 rounded-xl gold-gradient text-[#0A1628] text-xs font-black">NOTLARI KAYDET</button>
         </div>
-      `).join('');
+      `;
+      document.getElementById('saveCaseNoteBtn').addEventListener('click', () => {
+        const val = document.getElementById('caseNoteArea').value;
+        if (!state.caseNotes) state.caseNotes = {};
+        state.caseNotes[c.id] = val;
+        saveState();
+        sfx.good();
+        showToast('Notların dosyaya kaydedildi!', 'good');
+      });
     } else if (caseSession.tab === 'solve') {
       if (caseSession.solved) {
         body.innerHTML = `
           <div class="card-panel rounded-3xl p-5 text-center border border-emerald-400/50 space-y-3 pop-in">
-            <div class="text-4xl">🏆</div>
-            <h3 class="text-xl font-black text-emerald-300">VAKA ÇÖZÜLDÜ!</h3>
+            <div class="text-4xl">⚖️</div>
+            <h3 class="text-xl font-black text-emerald-300">DAVA KAPATILDI!</h3>
             <p class="text-xs text-slate-200 leading-relaxed">${escHtml(c.resolution)}</p>
             <button id="backToCasesDone" class="w-full py-3 rounded-2xl gold-gradient text-[#0A1628] text-xs font-black">TÜM VAKALARA DÖN</button>
           </div>
@@ -2772,6 +2924,7 @@ tailwind.config = {
 
       const stageHtml = c.stages.map((st, idx) => {
         const done = caseSession.stagesSolved.includes(idx);
+        const showHint = !!caseSession.unlockedStageHints[idx] || !!state.settings.showCaseHints;
         return `
           <div class="card-panel rounded-2xl p-3.5 border ${done ? 'border-emerald-400/40' : 'border-white/10'} space-y-2">
             <div class="flex items-center justify-between">
@@ -2780,13 +2933,15 @@ tailwind.config = {
             </div>
             <div class="text-xs text-slate-200">${escHtml(st.prompt)}</div>
             ${done
-              ? `<div class="text-xs font-black text-gold-300">Cevap: ${escHtml(st.answer)}</div>`
+              ? `<div class="text-xs font-black text-gold-300">Bulgu: ${escHtml(st.answer)}</div>`
               : `
                 <div class="flex gap-2">
-                  <input id="stageInp_${idx}" type="text" placeholder="Cevap..." class="flex-1 bg-[#0A1628] border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white uppercase focus:outline-none focus:border-turq-400">
-                  <button data-stidx="${idx}" class="stage-check-btn px-3 py-2 rounded-xl gold-gradient text-[#0A1628] text-[11px] font-black">Kontrol</button>
+                  <input id="stageInp_${idx}" type="text" placeholder="Bulgunu yaz..." class="flex-1 bg-[#0A1628] border border-white/15 rounded-xl px-3 py-2 text-xs font-bold text-white uppercase focus:outline-none focus:border-turq-400">
+                  <button data-stidx="${idx}" class="stage-check-btn px-3 py-2 rounded-xl gold-gradient text-[#0A1628] text-[11px] font-black">Doğrula</button>
                 </div>
-                <div class="text-[10px] text-slate-400">İpucu: ${escHtml(st.hint)}</div>
+                ${showHint
+                  ? `<div class="text-[10px] text-amber-200/90 bg-amber-950/30 border border-amber-400/20 rounded-lg px-2.5 py-1.5">İpucu: ${escHtml(st.hint)}</div>`
+                  : `<button data-hintidx="${idx}" class="unlock-stage-hint text-[10px] font-bold text-gold-300 hover:underline">Takıldıysan ipucu al (30🪙)</button>`}
               `}
           </div>
         `;
@@ -2794,26 +2949,37 @@ tailwind.config = {
 
       const allStagesDone = caseSession.stagesSolved.length >= c.stages.length;
       const verdictHtml = `
-        <div class="card-panel rounded-3xl p-4 border ${allStagesDone ? 'border-gold-400/50' : 'border-white/10 opacity-70'} space-y-3">
-          <div class="text-xs font-black text-gold-300 uppercase tracking-wider">Nihai Karar ${allStagesDone ? '' : '(Önce ara soruları çöz)'}</div>
-          <div class="space-y-1.5">
-            ${c.suspects.map(sp => `
-              <button data-culp="${sp.id}" ${!allStagesDone ? 'disabled' : ''} class="culp-btn w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition ${caseSession.selectedCulprit === sp.id ? 'bg-rose-500/20 border-rose-400 text-white' : 'bg-[#0A1628] border-white/10 text-slate-300'}">
-                <span class="text-xs font-bold">${sp.avatar} ${escHtml(sp.name)}</span>
-                <span class="text-[10px] text-slate-400">${escHtml(sp.role)}</span>
-              </button>
-            `).join('')}
+        <div class="card-panel rounded-3xl p-4 border ${allStagesDone ? 'border-gold-400/50' : 'border-white/10 opacity-75'} space-y-3">
+          <div class="text-xs font-black text-gold-300 uppercase tracking-wider">Savcılık Raporu & Nihai Karar</div>
+          <div>
+            <div class="text-[11px] font-bold text-slate-300 mb-1">1. Suçlu Kim?</div>
+            <div class="space-y-1.5">
+              ${c.suspects.map(sp => `
+                <button data-culp="${sp.id}" ${!allStagesDone ? 'disabled' : ''} class="culp-btn w-full flex items-center justify-between px-3 py-2 rounded-xl border text-left transition ${caseSession.selectedCulprit === sp.id ? 'bg-rose-500/20 border-rose-400 text-white' : 'bg-[#0A1628] border-white/10 text-slate-300'}">
+                  <span class="text-xs font-bold">${sp.avatar} ${escHtml(sp.name)}</span>
+                  <span class="text-[10px] text-slate-400">${escHtml(sp.role)}</span>
+                </button>
+              `).join('')}
+            </div>
           </div>
           <div>
-            <div class="text-xs text-slate-200 mb-1.5">${escHtml(c.finalWordPrompt)}</div>
+            <div class="text-[11px] font-bold text-slate-300 mb-1">2. ${escHtml(c.finalWordPrompt)}</div>
             <input id="caseFinalWord" type="text" ${!allStagesDone ? 'disabled' : ''} placeholder="SON ŞİFRE..." class="w-full bg-[#0A1628] border border-white/15 rounded-xl px-3 py-2.5 text-sm font-black tracking-widest text-gold-300 uppercase focus:outline-none focus:border-gold-400">
-            <div class="text-[10px] text-slate-400 mt-1">İpucu: ${escHtml(c.finalHint)}</div>
           </div>
-          <button id="submitCaseVerdict" ${!allStagesDone ? 'disabled' : ''} class="w-full py-3 rounded-2xl gold-gradient text-[#0A1628] text-xs font-black shadow-lg disabled:opacity-40">DOSYAYI KAPAT VE ÇÖZ</button>
+          <button id="submitCaseVerdict" ${!allStagesDone ? 'disabled' : ''} class="w-full py-3 rounded-2xl gold-gradient text-[#0A1628] text-xs font-black shadow-lg disabled:opacity-40">İDDİANAMEYİ ONAYLA & DAVAYI ÇÖZ</button>
         </div>
       `;
 
       body.innerHTML = stageHtml + verdictHtml;
+
+      body.querySelectorAll('.unlock-stage-hint').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (state.profile.gold < 30) { sfx.bad(); showToast('Yetersiz altın (30🪙 gerekli)', 'bad'); return; }
+          state.profile.gold -= 30; saveState(); updateHeader();
+          caseSession.unlockedStageHints[Number(btn.dataset.hintidx)] = true;
+          sfx.hint(); render();
+        });
+      });
 
       body.querySelectorAll('.stage-check-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2822,12 +2988,12 @@ tailwind.config = {
           const val = toTrUpper((inp?.value || '').trim());
           if (val === toTrUpper(c.stages[idx].answer)) {
             caseSession.stagesSolved.push(idx);
-            sfx.good();
-            showToast('Ara şifre doğrulandı!', 'good');
+            sfx.good(); vibe(22);
+            showToast('Bulgu doğrulandı!', 'good');
             render();
           } else {
-            sfx.bad();
-            showToast('Yanlış cevap, ipucunu tekrar oku!', 'bad');
+            sfx.bad(); vibe([30, 25, 30]);
+            showToast('Delillerle uyuşmuyor, tekrar araştır!', 'bad');
           }
         });
       });
@@ -2845,8 +3011,8 @@ tailwind.config = {
         subV.addEventListener('click', () => {
           const fw = toTrUpper((document.getElementById('caseFinalWord')?.value || '').trim());
           if (!caseSession.selectedCulprit) { showToast('Önce suçluyu seç!', 'bad'); return; }
-          if (caseSession.selectedCulprit !== c.culpritId) { sfx.bad(); showToast('Yanlış şüpheli! Delilleri tekrar incele.', 'bad'); return; }
-          if (fw !== toTrUpper(c.finalWord)) { sfx.bad(); showToast('Son şifre yanlış!', 'bad'); return; }
+          if (caseSession.selectedCulprit !== c.culpritId) { sfx.bad(); vibe([40, 30, 40]); showToast('Yanlış şüpheli! Sorgu ve delilleri yeniden karşılaştır.', 'bad'); return; }
+          if (fw !== toTrUpper(c.finalWord)) { sfx.bad(); vibe([40, 30, 40]); showToast('Son şifre yanlış!', 'bad'); return; }
 
           caseSession.solved = true;
           if (!state.stats.casesSolved) state.stats.casesSolved = [];
@@ -2854,12 +3020,11 @@ tailwind.config = {
             state.stats.casesSolved.push(c.id);
             state.stats.puzzlesTotal += 2;
             state.stats.puzzlesToday += 1;
+            state.stats.puzzlesThisWeek = (state.stats.puzzlesThisWeek || 0) + 2;
             addXpAndGold(c.rewardXp, c.rewardGold);
-          } else {
-            saveState();
-          }
-          sfx.win();
-          showToast(`Vaka çözüldü! +${c.rewardGold} Altın`, 'gold');
+          } else { saveState(); }
+          sfx.win(); vibe([50, 40, 80]);
+          showToast(`Dava çözüldü! +${c.rewardGold} Altın`, 'gold');
           render();
         });
       }
@@ -2874,24 +3039,32 @@ tailwind.config = {
 
     mc.innerHTML = `
       <div class="screen-fade space-y-4">
-        <div class="card-panel rounded-3xl p-5 border border-gold-400/25">
-          <div class="flex items-center gap-3.5">
-            <div class="w-16 h-16 rounded-2xl bg-[#0F2038] border-2 border-gold-400/50 flex items-center justify-center text-4xl shadow-lg">${state.profile.avatar}</div>
+        <div class="card-panel rounded-3xl p-5 border border-gold-400/35 relative overflow-hidden">
+          <div class="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-gold-400/10 blur-2xl"></div>
+          <div class="flex items-center gap-3.5 relative z-10">
+            <div class="w-18 h-18 w-[72px] h-[72px] rounded-2xl bg-[#0F2038] border-2 border-gold-400/60 flex items-center justify-center text-4xl shadow-xl">${state.profile.avatar}</div>
             <div class="flex-1 min-w-0">
+              <div class="inline-block px-2 py-0.5 rounded-full bg-turq-500/15 border border-turq-400/40 text-turq-300 text-[9px] font-bold uppercase tracking-wider mb-1">${getDetectiveRank((state.stats.chaptersSolved||[]).length + (state.stats.casesSolved||[]).length)}</div>
               <div class="flex items-center gap-2">
-                <h2 class="text-lg font-black text-white truncate">${escHtml(state.profile.name)}</h2>
-                <button id="editNameBtn" class="text-[11px] text-turq-300 font-bold hover:underline">Düzenle</button>
+                <h2 class="text-xl font-black text-white truncate">${escHtml(state.profile.name)}</h2>
+                <button id="editNameBtn" class="text-[11px] text-gold-300 font-bold hover:underline shrink-0">Düzenle</button>
               </div>
-              <div class="text-xs text-slate-300">${lg.icon} ${lg.name} Ligi • ${state.profile.leaguePoints} LP</div>
-              <div class="mt-2">
-                <div class="flex justify-between text-[10px] font-bold text-slate-400 mb-1">
-                  <span>Seviye ${state.profile.level}</span>
-                  <span>${xpInLevel} / 120 XP</span>
-                </div>
-                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
-                  <div class="h-full gold-gradient" style="width:${(xpInLevel/120)*100}%"></div>
-                </div>
-              </div>
+              <div class="text-xs text-slate-200 mt-0.5">${lg.icon} ${lg.name} Ligi • <b class="text-turq-300">${state.profile.leaguePoints} LP</b></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-white/10 text-center">
+            <div><div class="text-sm font-black text-white">${state.stats.wordsTotal}</div><div class="text-[9px] text-slate-400">Kelime</div></div>
+            <div><div class="text-sm font-black text-gold-300">${(state.stats.casesSolved||[]).length}</div><div class="text-[9px] text-slate-400">Vaka</div></div>
+            <div><div class="text-sm font-black text-turq-300">${(state.stats.chaptersSolved||[]).length}</div><div class="text-[9px] text-slate-400">Bölüm</div></div>
+            <div><div class="text-sm font-black text-emerald-300">${state.stats.dailyStreak||0}</div><div class="text-[9px] text-slate-400">Gün Seri</div></div>
+          </div>
+          <div class="mt-3">
+            <div class="flex justify-between text-[10px] font-bold text-slate-400 mb-1">
+              <span>Rütbe İlerlemesi</span>
+              <span>${xpInLevel} / 120 XP</span>
+            </div>
+            <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
+              <div class="h-full gold-gradient" style="width:${(xpInLevel/120)*100}%"></div>
             </div>
           </div>
         </div>
@@ -3002,12 +3175,12 @@ tailwind.config = {
         </div>
 
         <div class="space-y-2.5">
-          <div class="text-xs font-bold text-turq-300 uppercase tracking-wider">Günlük Görevler</div>
+          <div class="flex items-center justify-between"><span class="text-xs font-bold text-turq-300 uppercase tracking-wider">Günlük Görevler</span><span class="text-[10px] font-bold text-slate-400">⏳ ${dailyCountdownText()}</span></div>
           ${MISSION_DEFS.daily.map(m => renderMissionRow(m, state.stats[m.field] || 0)).join('')}
         </div>
 
         <div class="space-y-2.5">
-          <div class="text-xs font-bold text-gold-300 uppercase tracking-wider">Haftalık Görevler</div>
+          <div class="flex items-center justify-between"><span class="text-xs font-bold text-gold-300 uppercase tracking-wider">Haftalık Görevler</span><span class="text-[10px] font-bold text-slate-400">⏳ ${weeklyCountdownText()}</span></div>
           ${MISSION_DEFS.weekly.map(m => renderMissionRow(m, getWeeklyField(m.field))).join('')}
         </div>
 
@@ -3085,34 +3258,57 @@ tailwind.config = {
     `;
   }
 
-  // ---- SIRALAMA TABLOSU (Haftalık & Arkadaşlar) ----
+  // ---- CANLI SIRALAMA TABLOSU (Firebase Realtime Database Destekli) ----
+  let liveLbData = null;
+  let liveLbLoading = false;
   function renderLeaderboard(mc) {
-    const baseList = [
-      ...WEEKLY_RIVALS,
-      { name: state.profile.name, avatar: state.profile.avatar, lp: state.profile.leaguePoints, isYou: true, friend: true }
-    ];
-    const filtered = leaderboardTab === 'friends' ? baseList.filter(x => x.friend) : baseList;
-    const sorted = filtered.sort((a, b) => b.lp - a.lp);
+    const isOnline = !!(window.FB && window.FB.isReady && window.FB.isReady());
+    if (isOnline && !liveLbData && !liveLbLoading) {
+      liveLbLoading = true;
+      window.FB.pushLeaderboard({
+        name: state.profile.name, avatar: state.profile.avatar,
+        lp: state.profile.leaguePoints, wins: state.stats.arenaWins,
+        cases: (state.stats.casesSolved || []).length, chapters: (state.stats.chaptersSolved || []).length
+      }).then(() => window.FB.fetchLeaderboard()).then(rows => {
+        liveLbData = rows || [];
+        liveLbLoading = false;
+        if (currentView === 'leaderboard') render();
+      }).catch(() => { liveLbLoading = false; });
+    }
+
+    const baseList = (liveLbData && liveLbData.length > 0)
+      ? liveLbData.map(r => ({
+          name: r.name, avatar: r.avatar || '🕵️', lp: r.lp || 0,
+          cases: r.cases || 0, isYou: r.uid === (window.FB && window.FB.getUid && window.FB.getUid()), friend: true
+        }))
+      : [
+          ...WEEKLY_RIVALS.map(r => ({ ...r, cases: 0 })),
+          { name: state.profile.name, avatar: state.profile.avatar, lp: state.profile.leaguePoints, cases: (state.stats.casesSolved||[]).length, isYou: true, friend: true }
+        ];
+
+    const sorted = baseList.sort((a, b) => b.lp - a.lp);
 
     mc.innerHTML = `
-      <div class="screen-fade space-y-4">
-        <h2 class="text-lg font-black text-white">Sıralama Tablosu</h2>
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-[#0F2038] border border-white/10">
-          <button id="lbWeeklyBtn" class="py-2 rounded-xl text-xs font-bold transition ${leaderboardTab==='weekly' ? 'gold-gradient text-[#0A1628]' : 'text-slate-300'}">Haftalık Lig</button>
-          <button id="lbFriendsBtn" class="py-2 rounded-xl text-xs font-bold transition ${leaderboardTab==='friends' ? 'turq-gradient text-[#062120]' : 'text-slate-300'}">Arkadaşlar</button>
+      <div class="screen-fade space-y-3.5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-black text-white">Canlı Sıralama</h2>
+            <div class="text-[10px] font-bold ${isOnline ? 'text-emerald-300' : 'text-amber-300'}">${isOnline ? '● Çevrim içi senkronize' : '○ Çevrim dışı liste'}</div>
+          </div>
+          <button id="refreshLbBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-turq-300">↻ Yenile</button>
         </div>
 
         <div class="space-y-2">
           ${sorted.map((p, idx) => {
             const lg = getLeague(p.lp);
             return `
-              <div class="card-panel rounded-2xl px-3.5 py-3 flex items-center justify-between border ${p.isYou ? 'border-gold-400/60 bg-gold-500/10' : 'border-white/10'}">
+              <div class="card-panel rounded-2xl px-3.5 py-3 flex items-center justify-between border ${p.isYou ? 'border-gold-400/65 bg-gold-500/10' : 'border-white/10'}">
                 <div class="flex items-center gap-3">
-                  <span class="w-6 text-center text-sm font-black ${idx===0?'text-gold-300':idx===1?'text-slate-200':idx===2?'text-amber-500':'text-slate-400'}">${idx+1}</span>
+                  <span class="w-6 text-center text-sm font-black ${idx===0?'text-gold-300':idx===1?'text-slate-200':idx===2?'text-amber-500':'text-slate-400'}">${idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':idx+1}</span>
                   <span class="text-2xl">${p.avatar}</span>
                   <div>
                     <div class="text-xs font-bold text-white">${escHtml(p.name)} ${p.isYou ? '<span class="text-turq-300">(Sen)</span>' : ''}</div>
-                    <div class="text-[10px] text-slate-400">${lg.icon} ${lg.name} Ligi</div>
+                    <div class="text-[10px] text-slate-400">${lg.icon} ${lg.name} Ligi ${p.cases ? `• ${p.cases} Vaka` : ''}</div>
                   </div>
                 </div>
                 <div class="text-sm font-black text-gold-300">${p.lp} LP</div>
@@ -3123,44 +3319,82 @@ tailwind.config = {
       </div>
     `;
 
-    document.getElementById('lbWeeklyBtn').addEventListener('click', () => { sfx.tap(); leaderboardTab = 'weekly'; render(); });
-    document.getElementById('lbFriendsBtn').addEventListener('click', () => { sfx.tap(); leaderboardTab = 'friends'; render(); });
+    document.getElementById('refreshLbBtn').addEventListener('click', () => {
+      sfx.tap();
+      liveLbData = null;
+      liveLbLoading = false;
+      render();
+    });
   }
 
-  // ---- AYARLAR ----
+  // ---- GELİŞMİŞ AYARLAR ----
   function renderSettings(mc) {
     mc.innerHTML = `
-      <div class="screen-fade space-y-4">
-        <h2 class="text-lg font-black text-white">Ayarlar</h2>
+      <div class="screen-fade space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg font-black text-white">Ayarlar</h2>
+          <span class="px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-bold text-turq-300">v2.0 Pro</span>
+        </div>
 
+        <!-- Ses & Titreşim -->
         <div class="card-panel rounded-3xl p-4 space-y-3">
+          <div class="text-[10px] font-bold text-gold-300 uppercase tracking-wider">Ses ve Geri Bildirim</div>
           <div class="flex items-center justify-between">
             <div>
               <div class="text-sm font-bold text-white">Ses Efektleri</div>
-              <div class="text-[11px] text-slate-400">Kelime, ödül ve zafer sesleri</div>
+              <div class="text-[11px] text-slate-400">Kelime, ödül ve vaka sesleri</div>
             </div>
-            <button id="toggleSoundBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold ${state.settings.sound ? 'turq-gradient text-[#062120]' : 'bg-white/10 text-slate-300'}">
-              ${state.settings.sound ? 'AÇIK' : 'KAPALI'}
-            </button>
+            <button id="toggleSoundBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold ${state.settings.sound ? 'turq-gradient text-[#062120]' : 'bg-white/10 text-slate-300'}">${state.settings.sound ? 'AÇIK' : 'KAPALI'}</button>
+          </div>
+          <div>
+            <div class="flex justify-between text-[11px] text-slate-300 mb-1"><span>Ses Seviyesi</span><b class="text-gold-300">%${state.settings.volume ?? 80}</b></div>
+            <input id="volumeRange" type="range" min="0" max="100" value="${state.settings.volume ?? 80}" class="w-full accent-amber-400">
           </div>
           <div class="h-px bg-white/10"></div>
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-sm font-bold text-white">Dokunsal Geri Bildirim</div>
-              <div class="text-[11px] text-slate-400">Mobil titreşim efekti</div>
+              <div class="text-sm font-bold text-white">Dokunsal Titreşim</div>
+              <div class="text-[11px] text-slate-400">Doğru/yanlış geri bildirim titreşimi</div>
             </div>
-            <button id="toggleHapticBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold ${state.settings.haptics ? 'turq-gradient text-[#062120]' : 'bg-white/10 text-slate-300'}">
-              ${state.settings.haptics ? 'AÇIK' : 'KAPALI'}
-            </button>
+            <button id="toggleHapticBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold ${state.settings.haptics ? 'turq-gradient text-[#062120]' : 'bg-white/10 text-slate-300'}">${state.settings.haptics ? 'AÇIK' : 'KAPALI'}</button>
           </div>
         </div>
 
-        <div class="card-panel rounded-3xl p-4 space-y-2.5 text-xs text-slate-300 leading-relaxed border border-gold-400/20">
+        <!-- Oynanış & Deneyim -->
+        <div class="card-panel rounded-3xl p-4 space-y-3">
+          <div class="text-[10px] font-bold text-turq-300 uppercase tracking-wider">Oynanış Tercihleri</div>
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-white">Vakada İpucu Gösterimi</div>
+              <div class="text-[11px] text-slate-400">Kapalıyken tüm çıkarımları sen yaparsın</div>
+            </div>
+            <button id="toggleCaseHintsBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold ${state.settings.showCaseHints ? 'turq-gradient text-[#062120]' : 'bg-white/10 text-slate-300'}">${state.settings.showCaseHints ? 'AÇIK' : 'KAPALI'}</button>
+          </div>
+          <div class="h-px bg-white/10"></div>
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-sm font-bold text-white">Görev Uyarı Noktası</div>
+              <div class="text-[11px] text-slate-400">Ödül hazır olduğunda simgeyi göster</div>
+            </div>
+            <button id="toggleMissionAlertsBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold ${state.settings.missionAlerts !== false ? 'turq-gradient text-[#062120]' : 'bg-white/10 text-slate-300'}">${state.settings.missionAlerts !== false ? 'AÇIK' : 'KAPALI'}</button>
+          </div>
+        </div>
+
+        <!-- Veri Yedekleme -->
+        <div class="card-panel rounded-3xl p-4 space-y-2.5">
+          <div class="text-[10px] font-bold text-slate-300 uppercase tracking-wider">Veri & Kayıt Yönetimi</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="exportSaveBtn" class="py-2.5 rounded-xl bg-white/5 border border-white/15 text-xs font-bold text-white hover:bg-white/10">💾 Yedeği Kopyala</button>
+            <button id="importSaveBtn" class="py-2.5 rounded-xl bg-turq-500/15 border border-turq-400/40 text-xs font-bold text-turq-300 hover:bg-turq-500/25">📥 Yedek Yükle</button>
+          </div>
+        </div>
+
+        <!-- Hakkında & Oyunun Amacı -->
+        <div class="card-panel rounded-3xl p-4 space-y-2 text-xs text-slate-300 leading-relaxed border border-gold-400/20">
           <div class="font-bold text-gold-300 uppercase tracking-wider text-[11px]">Hakkında & Oyunun Amacı</div>
-          <p><b class="text-white">KELİME ŞİFRESİ</b> — <i>“Her kelimenin bir sırrı var!”</i></p>
-          <p>Bu oyunun amacı; Türkçe kelime dağarcığını genişletmek, dikkati ve hızlı düşünme becerisini geliştirmek, aynı zamanda mantık yürütme ve gizem çözme yeteneğini güçlendirmektir.</p>
-          <p><b class="text-turq-300">Kelime Avcısı</b> modunda klasik, süreli, gizli kelime, günlük av ve çok oyunculu rekabetle hızını kanıtlar; <b class="text-gold-300">Kelime Dedektifi</b> modunda hikâyeli bölümler, sonsuz bulmaca ve derin vakalarla olayları delillerden yola çıkarak çözersin.</p>
-          <p class="text-[11px] text-slate-400">Tüm ilerlemen, kazandığın altınlar, seviye, seriler ve çözdüğün vakalar cihazında güvenle kaydedilir. Tek oyunculu tüm modlar çevrim dışı oynanabilir.</p>
+          <p><b class="text-white">KELİME ŞİFRESİ</b> — <i>“Her Kelimenin Bir Sırrı Var!”</i></p>
+          <p>Türkçe kelime dağarcığını genişletmek, hızlı düşünmeyi ve dikkati güçlendirmek; gerçekçi dedektif davalarında delilleri analiz edip sorgu yürütme becerisini geliştirmek için tasarlanmıştır.</p>
+          <p class="text-[11px] text-slate-400">Tüm ilerlemen, altınların, not defterin ve çözdüğün davalar cihazında güvenle kaydedilir.</p>
         </div>
 
         <button id="resetProgressBtn" class="w-full py-3 rounded-2xl bg-rose-500/15 border border-rose-400/40 text-rose-300 text-xs font-extrabold hover:bg-rose-500/25 transition">
@@ -3169,23 +3403,47 @@ tailwind.config = {
       </div>
     `;
 
-    document.getElementById('toggleSoundBtn').addEventListener('click', () => {
-      state.settings.sound = !state.settings.sound;
-      saveState();
-      if (state.settings.sound) sfx.tap();
-      render();
-    });
-    document.getElementById('toggleHapticBtn').addEventListener('click', () => {
-      state.settings.haptics = !state.settings.haptics;
-      saveState();
+    document.getElementById('toggleSoundBtn').addEventListener('click', () => { state.settings.sound = !state.settings.sound; saveState(); if (state.settings.sound) sfx.tap(); render(); });
+    document.getElementById('volumeRange').addEventListener('input', e => { state.settings.volume = Number(e.target.value); saveState(); render(); });
+    document.getElementById('toggleHapticBtn').addEventListener('click', () => { state.settings.haptics = !state.settings.haptics; saveState(); vibe(20); sfx.tap(); render(); });
+    document.getElementById('toggleCaseHintsBtn').addEventListener('click', () => { state.settings.showCaseHints = !state.settings.showCaseHints; saveState(); sfx.tap(); render(); });
+    document.getElementById('toggleMissionAlertsBtn').addEventListener('click', () => { state.settings.missionAlerts = !(state.settings.missionAlerts !== false); saveState(); updateHeader(); sfx.tap(); render(); });
+
+    document.getElementById('exportSaveBtn').addEventListener('click', () => {
       sfx.tap();
-      render();
+      const raw = JSON.stringify(state);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).then(() => showToast('Yedek kodu kopyalandı!', 'good')).catch(() => fallbackCopy(raw));
+      } else { fallbackCopy(raw); }
     });
+    document.getElementById('importSaveBtn').addEventListener('click', () => {
+      sfx.tap();
+      showModal(`
+        <h3 class="text-lg font-black text-white mb-1">Yedek Yükle</h3>
+        <p class="text-xs text-slate-300 mb-3">Daha önce kopyaladığın JSON yedek metnini yapıştır.</p>
+        <textarea id="importJsonArea" rows="4" class="w-full bg-[#0A1628] border border-white/15 rounded-xl p-2.5 text-[10px] text-white"></textarea>
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <button id="cancelImpBtn" class="py-2 rounded-xl bg-white/10 text-xs font-bold text-white">Vazgeç</button>
+          <button id="confirmImpBtn" class="py-2 rounded-xl gold-gradient text-xs font-black text-[#0A1628]">Yükle</button>
+        </div>
+      `);
+      document.getElementById('cancelImpBtn').addEventListener('click', closeModal);
+      document.getElementById('confirmImpBtn').addEventListener('click', () => {
+        try {
+          const obj = JSON.parse(document.getElementById('importJsonArea').value.trim());
+          if (!obj || !obj.profile || !obj.stats) throw new Error('invalid');
+          state = obj; saveState(); closeModal(); updateHeader();
+          showToast('Yedek başarıyla yüklendi!', 'good');
+          navigate('home');
+        } catch (_) { showToast('Geçersiz yedek kodu!', 'bad'); }
+      });
+    });
+
     document.getElementById('resetProgressBtn').addEventListener('click', () => {
       sfx.tap();
       showModal(`
         <h3 class="text-lg font-black text-white mb-1">İlerlemeyi Sıfırla</h3>
-        <p class="text-xs text-slate-300 mb-4">Altın, seviye, çözülen bölümler ve rozetlerin sıfırlanacak. Emin misin?</p>
+        <p class="text-xs text-slate-300 mb-4">Altın, lig puanı, çözülen bölümler, vakalar ve rozetlerin sıfırlanacak. Emin misin?</p>
         <div class="grid grid-cols-2 gap-2.5">
           <button id="cancelResetBtn" class="py-2.5 rounded-xl bg-white/10 text-xs font-bold text-white">Vazgeç</button>
           <button id="confirmResetBtn" class="py-2.5 rounded-xl bg-rose-600 text-xs font-extrabold text-white">Evet, Sıfırla</button>
@@ -3193,10 +3451,7 @@ tailwind.config = {
       `);
       document.getElementById('cancelResetBtn').addEventListener('click', closeModal);
       document.getElementById('confirmResetBtn').addEventListener('click', () => {
-        state = defaultState();
-        saveState();
-        closeModal();
-        updateHeader();
+        state = defaultState(); saveState(); closeModal(); updateHeader();
         showToast('İlerleme sıfırlandı.', 'info');
         navigate('home');
       });
@@ -3364,6 +3619,21 @@ tailwind.config = {
         }
         return { code, isHost };
       } catch (e) { console.warn("quickMatch err", e); return null; }
+    },
+    async pushLeaderboard(entry) {
+      if (!this.isReady()) return;
+      try {
+        await set(ref(db, `leaderboard/${fbUid}`), { ...entry, updatedAt: serverTimestamp() });
+      } catch (e) {}
+    },
+    async fetchLeaderboard() {
+      if (!this.isReady()) return [];
+      try {
+        const snap = await get(ref(db, 'leaderboard'));
+        if (!snap.exists()) return [];
+        const obj = snap.val();
+        return Object.entries(obj).map(([uid, val]) => ({ uid, ...val })).sort((a, b) => (b.lp || 0) - (a.lp || 0)).slice(0, 50);
+      } catch (e) { return []; }
     }
   };
 </script>

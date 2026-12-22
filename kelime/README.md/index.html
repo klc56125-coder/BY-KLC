@@ -3846,9 +3846,19 @@ tailwind.config = {
       friend: true
     };
 
-    const hasRealRows = Array.isArray(liveLbData) && liveLbData.length > 0;
+    const filteredLive = Array.isArray(liveLbData)
+      ? liveLbData.filter(r => {
+          if (myUid && r.uid === myUid) return true;
+          const nm = String(r.name || '').trim();
+          const hasProg = (r.lp || 0) > 120 || (r.wins || 0) > 0 || (r.cases || 0) > 0 || (r.chapters || 0) > 0;
+          if (!nm) return false;
+          if (nm === 'Oyuncu_01' && !hasProg) return false;
+          return true;
+        })
+      : [];
+    const hasRealRows = filteredLive.length > 0;
     const baseList = hasRealRows
-      ? liveLbData.map(r => ({
+      ? filteredLive.map(r => ({
           name: r.name,
           avatar: r.avatar || '🕵️',
           lp: r.lp || 0,
@@ -4238,8 +4248,11 @@ tailwind.config = {
     },
     async pushLeaderboard(entry) {
       if (!this.isReady()) return;
+      const eName = String(entry.name || '').trim();
+      const hasProgress = (entry.lp || 0) > 120 || (entry.wins || 0) > 0 || (entry.cases || 0) > 0 || (entry.chapters || 0) > 0;
+      if (!eName || (eName === 'Oyuncu_01' && !hasProgress)) return;
       try {
-        await set(ref(db, `leaderboard/${fbUid}`), { ...entry, updatedAt: serverTimestamp() });
+        await set(ref(db, `leaderboard/${fbUid}`), { ...entry, name: eName, updatedAt: serverTimestamp() });
       } catch (e) {}
     },
     async fetchLeaderboard() {

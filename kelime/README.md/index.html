@@ -4365,14 +4365,19 @@ tailwind.config = {
             </div>
             <button id="shareRefBtn" class="px-3 py-1.5 rounded-xl turq-gradient text-[#062120] text-[10px] font-black">Paylaş</button>
           </div>
-          ${(state.referral && state.referral.redeemed) ? `
-            <div class="text-[11px] font-bold text-emerald-300 text-center">✓ Davet kodu kullanıldı (${escHtml(state.referral.redeemed)})</div>
-          ` : `
-            <div class="flex gap-2">
-              <input id="refCodeInput" maxlength="10" placeholder="Arkadaş kodu (ör. KS-A1B2)" class="flex-1 px-3 py-2 rounded-xl bg-[#0A1628] border border-white/15 text-xs font-bold text-white uppercase focus:outline-none focus:border-gold-400">
-              <button id="redeemRefBtn" class="px-3.5 py-2 rounded-xl gold-gradient text-[#0A1628] text-[11px] font-black">Kullan</button>
-            </div>
-          `}
+          ${(() => {
+            let lsRef = '';
+            try { lsRef = localStorage.getItem('ks_ref_redeemed') || ''; } catch (_) {}
+            const usedCode = (state.referral && state.referral.redeemed) || lsRef;
+            return usedCode ? `
+              <div id="refRedeemedRow" class="text-[11px] font-bold text-emerald-300 text-center py-1">✓ Davet kodu kullanıldı (${escHtml(usedCode)})</div>
+            ` : `
+              <div id="refInputRow" class="flex gap-2">
+                <input id="refCodeInput" maxlength="10" placeholder="Arkadaş kodu (ör. KS-A1B2)" class="flex-1 px-3 py-2 rounded-xl bg-[#0A1628] border border-white/15 text-xs font-bold text-white uppercase focus:outline-none focus:border-gold-400">
+                <button id="redeemRefBtn" class="px-3.5 py-2 rounded-xl gold-gradient text-[#0A1628] text-[11px] font-black">Kullan</button>
+              </div>
+            `;
+          })()}
         </div>
 
         <!-- Gizemli Sandık Sistemi -->
@@ -4576,13 +4581,31 @@ tailwind.config = {
     });
     const rrb = document.getElementById('redeemRefBtn');
     if (rrb) rrb.addEventListener('click', () => {
-      const val = (document.getElementById('refCodeInput').value || '').trim().toUpperCase();
+      let lsRef = '';
+      try { lsRef = localStorage.getItem('ks_ref_redeemed') || ''; } catch (_) {}
+      if ((state.referral && state.referral.redeemed) || lsRef) {
+        const row = document.getElementById('refInputRow');
+        if (row) row.outerHTML = `<div class="text-[11px] font-bold text-emerald-300 text-center py-1">✓ Davet kodu zaten kullanıldı</div>`;
+        showToast('Davet kodu zaten kullanıldı!', 'bad');
+        return;
+      }
+      const inp = document.getElementById('refCodeInput');
+      const val = ((inp && inp.value) || '').trim().toUpperCase();
       if (!val.startsWith('KS-') || val.length < 6) { showToast('Geçerli bir KS-XXXX kodu gir', 'bad'); return; }
-      if (val === state.referral.myCode) { showToast('Kendi kodunu kullanamazsın', 'bad'); return; }
+      if (state.referral && val === state.referral.myCode) { showToast('Kendi kodunu kullanamazsın', 'bad'); return; }
+      // Önce butonu kilitle ve kaldır, çift tıklamayla ödül alınmasını engelle
+      rrb.disabled = true;
+      if (!state.referral) state.referral = { myCode: 'KS-' + Math.random().toString(36).slice(2, 6).toUpperCase(), redeemed: '' };
       state.referral.redeemed = val;
+      try { localStorage.setItem('ks_ref_redeemed', val); } catch (_) {}
       state.profile.gold += 250;
-      pushNotification('Davet Ödülü!', `${val} koduyla +250 altın kazandın.`, '🎁');
-      saveState(); updateHeader(); sfx.gold(); showToast('+250🪙 Davet ödülü eklendi!', 'gold'); render();
+      saveState();
+      const row = document.getElementById('refInputRow');
+      if (row) row.outerHTML = `<div id="refRedeemedRow" class="text-[11px] font-bold text-emerald-300 text-center py-1">✓ Davet kodu kullanıldı (${escHtml(val)})</div>`;
+      updateHeader();
+      try { pushNotification('Davet Ödülü!', `${val} koduyla +250 altın kazandın.`, '🎁'); } catch (_) {}
+      try { sfx.gold(); } catch (_) {}
+      showToast('+250🪙 Davet ödülü eklendi!', 'gold');
     });
     document.querySelectorAll('.open-chest-btn').forEach(cb => {
       cb.addEventListener('click', () => {

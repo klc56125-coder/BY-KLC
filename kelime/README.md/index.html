@@ -197,6 +197,10 @@ tailwind.config = {
       </button>
 
       <div class="flex items-center gap-1.5 shrink-0 pt-1">
+        <button id="notifBellBtn" class="relative w-9 h-9 rounded-full bg-[#162336] border border-white/15 flex items-center justify-center text-sm hover:border-turq-400/60 transition" aria-label="Bildirimler">
+          <span>🔔</span>
+          <span id="notifDot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#0A1628]"></span>
+        </button>
         <div class="flex items-center gap-1.5 bg-[#162336] border border-gold-400/35 rounded-full px-3 py-1.5 shadow">
           <span class="text-gold-400 text-sm">🪙</span>
           <span id="hdrGold" class="text-[13px] font-black text-gold-300">150</span>
@@ -1241,6 +1245,13 @@ tailwind.config = {
       dailyLogin: { streak: 0, lastClaimDate: '' },
       specialDaily: { date: '', status: '' },
       season: { week: weekKey(), lastRewardedWeek: '', lastRank: null, lastRewardGold: 0 },
+      labTicket: { date: '', used: false },
+      referral: { myCode: 'KS-' + Math.random().toString(36).slice(2, 6).toUpperCase(), redeemed: '' },
+      friends: [],
+      bureau: null,
+      history7d: {},
+      fastestCaseSec: null,
+      notifications: [],
       settings: {
         sound: true,
         ambient: true,
@@ -1272,6 +1283,14 @@ tailwind.config = {
       merged.dailyLogin = { streak: 0, lastClaimDate: '', ...(parsed.dailyLogin || {}) };
       merged.specialDaily = { date: '', status: '', ...(parsed.specialDaily || {}) };
       merged.season = { week: weekKey(), lastRewardedWeek: '', lastRank: null, lastRewardGold: 0, ...(parsed.season || {}) };
+      merged.labTicket = { date: '', used: false, ...(parsed.labTicket || {}) };
+      merged.referral = { myCode: def.referral.myCode, redeemed: '', ...(parsed.referral || {}) };
+      if (!merged.referral.myCode) merged.referral.myCode = 'KS-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      merged.friends = Array.isArray(parsed.friends) ? parsed.friends : [];
+      merged.bureau = parsed.bureau || null;
+      merged.history7d = parsed.history7d || {};
+      merged.fastestCaseSec = typeof parsed.fastestCaseSec === 'number' ? parsed.fastestCaseSec : null;
+      merged.notifications = Array.isArray(parsed.notifications) ? parsed.notifications.slice(0, 25) : [];
       if (merged.stats.lastDay !== todayKey()) {
         merged.stats.lastDay = todayKey();
         merged.stats.wordsToday = 0;
@@ -1400,6 +1419,77 @@ tailwind.config = {
     document.getElementById('hdrGold').textContent = state.profile.gold;
     const dot = document.getElementById('missionDot');
     if (dot) dot.classList.toggle('hidden', !hasClaimableRewards());
+    const nDot = document.getElementById('notifDot');
+    if (nDot) nDot.classList.toggle('hidden', !(state.notifications || []).some(n => !n.read));
+  }
+
+  function pushNotification(title, body, icon = '🔔') {
+    if (!state.notifications) state.notifications = [];
+    state.notifications.unshift({
+      id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+      title, body, icon,
+      ts: Date.now(),
+      read: false
+    });
+    state.notifications = state.notifications.slice(0, 20);
+    saveState();
+    updateHeader();
+  }
+
+  function openNotificationsModal() {
+    sfx.tap();
+    const list = state.notifications || [];
+    const dailyCipherNote = state.specialDaily && state.specialDaily.date === todayKey()
+      ? '' : `<div class="bg-gold-500/10 border border-gold-400/35 rounded-2xl p-2.5 text-[11px] text-gold-200">🔐 <b>Günün Özel Şifresi</b> hazır! Çözerek +150🪙 kazanabilirsin.</div>`;
+    showModal(`
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-black text-white">Bildirim Merkezi</h3>
+        ${list.length ? `<button id="markAllReadBtn" class="text-[10px] font-bold text-turq-300 hover:underline">Tümünü okundu yap</button>` : ''}
+      </div>
+      <div class="space-y-2 max-h-64 overflow-y-auto scroll-thin pr-1">
+        ${dailyCipherNote}
+        ${list.length ? list.map(n => `
+          <div class="rounded-2xl p-2.5 border ${n.read ? 'bg-[#0A1628] border-white/5 opacity-75' : 'bg-turq-500/10 border-turq-400/35'} flex items-start gap-2.5">
+            <span class="text-lg shrink-0">${n.icon || '🔔'}</span>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white">${escHtml(n.title)}</div>
+              <div class="text-[11px] text-slate-300 mt-0.5 leading-snug">${escHtml(n.body)}</div>
+            </div>
+          </div>
+        `).join('') : `<div class="text-center text-xs text-slate-400 py-5">Henüz yeni bildirim yok.</div>`}
+      </div>
+      <button id="closeNotifModalBtn" class="w-full mt-3 py-2.5 rounded-xl bg-white/10 text-xs font-bold text-white">Kapat</button>
+    `);
+    document.getElementById('closeNotifModalBtn').addEventListener('click', closeModal);
+    const mar = document.getElementById('markAllReadBtn');
+    if (mar) mar.addEventListener('click', () => {
+      state.notifications.forEach(n => n.read = true);
+      saveState(); updateHeader(); openNotificationsModal();
+    });
+  }
+
+  function hasDailyLabTicket() {
+    return !(state.labTicket && state.labTicket.date === todayKey() && state.labTicket.used);
+  }
+
+  function trackWordActivity(word) {
+    if (!state.history7d) state.history7d = {};
+    const k = todayKey();
+    state.history7d[k] = (state.history7d[k] || 0) + 1;
+  }
+
+  function getLast7DaysData() {
+    const out = [];
+    const now = new Date();
+    const names = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(now);
+      d.setDate(now.getDate() - i);
+      const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      const val = (state.history7d && state.history7d[key]) || (i === 0 ? (state.stats.wordsToday || 0) : 0);
+      out.push({ key, label: names[d.getDay()], val });
+    }
+    return out;
   }
 
   function updateNavHighlight() {
@@ -2345,7 +2435,7 @@ tailwind.config = {
     arenaSession.playerScore += pts;
     state.stats.wordsTotal++;
     state.stats.wordsToday++;
-    if (word.length > (state.stats.longestWord || '').length) state.stats.longestWord = word;
+    if (word.length > (state.stats.longestWord || '').length) state.stats.longestWord = word; trackWordActivity(word);
     if (word.length >= 5) state.stats.longWordToday = Math.max(state.stats.longWordToday, 1);
     saveState();
 
@@ -3068,6 +3158,7 @@ tailwind.config = {
       if (rec && rec.status === 'analyzing' && rec.unlockAt <= _nowInit) {
         _evStoreInit[ev.id] = { status: 'unlocked' };
         if (!caseSession.inspectedEvidence.includes(ev.id)) caseSession.inspectedEvidence.push(ev.id);
+        pushNotification('Laboratuvar Analizi Bitti!', `${c.title} — ${ev.title} incelenmeye hazır.`, '🔬');
         _evChanged = true;
       } else if (rec && rec.status === 'unlocked' && !caseSession.inspectedEvidence.includes(ev.id)) {
         caseSession.inspectedEvidence.push(ev.id);
@@ -3193,8 +3284,35 @@ tailwind.config = {
         }
       });
 
+      const sceneCoords = [
+        { x: 20, y: 36 }, { x: 74, y: 28 }, { x: 34, y: 74 }, { x: 78, y: 70 }
+      ];
+      const ticketReady = hasDailyLabTicket();
+      const sceneHtml = `
+        <div class="card-panel rounded-3xl p-3 border border-turq-400/30 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-black text-turq-300 uppercase tracking-wider">🔦 Olay Yeri İnceleme Sahnesi</span>
+            <span class="text-[10px] font-bold ${ticketReady ? 'text-emerald-300' : 'text-slate-400'}">${ticketReady ? '🎟️ Günlük -15dk Bilet Hazır' : '🎟️ Bilet Kullanıldı'}</span>
+          </div>
+          <div class="relative w-full h-36 rounded-2xl overflow-hidden bg-gradient-to-br from-[#07111F] via-[#0E2038] to-[#1A1328] border border-white/10">
+            <div class="absolute inset-0 opacity-25" style="background-image:radial-gradient(circle at 25% 35%, rgba(45,212,191,.35) 0, transparent 45%), radial-gradient(circle at 75% 70%, rgba(251,191,36,.25) 0, transparent 45%), linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size:auto, auto, 24px 24px, 24px 24px;"></div>
+            ${c.evidence.map((ev, idx) => {
+              const pt = sceneCoords[idx % sceneCoords.length];
+              const rec = evStore[ev.id];
+              const op = (rec && rec.status === 'unlocked') || caseSession.inspectedEvidence.includes(ev.id);
+              const prevEv = idx > 0 ? c.evidence[idx - 1] : null;
+              const prevRec = prevEv ? evStore[prevEv.id] : null;
+              const prevUn = !prevEv || (prevRec && prevRec.status === 'unlocked') || caseSession.inspectedEvidence.includes(prevEv.id);
+              const lk = idx > 0 && !prevUn;
+              return `<button data-scene-ev="${ev.id}" style="left:${pt.x}%;top:${pt.y}%;transform:translate(-50%,-50%);" class="scene-pin-btn absolute w-10 h-10 rounded-full flex items-center justify-center text-sm font-black border-2 transition ${op ? 'bg-emerald-500/30 border-emerald-400 text-white' : lk ? 'bg-slate-800/70 border-white/20 text-slate-400 opacity-70' : 'bg-gold-500/30 border-gold-300 text-white animate-pulse'}">${op ? '✓' : lk ? '🔒' : (idx+1)}</button>`;
+            }).join('')}
+            <div class="absolute bottom-1.5 left-2.5 text-[9px] text-slate-300/80 font-semibold">Sırayla parlayan noktaya dokunarak delili hedefle</div>
+          </div>
+        </div>
+      `;
+
       let hasActiveTimer = false;
-      body.innerHTML = c.evidence.map((ev, idx) => {
+      body.innerHTML = sceneHtml + c.evidence.map((ev, idx) => {
         const rule = rules[idx % rules.length];
         const rec = evStore[ev.id];
         const opened = (rec && rec.status === 'unlocked') || caseSession.inspectedEvidence.includes(ev.id);
@@ -3212,7 +3330,7 @@ tailwind.config = {
         } else if (seqLocked) {
           actionHtml = `<span class="px-2.5 py-1 rounded-xl bg-white/5 border border-white/10 text-slate-400 text-[10px] font-bold shrink-0">🔒 Kilitli</span>`;
         } else if (analyzing) {
-          actionHtml = `<button data-evid="${ev.id}" data-cost="${rule.skipCost}" class="skip-ev-btn px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-gold-400/50 text-gold-300 text-[10px] font-black shrink-0">⚡ ${rule.skipCost}🪙</button>`;
+          actionHtml = `<div class="flex items-center gap-1 shrink-0">${ticketReady ? `<button data-evid="${ev.id}" class="ticket-ev-btn px-2 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-black">🎟️ -15dk</button>` : ''}<button data-evid="${ev.id}" data-cost="${rule.skipCost}" class="skip-ev-btn px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-gold-400/50 text-gold-300 text-[10px] font-black">⚡ ${rule.skipCost}🪙</button></div>`;
         } else if (rule.mode === 'gold') {
           actionHtml = `<button data-evid="${ev.id}" data-cost="${rule.cost}" class="buy-ev-btn px-3 py-1.5 rounded-xl gold-gradient text-[#0A1628] text-[10px] font-black shrink-0">🔓 ${rule.cost}🪙</button>`;
         } else if (rule.mode === 'timer') {
@@ -3222,7 +3340,7 @@ tailwind.config = {
         }
 
         return `
-          <div class="card-panel rounded-2xl p-3.5 border ${opened ? 'border-turq-400/45' : seqLocked ? 'border-white/10 opacity-55' : analyzing ? 'border-amber-400/45' : 'border-white/10'}">
+          <div id="evCard_${ev.id}" class="card-panel rounded-2xl p-3.5 border ${opened ? 'border-turq-400/45' : seqLocked ? 'border-white/10 opacity-55' : analyzing ? 'border-amber-400/45' : 'border-white/10'}">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
                 <span class="w-10 h-10 shrink-0 rounded-xl bg-[#0F2038] flex items-center justify-center text-xl">${seqLocked ? '🔒' : ev.icon}</span>
@@ -3247,6 +3365,35 @@ tailwind.config = {
         `;
       }).join('');
 
+      body.querySelectorAll('.scene-pin-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sfx.tap(); vibe(12);
+          const card = document.getElementById('evCard_' + btn.dataset.sceneEv);
+          if (card) {
+            card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            card.classList.add('ring-2', 'ring-gold-400');
+            setTimeout(() => card.classList.remove('ring-2', 'ring-gold-400'), 900);
+          }
+        });
+      });
+      body.querySelectorAll('.ticket-ev-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (!hasDailyLabTicket()) { showToast('Bugünkü hızlandırıcı biletin kullanıldı.', 'bad'); return; }
+          const eid = btn.dataset.evid;
+          const rec = evStore[eid];
+          if (!rec || rec.status !== 'analyzing') return;
+          state.labTicket = { date: todayKey(), used: true };
+          rec.unlockAt -= 900 * 1000;
+          if (rec.unlockAt <= Date.now()) {
+            evStore[eid] = { status: 'unlocked' };
+            if (!caseSession.inspectedEvidence.includes(eid)) caseSession.inspectedEvidence.push(eid);
+            sfx.win(); showToast('🎟️ Hızlandırıcı kullanıldı! Delil analizi tamamlandı.', 'good');
+          } else {
+            sfx.hint(); showToast('🎟️ Hızlandırıcı kullanıldı! Süre 15 dk kısaldı.', 'good');
+          }
+          saveState(); render();
+        });
+      });
       body.querySelectorAll('.inspect-ev-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const eid = btn.dataset.evid;
@@ -3322,10 +3469,25 @@ tailwind.config = {
         }, 1000);
       }
     } else if (caseSession.tab === 'suspects') {
-      body.innerHTML = c.suspects.map(sp => {
+      if (typeof caseSession.credibility !== 'number') caseSession.credibility = 3;
+      if (!caseSession.suspectStress) caseSession.suspectStress = {};
+      if (!caseSession.confronted) caseSession.confronted = {};
+      const credBar = `
+        <div class="card-panel rounded-2xl p-3 border border-white/10 flex items-center justify-between">
+          <div>
+            <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dedektif Güven Puanı</div>
+            <div class="text-sm font-black text-white mt-0.5">${'🛡️'.repeat(Math.max(0, caseSession.credibility))}${'🖤'.repeat(Math.max(0, 3 - caseSession.credibility))} <span class="text-xs text-turq-300">${caseSession.credibility}/3</span></div>
+          </div>
+          ${caseSession.credibility < 3 ? `<button id="restoreCredBtn" class="px-2.5 py-1.5 rounded-xl gold-gradient text-[#0A1628] text-[10px] font-black">Yenile (50🪙)</button>` : `<span class="text-[10px] font-bold text-emerald-300">Tam Yetki ✓</span>`}
+        </div>
+      `;
+      body.innerHTML = credBar + c.suspects.map((sp, spIdx) => {
         const asked = !!caseSession.interrogated[sp.id];
+        const stress = caseSession.suspectStress[sp.id] || (asked ? 25 : 0);
+        const confrontedOk = !!caseSession.confronted[sp.id];
+        const stressColor = stress >= 75 ? 'bg-rose-500' : stress >= 40 ? 'bg-amber-400' : 'bg-turq-400';
         return `
-          <div class="card-panel rounded-2xl p-4 border ${asked ? 'border-gold-400/35' : 'border-white/10'} space-y-2.5">
+          <div class="card-panel rounded-2xl p-4 border ${confrontedOk ? 'border-rose-400/55' : asked ? 'border-gold-400/35' : 'border-white/10'} space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-2xl bg-[#0F2038] flex items-center justify-center text-2xl border border-white/10">${sp.avatar}</div>
@@ -3334,13 +3496,26 @@ tailwind.config = {
                   <div class="text-[10px] text-gold-300 font-semibold">${escHtml(sp.role)}</div>
                 </div>
               </div>
-              ${asked ? `<span class="text-[10px] font-bold text-turq-300">Sorgulandı</span>` : ''}
+              <span class="text-[10px] font-bold ${confrontedOk ? 'text-rose-300' : asked ? 'text-turq-300' : 'text-slate-400'}">${confrontedOk ? 'İtiraf Açıldı' : asked ? 'Sorgulandı' : 'Bekliyor'}</span>
+            </div>
+            <div>
+              <div class="flex justify-between text-[9px] font-bold text-slate-400 mb-1"><span>Stres / Baskı Seviyesi</span><span class="text-white">%${stress}</span></div>
+              <div class="w-full h-1.5 bg-white/10 rounded-full overflow-hidden"><div class="h-full ${stressColor} transition-all duration-500" style="width:${stress}%"></div></div>
             </div>
             <div class="text-xs text-slate-200 italic bg-[#0A1628] rounded-xl p-2.5 border border-white/5">${escHtml(sp.statement)}</div>
             ${asked ? `
               <div class="text-[11px] bg-rose-950/35 border border-rose-400/25 rounded-xl p-2.5 text-slate-200 leading-relaxed">
                 <b class="text-rose-300">Çapraz Sorgu Kaydı:</b> ${escHtml(sp.contradiction)}
               </div>
+              ${confrontedOk ? `
+                <div class="text-[11px] bg-gold-500/15 border border-gold-400/40 rounded-xl p-2.5 text-gold-100 leading-relaxed">
+                  <b class="text-gold-300">⚡ Delil Karşılaştırma Sonucu:</b> ${sp.id === c.culpritId ? 'Şüpheli delili görünce soğukkanlılığını kaybetti ve zaman çizelgesindeki boşluğu inkâr edemedi!' : 'Şüpheli delille tutarlı bir açıklama verdi; odak noktanı diğer şüphelilere çevir.'}
+                </div>
+              ` : `
+                <button data-spid="${sp.id}" data-spidx="${spIdx}" class="present-ev-btn w-full py-2 rounded-xl bg-amber-500/15 border border-gold-400/45 text-xs font-extrabold text-gold-300 hover:bg-amber-500/25 transition">
+                  ⚖️ Kanıt Göster (Yüzleştir)
+                </button>
+              `}
             ` : `
               <button data-spid="${sp.id}" class="interrogate-btn w-full py-2 rounded-xl bg-white/5 border border-turq-400/40 text-xs font-bold text-turq-300 hover:bg-turq-500/15 transition">
                 🎙️ Çapraz Sorguya Al (Zaman & Delil Sor)
@@ -3349,12 +3524,60 @@ tailwind.config = {
           </div>
         `;
       }).join('');
+      const rcBtn = document.getElementById('restoreCredBtn');
+      if (rcBtn) rcBtn.addEventListener('click', () => {
+        if (state.profile.gold < 50) { showToast('Yeterli altın yok (50🪙)', 'bad'); return; }
+        state.profile.gold -= 50; caseSession.credibility = 3;
+        saveState(); updateHeader(); sfx.gold(); showToast('Güven puanın yenilendi!', 'good'); render();
+      });
       body.querySelectorAll('.interrogate-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           sfx.tap(); vibe(18);
           caseSession.interrogated[btn.dataset.spid] = true;
+          caseSession.suspectStress[btn.dataset.spid] = Math.max(25, caseSession.suspectStress[btn.dataset.spid] || 0);
           showToast('Sorgu tutanağı kaydedildi!', 'info');
           render();
+        });
+      });
+      body.querySelectorAll('.present-ev-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const spid = btn.dataset.spid;
+          const sp = c.suspects.find(x => x.id === spid);
+          if (!sp) return;
+          sfx.tap();
+          showModal(`
+            <h3 class="text-base font-black text-white mb-1">${escHtml(sp.name)} — Kanıt Göster</h3>
+            <p class="text-[11px] text-slate-400 mb-3">Bu şüpheliyi hangi delille yüzleştirmek istiyorsun?</p>
+            <div class="space-y-2">
+              ${c.evidence.map((ev, eIdx) => `
+                <button data-pick-evidx="${eIdx}" class="pick-confront-ev w-full p-2.5 rounded-xl bg-[#0A1628] border border-white/15 hover:border-gold-400 text-left flex items-center gap-2.5 text-xs text-white font-bold">
+                  <span>${ev.icon}</span><span class="truncate">${escHtml(ev.title)}</span>
+                </button>
+              `).join('')}
+            </div>
+            <button id="cancelConfrontBtn" class="w-full mt-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-slate-300">Vazgeç</button>
+          `);
+          document.getElementById('cancelConfrontBtn').addEventListener('click', closeModal);
+          document.querySelectorAll('.pick-confront-ev').forEach(pBtn => {
+            pBtn.addEventListener('click', () => {
+              const eIdx = Number(pBtn.dataset.pickEvidx);
+              const isCulprit = sp.id === c.culpritId;
+              const isKeyEv = isCulprit ? (eIdx === 0 || eIdx === c.evidence.length - 1) : (eIdx === 1 || eIdx === 2);
+              closeModal();
+              if (isKeyEv) {
+                caseSession.confronted[spid] = true;
+                caseSession.suspectStress[spid] = isCulprit ? 92 : 60;
+                sfx.win(); vibe(28);
+                showToast(isCulprit ? '🔥 Kritik delil! Şüpheli panikledi!' : '✅ Güçlü karşılaştırma! İfade netleşti.', 'good');
+              } else {
+                caseSession.credibility = Math.max(0, (caseSession.credibility || 3) - 1);
+                caseSession.suspectStress[spid] = Math.min(45, (caseSession.suspectStress[spid] || 25) + 8);
+                sfx.bad(); vibe(25);
+                showToast('Bu delil bu şüpheliyle doğrudan örtüşmedi (-1 Güven).', 'bad');
+              }
+              render();
+            });
+          });
         });
       });
     } else if (caseSession.tab === 'notes') {
@@ -3550,6 +3773,58 @@ tailwind.config = {
           </div>
         </div>
 
+        <!-- Detaylı İstatistik & Son 7 Gün Grafiği -->
+        <div class="card-panel rounded-3xl p-4 space-y-3 border border-turq-400/25">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-turq-300 uppercase tracking-wider">📊 Performans Analizi</span>
+            <span class="text-[10px] font-bold text-slate-400">Son 7 Gün</span>
+          </div>
+          ${(() => {
+            const d7 = getLast7DaysData();
+            const maxV = Math.max(5, ...d7.map(x => x.val));
+            const winRate = state.stats.arenaMatches > 0 ? Math.round((state.stats.arenaWins / state.stats.arenaMatches) * 100) : 0;
+            const fastStr = state.fastestCaseSec ? fmtSec(state.fastestCaseSec) : '—';
+            const bars = d7.map((d, i) => {
+              const bh = Math.max(6, Math.round((d.val / maxV) * 52));
+              const x = 14 + i * 38;
+              const y = 62 - bh;
+              return `<g><rect x="${x}" y="${y}" width="20" height="${bh}" rx="6" fill="${i===6 ? '#fbbf24' : '#2dd4bf'}" opacity="${d.val>0 ? '0.95' : '0.25'}"/><text x="${x+10}" y="76" font-size="9" text-anchor="middle" fill="#94a3b8">${d.label}</text><text x="${x+10}" y="${y-3}" font-size="8" text-anchor="middle" fill="#e2e8f0">${d.val||''}</text></g>`;
+            }).join('');
+            return `
+              <svg viewBox="0 0 280 82" class="w-full h-24 bg-[#0A1628] rounded-2xl border border-white/5 p-1">${bars}</svg>
+              <div class="grid grid-cols-4 gap-1.5 text-center">
+                <div class="bg-[#0A1628] rounded-xl p-2 border border-white/5"><div class="text-xs font-black text-white">${winRate}%</div><div class="text-[9px] text-slate-400">Kazanma</div></div>
+                <div class="bg-[#0A1628] rounded-xl p-2 border border-white/5"><div class="text-xs font-black text-gold-300 truncate">${state.stats.longestWord || '—'}</div><div class="text-[9px] text-slate-400">En Uzun</div></div>
+                <div class="bg-[#0A1628] rounded-xl p-2 border border-white/5"><div class="text-xs font-black text-turq-300">${fastStr}</div><div class="text-[9px] text-slate-400">En Hızlı</div></div>
+                <div class="bg-[#0A1628] rounded-xl p-2 border border-white/5"><div class="text-xs font-black text-white">${state.stats.wordsTotal}</div><div class="text-[9px] text-slate-400">Kelime</div></div>
+              </div>
+            `;
+          })()}
+        </div>
+
+        <!-- Arkadaş Davet Kodu (+250 Altın) -->
+        <div class="card-panel rounded-3xl p-4 space-y-2.5 border border-gold-400/30">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-gold-300 uppercase tracking-wider">🎁 Arkadaş Davet Kodu</span>
+            <span class="text-[10px] font-bold text-emerald-300">+250🪙</span>
+          </div>
+          <div class="flex items-center justify-between bg-[#0A1628] rounded-2xl px-3.5 py-2.5 border border-white/10">
+            <div>
+              <div class="text-[9px] text-slate-400">Senin Davet Kodun</div>
+              <div class="text-sm font-black tracking-widest text-turq-300">${escHtml((state.referral && state.referral.myCode) || 'KS-1001')}</div>
+            </div>
+            <button id="shareRefBtn" class="px-3 py-1.5 rounded-xl turq-gradient text-[#062120] text-[10px] font-black">Paylaş</button>
+          </div>
+          ${(state.referral && state.referral.redeemed) ? `
+            <div class="text-[11px] font-bold text-emerald-300 text-center">✓ Davet kodu kullanıldı (${escHtml(state.referral.redeemed)})</div>
+          ` : `
+            <div class="flex gap-2">
+              <input id="refCodeInput" maxlength="10" placeholder="Arkadaş kodu (ör. KS-A1B2)" class="flex-1 px-3 py-2 rounded-xl bg-[#0A1628] border border-white/15 text-xs font-bold text-white uppercase focus:outline-none focus:border-gold-400">
+              <button id="redeemRefBtn" class="px-3.5 py-2 rounded-xl gold-gradient text-[#0A1628] text-[11px] font-black">Kullan</button>
+            </div>
+          `}
+        </div>
+
         <button id="shareProfileBtn" class="w-full py-2.5 rounded-2xl bg-turq-500/15 border border-turq-400/40 text-xs font-extrabold text-turq-300 hover:bg-turq-500/25 transition">
           📤 Profil & İstatistiklerimi Paylaş
         </button>
@@ -3715,6 +3990,20 @@ tailwind.config = {
       });
     });
 
+    const srb = document.getElementById('shareRefBtn');
+    if (srb) srb.addEventListener('click', () => {
+      shareResult(`🕵️ KELİME ŞİFRESİ'nde bana katıl! Davet kodum: ${state.referral.myCode} — Kodu gir, +250 altın kap! Her Kelimenin Bir Sırrı Var!`);
+    });
+    const rrb = document.getElementById('redeemRefBtn');
+    if (rrb) rrb.addEventListener('click', () => {
+      const val = (document.getElementById('refCodeInput').value || '').trim().toUpperCase();
+      if (!val.startsWith('KS-') || val.length < 6) { showToast('Geçerli bir KS-XXXX kodu gir', 'bad'); return; }
+      if (val === state.referral.myCode) { showToast('Kendi kodunu kullanamazsın', 'bad'); return; }
+      state.referral.redeemed = val;
+      state.profile.gold += 250;
+      pushNotification('Davet Ödülü!', `${val} koduyla +250 altın kazandın.`, '🎁');
+      saveState(); updateHeader(); sfx.gold(); showToast('+250🪙 Davet ödülü eklendi!', 'gold'); render();
+    });
     const spb = document.getElementById('shareProfileBtn');
     if (spb) spb.addEventListener('click', () => {
       shareResult(`🕵️ KELİME ŞİFRESİ Profilim\n👤 ${state.profile.name} (${lg.name} Ligi • ${state.profile.leaguePoints} LP)\n📚 ${state.stats.wordsTotal} kelime • 📂 ${(state.stats.casesSolved||[]).length} vaka • 🔥 Seri: ${state.stats.dailyStreak||0} gün\nHer Kelimenin Bir Sırrı Var!`);
@@ -3892,6 +4181,8 @@ tailwind.config = {
   let liveLbLoading = false;
   let liveLbFetchedOnce = false;
   let liveLbError = false;
+  let lbSubTab = 'all';
+  let liveBureausData = [];
   function fetchLiveLeaderboard() {
     const isOnline = !!(window.FB && window.FB.isReady && window.FB.isReady());
     if (!isOnline || liveLbLoading) return;
@@ -3901,8 +4192,12 @@ tailwind.config = {
       name: state.profile.name, avatar: state.profile.avatar,
       lp: state.profile.leaguePoints, wins: state.stats.arenaWins,
       cases: (state.stats.casesSolved || []).length, chapters: (state.stats.chaptersSolved || []).length
-    }).then(() => window.FB.fetchLeaderboard()).then(rows => {
+    }).then(() => Promise.all([
+      window.FB.fetchLeaderboard(),
+      window.FB.fetchBureaus ? window.FB.fetchBureaus() : Promise.resolve([])
+    ])).then(([rows, bureaus]) => {
       liveLbData = Array.isArray(rows) ? rows : [];
+      liveBureausData = Array.isArray(bureaus) ? bureaus : [];
       liveLbFetchedOnce = true;
       liveLbLoading = false;
       if (currentView === 'leaderboard') render();
@@ -3982,38 +4277,187 @@ tailwind.config = {
           </div>
         </div>
 
-        <div class="space-y-2">
-          ${waitingFirstLoad ? `
-            <div class="card-panel rounded-2xl px-4 py-6 text-center text-xs text-slate-300 border border-white/10">
-              Gerçek oyuncu sıralaması yükleniyor...
-            </div>
-          ` : sorted.map((p, idx) => {
-            const lg = getLeague(p.lp);
-            return `
-              <div class="card-panel rounded-2xl px-3.5 py-3 flex items-center justify-between border ${p.isYou ? 'border-gold-400/65 bg-gold-500/10' : 'border-white/10'}">
-                <div class="flex items-center gap-3">
-                  <span class="w-6 text-center text-sm font-black ${idx===0?'text-gold-300':idx===1?'text-slate-200':idx===2?'text-amber-500':'text-slate-400'}">${idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':idx+1}</span>
-                  <span class="text-2xl">${p.avatar}</span>
-                  <div>
-                    <div class="text-xs font-bold text-white">${escHtml(p.name)} ${p.isYou ? '<span class="text-turq-300">(Sen)</span>' : ''}</div>
-                    <div class="text-[10px] text-slate-400">${lg.icon} ${lg.name} Ligi ${p.cases ? `• ${p.cases} Vaka` : ''}</div>
+        <!-- Alt Sekmeler: Tümü | Arkadaşlar | Bürolar -->
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-[#0F2038] border border-white/10">
+          ${[
+            { id: 'all', label: '🌐 Tümü' },
+            { id: 'friends', label: `👥 Arkadaşlar (${(state.friends||[]).length})` },
+            { id: 'bureaus', label: '🏢 Bürolar' },
+          ].map(t => `<button data-lbtab="${t.id}" class="lb-subtab-btn py-2 rounded-xl text-[10px] font-extrabold transition ${lbSubTab === t.id ? 'gold-gradient text-[#0A1628]' : 'text-slate-300'}">${t.label}</button>`).join('')}
+        </div>
+
+        ${lbSubTab === 'bureaus' ? `
+          <div class="space-y-2.5">
+            ${state.bureau ? `
+              <div class="card-panel rounded-2xl p-3.5 border border-turq-400/45 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="w-10 h-10 rounded-xl bg-[#0F2038] flex items-center justify-center text-xl">${state.bureau.emblem || '🕵️'}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-white truncate">${escHtml(state.bureau.name)}</div>
+                    <div class="text-[10px] text-turq-300 font-bold">Kod: ${escHtml(state.bureau.code)} • ${state.profile.leaguePoints} LP katkı</div>
                   </div>
                 </div>
-                <div class="text-sm font-black text-gold-300">${p.lp} LP</div>
+                <button id="leaveBureauBtn" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-bold shrink-0">Ayrıl</button>
               </div>
-            `;
-          }).join('')}
-          ${!waitingFirstLoad && !isOnline ? `
-            <div class="text-center text-[11px] text-slate-400 pt-1">Diğer gerçek oyuncuları görmek için internet bağlantısı gerekir.</div>
-          ` : (!waitingFirstLoad && liveLbError ? `
-            <div class="text-center text-[11px] text-amber-300 pt-1">Sıralama alınamadı. Tekrar yenilemeyi dene.</div>
-          ` : (!waitingFirstLoad && hasRealRows && sorted.length === 1 ? `
-            <div class="text-center text-[11px] text-slate-400 pt-1">Henüz başka kayıtlı oyuncu yok.</div>
-          ` : ''))}
-        </div>
+            ` : `
+              <div class="card-panel rounded-2xl p-3.5 border border-white/10 space-y-2">
+                <div class="text-[11px] font-bold text-white">Kendi Dedektiflik Büronu Kur</div>
+                <div class="flex gap-2">
+                  <input id="newBureauName" maxlength="20" placeholder="Örn: Ankara Şifre Bürosu" class="flex-1 px-3 py-2 rounded-xl bg-[#0A1628] border border-white/15 text-xs text-white focus:outline-none focus:border-turq-400">
+                  <button id="createBureauBtn" class="px-3.5 py-2 rounded-xl turq-gradient text-[#062120] text-[11px] font-black shrink-0">Kur</button>
+                </div>
+              </div>
+            `}
+            <div class="space-y-2">
+              ${(() => {
+                const list = [...(liveBureausData || [])];
+                if (state.bureau && !list.some(b => b.code === state.bureau.code)) {
+                  list.push({ name: state.bureau.name, emblem: state.bureau.emblem || '🕵️', code: state.bureau.code, lp: state.profile.leaguePoints, members: 1 });
+                }
+                if (!list.length) return `<div class="card-panel rounded-2xl px-4 py-5 text-center text-xs text-slate-400 border border-white/10">Henüz kurulmuş büro yok. İlk büroyu sen kur!</div>`;
+                return list.sort((a,b) => (b.lp||0)-(a.lp||0)).map((b, i) => `
+                  <div class="card-panel rounded-2xl px-3.5 py-3 flex items-center justify-between border ${state.bureau && state.bureau.code===b.code ? 'border-gold-400/60 bg-gold-500/10' : 'border-white/10'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="w-5 text-center text-xs font-black text-gold-300">${i+1}</span>
+                      <span class="text-xl">${b.emblem || '🏢'}</span>
+                      <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">${escHtml(b.name)}</div>
+                        <div class="text-[10px] text-slate-400">${b.members || 1} Üye • Kod: ${escHtml(b.code || '')}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-xs font-black text-gold-300">${b.lp || 0} LP</span>
+                      ${(!state.bureau || state.bureau.code !== b.code) ? `<button data-bcode="${escHtml(b.code||'')}" data-bname="${escHtml(b.name||'')}" class="join-bureau-btn px-2 py-1 rounded-lg bg-white/10 text-[10px] font-bold text-turq-300">Katıl</button>` : ''}
+                    </div>
+                  </div>
+                `).join('');
+              })()}
+            </div>
+          </div>
+        ` : lbSubTab === 'friends' ? `
+          <div class="space-y-2.5">
+            <div class="flex gap-2">
+              <input id="addFriendInput" maxlength="16" placeholder="Oyuncu adı ile ekle..." class="flex-1 px-3 py-2 rounded-xl bg-[#0A1628] border border-white/15 text-xs text-white focus:outline-none focus:border-turq-400">
+              <button id="addFriendBtn" class="px-3.5 py-2 rounded-xl turq-gradient text-[#062120] text-[11px] font-black shrink-0">+ Ekle</button>
+            </div>
+            ${!(state.friends && state.friends.length) ? `
+              <div class="card-panel rounded-2xl px-4 py-5 text-center text-xs text-slate-400 border border-white/10">Henüz arkadaş eklemedin. "Tümü" sekmesinden veya isimle ekleyebilirsin.</div>
+            ` : (state.friends || []).map(fr => {
+              const liveMatch = sorted.find(p => p.name.toLocaleLowerCase('tr-TR') === fr.name.toLocaleLowerCase('tr-TR'));
+              const fLp = liveMatch ? liveMatch.lp : (fr.lp || 0);
+              return `
+                <div class="card-panel rounded-2xl px-3.5 py-3 flex items-center justify-between border border-white/10">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-2xl">${(liveMatch && liveMatch.avatar) || fr.avatar || '🕵️'}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-white truncate">${escHtml(fr.name)}</div>
+                      <div class="text-[10px] text-turq-300">${fLp} LP</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button data-duel-name="${escHtml(fr.name)}" class="duel-friend-btn px-2.5 py-1.5 rounded-xl gold-gradient text-[#0A1628] text-[10px] font-black">⚔️ Düello</button>
+                    <button data-rm-friend="${escHtml(fr.name)}" class="rm-friend-btn px-2 py-1.5 rounded-xl bg-white/5 text-[10px] font-bold text-slate-400">✕</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        ` : `
+          <div class="space-y-2">
+            ${waitingFirstLoad ? `
+              <div class="card-panel rounded-2xl px-4 py-6 text-center text-xs text-slate-300 border border-white/10">
+                Gerçek oyuncu sıralaması yükleniyor...
+              </div>
+            ` : sorted.map((p, idx) => {
+              const lg = getLeague(p.lp);
+              const isFriend = !p.isYou && (state.friends || []).some(f => f.name.toLocaleLowerCase('tr-TR') === p.name.toLocaleLowerCase('tr-TR'));
+              return `
+                <div class="card-panel rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2 border ${p.isYou ? 'border-gold-400/65 bg-gold-500/10' : 'border-white/10'}">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 text-center text-sm font-black shrink-0 ${idx===0?'text-gold-300':idx===1?'text-slate-200':idx===2?'text-amber-500':'text-slate-400'}">${idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':idx+1}</span>
+                    <span class="text-2xl shrink-0">${p.avatar}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold text-white truncate">${escHtml(p.name)} ${p.isYou ? '<span class="text-turq-300">(Sen)</span>' : ''}</div>
+                      <div class="text-[10px] text-slate-400">${lg.icon} ${lg.name} Ligi ${p.cases ? `• ${p.cases} Vaka` : ''}</div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="text-sm font-black text-gold-300">${p.lp} LP</div>
+                    ${(!p.isYou && !isFriend) ? `<button data-add-name="${escHtml(p.name)}" data-add-av="${p.avatar}" data-add-lp="${p.lp}" class="quick-add-friend-btn px-2 py-1 rounded-lg bg-turq-500/15 border border-turq-400/40 text-turq-300 text-[9px] font-black">+ Ekle</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+            ${!waitingFirstLoad && !isOnline ? `
+              <div class="text-center text-[11px] text-slate-400 pt-1">Diğer gerçek oyuncuları görmek için internet bağlantısı gerekir.</div>
+            ` : (!waitingFirstLoad && liveLbError ? `
+              <div class="text-center text-[11px] text-amber-300 pt-1">Sıralama alınamadı. Tekrar yenilemeyi dene.</div>
+            ` : (!waitingFirstLoad && hasRealRows && sorted.length === 1 ? `
+              <div class="text-center text-[11px] text-slate-400 pt-1">Henüz başka kayıtlı oyuncu yok.</div>
+            ` : ''))}
+          </div>
+        `}
       </div>
     `;
 
+    document.querySelectorAll('.lb-subtab-btn').forEach(b => {
+      b.addEventListener('click', () => { sfx.tap(); lbSubTab = b.dataset.lbtab; render(); });
+    });
+    document.querySelectorAll('.quick-add-friend-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const nm = b.dataset.addName;
+        if (!state.friends) state.friends = [];
+        if (state.friends.some(f => f.name.toLocaleLowerCase('tr-TR') === nm.toLocaleLowerCase('tr-TR'))) return;
+        state.friends.push({ name: nm, avatar: b.dataset.addAv || '🕵️', lp: Number(b.dataset.addLp) || 0 });
+        saveState(); sfx.good(); showToast(`${nm} arkadaşlarına eklendi!`, 'good'); render();
+      });
+    });
+    const afb = document.getElementById('addFriendBtn');
+    if (afb) afb.addEventListener('click', () => {
+      const nm = (document.getElementById('addFriendInput').value || '').trim();
+      if (nm.length < 2) { showToast('Geçerli bir kullanıcı adı gir', 'bad'); return; }
+      if (nm.toLocaleLowerCase('tr-TR') === state.profile.name.toLocaleLowerCase('tr-TR')) { showToast('Kendini ekleyemezsin', 'bad'); return; }
+      if (!state.friends) state.friends = [];
+      if (state.friends.some(f => f.name.toLocaleLowerCase('tr-TR') === nm.toLocaleLowerCase('tr-TR'))) { showToast('Zaten arkadaşlarında!', 'info'); return; }
+      const match = sorted.find(p => p.name.toLocaleLowerCase('tr-TR') === nm.toLocaleLowerCase('tr-TR'));
+      state.friends.push({ name: match ? match.name : nm, avatar: match ? match.avatar : '🕵️', lp: match ? match.lp : 0 });
+      saveState(); sfx.good(); showToast(`${nm} eklendi!`, 'good'); render();
+    });
+    document.querySelectorAll('.rm-friend-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.friends = (state.friends || []).filter(f => f.name !== b.dataset.rmFriend);
+        saveState(); sfx.tap(); render();
+      });
+    });
+    document.querySelectorAll('.duel-friend-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        const nm = b.dataset.duelName;
+        const code = 'D' + Math.random().toString(36).slice(2, 7).toUpperCase();
+        pushNotification('Düello Daveti Hazır', `${nm} için oda kodu: ${code}`, '⚔️');
+        shareResult(`⚔️ ${nm}, KELİME ŞİFRESİ'nde canlı düelloya davetlisin! Oda Kodu: ${code}`);
+      });
+    });
+    const cbb = document.getElementById('createBureauBtn');
+    if (cbb) cbb.addEventListener('click', async () => {
+      const nm = (document.getElementById('newBureauName').value || '').trim();
+      if (nm.length < 3) { showToast('En az 3 karakterli büro adı gir', 'bad'); return; }
+      const code = 'B' + Math.random().toString(36).slice(2, 6).toUpperCase();
+      state.bureau = { code, name: nm, emblem: '🏢' };
+      saveState();
+      if (window.FB && window.FB.saveBureau) await window.FB.saveBureau({ code, name: nm, emblem: '🏢', lp: state.profile.leaguePoints, members: 1 });
+      pushNotification('Büro Kuruldu!', `${nm} bürosunun kurucusu oldun.`, '🏢');
+      sfx.win(); showToast(`${nm} kuruldu!`, 'good'); fetchLiveLeaderboard(); render();
+    });
+    const lbb = document.getElementById('leaveBureauBtn');
+    if (lbb) lbb.addEventListener('click', () => {
+      state.bureau = null; saveState(); sfx.tap(); showToast('Bürodan ayrıldın.', 'info'); render();
+    });
+    document.querySelectorAll('.join-bureau-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        state.bureau = { code: b.dataset.bcode, name: b.dataset.bname, emblem: '🏢' };
+        saveState(); sfx.win(); showToast(`${b.dataset.bname} bürosuna katıldın!`, 'good'); render();
+      });
+    });
     const refBtn = document.getElementById('refreshLbBtn');
     if (refBtn) {
       refBtn.addEventListener('click', () => {
@@ -4172,6 +4616,8 @@ tailwind.config = {
      7. BAŞLATMA
      ===================================================================== */
   document.getElementById('headerProfileBtn').addEventListener('click', () => { sfx.tap(); navigate('profile'); });
+    const _nb = document.getElementById('notifBellBtn');
+    if (_nb) _nb.addEventListener('click', openNotificationsModal);
   document.querySelectorAll('.nav-btn').forEach(btn => {
     btn.addEventListener('click', () => { sfx.tap(); navigate(btn.dataset.nav); });
   });
@@ -4361,6 +4807,20 @@ tailwind.config = {
         if (!snap.exists()) return [];
         const obj = snap.val();
         return Object.entries(obj).map(([uid, val]) => ({ uid, ...val })).sort((a, b) => (b.lp || 0) - (a.lp || 0)).slice(0, 50);
+      } catch (e) { return []; }
+    },
+    async saveBureau(bureau) {
+      if (!this.isReady() || !bureau || !bureau.code) return;
+      try {
+        await set(ref(db, `bureaus/${bureau.code}`), { ...bureau, updatedAt: serverTimestamp() });
+      } catch (e) {}
+    },
+    async fetchBureaus() {
+      if (!this.isReady()) return [];
+      try {
+        const snap = await get(ref(db, 'bureaus'));
+        if (!snap.exists()) return [];
+        return Object.values(snap.val() || {}).sort((a, b) => (b.lp || 0) - (a.lp || 0)).slice(0, 30);
       } catch (e) { return []; }
     }
   };

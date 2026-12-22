@@ -3614,20 +3614,68 @@ tailwind.config = {
       showModal(`
         <h3 class="text-lg font-black text-white mb-2">Kullanıcı Adını Değiştir</h3>
         <input id="newNameInput" maxlength="16" value="${escHtml(state.profile.name)}" class="w-full px-4 py-2.5 rounded-xl bg-[#0A1628] border border-white/15 text-sm font-bold text-white focus:outline-none focus:border-turq-400">
+        <div id="nameErrorMsg" class="hidden mt-2 text-xs font-bold text-rose-400"></div>
         <div class="grid grid-cols-2 gap-2.5 mt-4">
           <button id="cancelNameBtn" class="py-2.5 rounded-xl bg-white/5 text-xs font-bold text-slate-300">İptal</button>
           <button id="saveNameBtn" class="py-2.5 rounded-xl gold-gradient text-xs font-extrabold text-[#0A1628]">Kaydet</button>
         </div>
       `);
+      const nameErrEl = document.getElementById('nameErrorMsg');
+      const nameInpEl = document.getElementById('newNameInput');
+      const saveBtnEl = document.getElementById('saveNameBtn');
+      const showNameErr = (msg) => {
+        nameErrEl.textContent = msg;
+        nameErrEl.classList.remove('hidden');
+        showToast(msg, 'bad');
+      };
+      nameInpEl.addEventListener('input', () => {
+        nameErrEl.classList.add('hidden');
+      });
       document.getElementById('cancelNameBtn').addEventListener('click', closeModal);
-      document.getElementById('saveNameBtn').addEventListener('click', () => {
-        const v = document.getElementById('newNameInput').value.trim();
-        if (v.length < 2) { showToast('En az 2 karakter gir', 'bad'); return; }
-        state.profile.name = v;
-        saveState();
-        closeModal();
-        showToast('Profil adı güncellendi', 'good');
-        render();
+      saveBtnEl.addEventListener('click', async () => {
+        const v = nameInpEl.value.trim();
+        if (v.length < 2) { showNameErr('En az 2 karakter gir'); return; }
+        const normV = v.toLocaleLowerCase('tr-TR');
+        const oldNorm = (state.profile.name || '').trim().toLocaleLowerCase('tr-TR');
+        saveBtnEl.disabled = true;
+        saveBtnEl.textContent = 'Kontrol...';
+        try {
+          let taken = false;
+          if (normV !== oldNorm) {
+            if (window.FB && window.FB.isReady && window.FB.isReady() && window.FB.isUsernameTaken) {
+              taken = await window.FB.isUsernameTaken(v);
+            } else if (Array.isArray(liveLbData)) {
+              const myUid = (window.FB && window.FB.getUid && window.FB.getUid()) || null;
+              taken = liveLbData.some(r => (!myUid || r.uid !== myUid) && String(r.name || '').trim().toLocaleLowerCase('tr-TR') === normV);
+            }
+          }
+          if (taken) {
+            showNameErr('Bu kullanıcı adı alındı, başka bir kullanıcı adı seç.');
+            saveBtnEl.disabled = false;
+            saveBtnEl.textContent = 'Kaydet';
+            return;
+          }
+          state.profile.name = v;
+          saveState();
+          if (window.FB && window.FB.isReady && window.FB.isReady() && window.FB.pushLeaderboard) {
+            await window.FB.pushLeaderboard({
+              name: state.profile.name,
+              avatar: state.profile.avatar,
+              lp: state.profile.leaguePoints,
+              wins: state.stats.arenaWins,
+              cases: (state.stats.casesSolved || []).length,
+              chapters: (state.stats.chaptersSolved || []).length
+            });
+          }
+          liveLbFetchedOnce = false;
+          closeModal();
+          showToast('Profil adı güncellendi', 'good');
+          render();
+        } catch (e) {
+          showNameErr('Kontrol edilemedi, tekrar dene.');
+          saveBtnEl.disabled = false;
+          saveBtnEl.textContent = 'Kaydet';
+        }
       });
     });
 
@@ -4254,6 +4302,21 @@ tailwind.config = {
       try {
         await set(ref(db, `leaderboard/${fbUid}`), { ...entry, name: eName, updatedAt: serverTimestamp() });
       } catch (e) {}
+    },
+    async isUsernameTaken(name) {
+      if (!this.isReady()) return false;
+      const target = String(name || '').trim().toLocaleLowerCase('tr-TR');
+      if (!target) return false;
+      try {
+        const snap = await get(ref(db, 'leaderboard'));
+        if (!snap.exists()) return false;
+        const obj = snap.val();
+        return Object.entries(obj).some(([uid, val]) => {
+          if (uid === fbUid) return false;
+          const existing = String((val && val.name) || '').trim().toLocaleLowerCase('tr-TR');
+          return existing === target;
+        });
+      } catch (e) { return false; }
     },
     async fetchLeaderboard() {
       if (!this.isReady()) return [];

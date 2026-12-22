@@ -3057,7 +3057,31 @@ tailwind.config = {
     if (!caseSession.unlockedStageHints) caseSession.unlockedStageHints = {};
     if (typeof caseSession.selectedEvidence !== 'string') caseSession.selectedEvidence = '';
 
+    // Süresi dolmuş delil analizlerini sekmelerden önce senkronize et
+    if (!state.evidenceState) state.evidenceState = {};
+    if (!state.evidenceState[c.id]) state.evidenceState[c.id] = {};
+    const _evStoreInit = state.evidenceState[c.id];
+    const _nowInit = Date.now();
+    let _evChanged = false;
+    c.evidence.forEach(ev => {
+      const rec = _evStoreInit[ev.id];
+      if (rec && rec.status === 'analyzing' && rec.unlockAt <= _nowInit) {
+        _evStoreInit[ev.id] = { status: 'unlocked' };
+        if (!caseSession.inspectedEvidence.includes(ev.id)) caseSession.inspectedEvidence.push(ev.id);
+        _evChanged = true;
+      } else if (rec && rec.status === 'unlocked' && !caseSession.inspectedEvidence.includes(ev.id)) {
+        caseSession.inspectedEvidence.push(ev.id);
+      }
+    });
+    if (_evChanged) saveState();
+
     const evCount = caseSession.inspectedEvidence.length;
+    const allEvidenceDone = caseSession.solved || evCount >= c.evidence.length;
+    const lockedTabs = new Set(['suspects', 'notes', 'solve']);
+    if (!allEvidenceDone && lockedTabs.has(caseSession.tab)) {
+      caseSession.tab = 'evidence';
+    }
+
     const iqCount = Object.keys(caseSession.interrogated).length;
     const stCount = caseSession.stagesSolved.length;
     const totalSteps = c.evidence.length + c.suspects.length + c.stages.length + 1;
@@ -3082,12 +3106,14 @@ tailwind.config = {
           ${[
             { id: 'summary', label: 'Dosya' },
             { id: 'evidence', label: `Delil` },
-            { id: 'suspects', label: 'Sorgu' },
-            { id: 'notes', label: 'Notlar' },
-            { id: 'solve', label: 'Karar' },
-          ].map(t => `
-            <button data-ctab="${t.id}" class="case-tab-btn py-2 rounded-xl text-[10px] font-extrabold transition ${caseSession.tab === t.id ? 'gold-gradient text-[#0A1628]' : 'text-slate-300'}">${t.label}</button>
-          `).join('')}
+            { id: 'suspects', label: allEvidenceDone ? 'Sorgu' : '🔒 Sorgu' },
+            { id: 'notes', label: allEvidenceDone ? 'Notlar' : '🔒 Notlar' },
+            { id: 'solve', label: allEvidenceDone ? 'Karar' : '🔒 Karar' },
+          ].map(t => {
+            const isLockedTab = !allEvidenceDone && lockedTabs.has(t.id);
+            const activeCls = caseSession.tab === t.id ? 'gold-gradient text-[#0A1628]' : (isLockedTab ? 'text-slate-500 opacity-60' : 'text-slate-300');
+            return `<button data-ctab="${t.id}" class="case-tab-btn py-2 rounded-xl text-[10px] font-extrabold transition ${activeCls}">${t.label}</button>`;
+          }).join('')}
         </div>
 
         <div id="caseTabBody" class="space-y-3"></div>
@@ -3096,7 +3122,17 @@ tailwind.config = {
 
     document.getElementById('casePlayBack').addEventListener('click', () => { sfx.tap(); navigate('detective_cases'); });
     document.querySelectorAll('.case-tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => { sfx.tap(); caseSession.tab = btn.dataset.ctab; render(); });
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.ctab;
+        if (!allEvidenceDone && lockedTabs.has(target)) {
+          sfx.bad();
+          showToast(`Önce tüm delilleri incele! (${evCount}/${c.evidence.length})`, 'bad');
+          return;
+        }
+        sfx.tap();
+        caseSession.tab = target;
+        render();
+      });
     });
 
     const body = document.getElementById('caseTabBody');

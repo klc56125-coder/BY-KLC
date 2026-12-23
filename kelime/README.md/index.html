@@ -301,6 +301,20 @@ tailwind.config = {
     z-index: 9994;
     animation: fxSpark 0.65s ease-out forwards;
   }
+
+  /* v2.5 Mağaza Kozmetik Harf Taşı / Kart Temaları */
+  body.tile-theme-obsidian .card-panel {
+    background: linear-gradient(155deg, rgba(16, 18, 28, 0.96), rgba(30, 34, 48, 0.94)) !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+  }
+  body.tile-theme-emerald .card-panel {
+    background: linear-gradient(155deg, rgba(6, 36, 34, 0.95), rgba(10, 52, 46, 0.92)) !important;
+    border-color: rgba(52, 211, 153, 0.34) !important;
+  }
+  body.tile-theme-goldleaf .card-panel {
+    background: linear-gradient(155deg, rgba(36, 26, 8, 0.95), rgba(22, 28, 46, 0.94)) !important;
+    border-color: rgba(251, 191, 36, 0.42) !important;
+  }
 </style>
 </head>
 <body>
@@ -541,7 +555,7 @@ tailwind.config = {
     osc.start(ctx.currentTime + delay);
     osc.stop(ctx.currentTime + delay + dur);
   }
-  const APP_VERSION = '2.4.0';
+  const APP_VERSION = '2.6.0';
   const APP_CHANGELOG = [
     { icon: '✨', title: 'Oyun Hissi & Efektler', desc: 'Yanlışlarda hafif ekran titremesi, ödül kazanınca parlayan +XP/+Altın uçan efektleri ve kıvılcımlar.' },
     { icon: '📊', title: 'Ana Sayfa İlerleme & Devam Et', desc: '4 ana bannerın tamamında canlı % ilerleme çubukları ve tek tıkla kaldığın bölümden açılan hızlı bar.' },
@@ -1232,7 +1246,13 @@ tailwind.config = {
 
   // --- 100 BÖLÜMLÜK OTOMATİK İÇERİK GENİŞLETME (Klasik, Gizli Kelime, Serbest Keşif, Vakalar) ---
   // 1) Klasik Kelime Avı -> 100 Bölüm
-  const CLASSIC_NAMES = ['Gece Avı','Fısıltı Vadisi','Altın Kule','Sır Kapısı','Mavi Liman','Karanlık Orman','Buzul Zirve','Kum Fırtınası','Yıldız İzi','Kızıl Şafak'];
+  const CLASSIC_NAMES = [
+    'Gece Avı','Fısıltı Vadisi','Altın Kule','Sır Kapısı','Mavi Liman','Karanlık Orman',
+    'Buzul Zirve','Kum Fırtınası','Yıldız İzi','Kızıl Şafak','Gümüş Köprü','Gölge Sokağı',
+    'Kayıp Arşiv','Eski Fener','Zümrüt Bahçe','Demir Kapı','Sisli Rıhtım','Büyük Saat',
+    'Karanlık Geçit','İpek Yolu','Antik Çarşı','Ters Rüzgâr','Kuzey Yıldızı','Güneş Kapısı',
+    'Mavi Körfez','Taş Kemer','Gizli Mahzen','Sessiz Kule','Kızıl Vadi','Son İstasyon'
+  ];
   while (CLASSIC_LEVELS.length < 250) {
     const id = CLASSIC_LEVELS.length + 1;
     const baseName = CLASSIC_NAMES[(id - 1) % CLASSIC_NAMES.length];
@@ -1258,12 +1278,38 @@ tailwind.config = {
     ['ALTIN','GÜMÜŞ','BAKIR','ÇELİK','DEMİR'],
     ['SİYAH','BEYAZ','MAVİ','YEŞİL','SARI'],
     ['TREN','GEMİ','UÇAK','OTOBÜS','VAPUR'],
+    ['ASLAN','KAPLAN','LEOPAR','KURT','TİLKİ'],
+    ['ANKARA','İZMİR','BURSA','KONYA','ADANA'],
+    ['KAHVE','ÇAY','LİMON','TARÇIN','NANE'],
+    ['ROMAN','ŞİİR','YAZAR','SAYFA','SÖZLÜK'],
+    ['UZAY','ROKET','UYDU','EVREN','METEOR'],
+    ['DENİZ','DALGA','LİMAN','KÖRFEZ','PLAJ'],
+    ['DAĞ','VADİ','YAYLA','ORMAN','NEHİR'],
+    ['KANIT','SORGU','TANIK','DOSYA','ŞİFRE'],
+    ['MÜZE','SARAY','KONAK','KULE','KÖPRÜ'],
+    ['FISTIK','FINDIK','BADEM','CEVİZ','KAYISI'],
+    ['KEMAN','PİYANO','RİTİM','BESTE','KONSER'],
+    ['SAVCI','HAKİM','POLİS','KAPTAN','MÜDÜR'],
+    ['SAFİR','YAKUT','ELMAS','ZÜMRÜT','İNCİ'],
+    ['TİYATRO','SAHNE','PERDE','SİNEMA','OYUNCU'],
+    ['KAPI','KİLİT','ANAHTAR','KASA','DEPO'],
+    ['KEKİK','NANE','LAVANTA','ORKİDE','ÇINAR'],
+    ['YUNUS','BALİNA','KUMRU','DOĞAN','ATMACA'],
+    ['SABAH','AKŞAM','GECE','ŞAFAK','BAHAR'],
+    ['ÇAPA','DÜMEN','YELKEN','KAYIK','FENER'],
+    ['EKRAN','KLAVYE','BELLEK','SİNYAL','RADAR'],
   ];
   const WS_EXTRA_TITLES = [
     { name: 'Çiçekler', icon: '🌸' }, { name: 'Meyveler', icon: '🍇' }, { name: 'Gökyüzü', icon: '🌌' },
     { name: 'Kırtasiye', icon: '📚' }, { name: 'Müzik', icon: '🎵' }, { name: 'Meslekler', icon: '💼' },
     { name: 'Kuşlar', icon: '🦅' }, { name: 'Madenler', icon: '⛏️' }, { name: 'Renkler', icon: '🎨' },
-    { name: 'Ulaşım', icon: '🚆' }
+    { name: 'Ulaşım', icon: '🚆' }, { name: 'Doğa', icon: '🦁' }, { name: 'Şehirler', icon: '🏙️' },
+    { name: 'Lezzet', icon: '☕' }, { name: 'Edebiyat', icon: '📖' }, { name: 'Uzay', icon: '🚀' },
+    { name: 'Sahil', icon: '🌊' }, { name: 'Coğrafya', icon: '⛰️' }, { name: 'Dedektif', icon: '🕵️' },
+    { name: 'Tarih', icon: '🏛️' }, { name: 'Kuruyemiş', icon: '🥜' }, { name: 'Melodi', icon: '🎻' },
+    { name: 'Adalet', icon: '⚖️' }, { name: 'Mücevher', icon: '💎' }, { name: 'Sanat', icon: '🎭' },
+    { name: 'Gizem', icon: '🔐' }, { name: 'Botanik', icon: '🌿' }, { name: 'Yaban', icon: '🐬' },
+    { name: 'Zaman', icon: '⏳' }, { name: 'Denizcilik', icon: '⚓' }, { name: 'Teknoloji', icon: '📡' },
   ];
   while (WORD_SEARCH_THEMES.length < 250) {
     const idNum = WORD_SEARCH_THEMES.length + 1;
@@ -1291,46 +1337,102 @@ tailwind.config = {
     { type: 'missing', typeName: 'Eksik Harf', diff: 'Uzman', story: 'Son raporun başlığı mürekkeple kapanmış.', prompt: 'Eksik harfleri tamamla:', display: 'S _ N _ Ç', answer: 'SONUÇ', hints: ['Varaş noktası.', '5 harfli.', 'S O N _ Ç'] },
     { type: 'clue', typeName: 'İpucundan Tahmin', diff: 'Uzman', story: 'Kasa şifresini açan son ipucu.', prompt: '“Ne kadar paylaşırsan o kadar büyür.”', answer: 'BİLGİ', hints: ['Öğrenilen gerçekler.', '5 harfli.', 'B İ _ G İ'] }
   ];
+  const TR_ALPHA = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
+  const LAB_WORDS = ["DEDEKTİF", "GİZEM", "ŞİFRE", "KANIT", "SORGU", "TANIK", "ANAHTAR", "GÖLGE", "DOSYA", "İPUCU", "KALEM", "SAAT", "PUSULA", "HARİTA", "AYNA", "MEKTUP", "KİLİT", "TARİH", "SERİ", "MİRAS", "BELGE", "İSTANBUL", "ZAMAN", "KARAR", "SUÇLU", "ADALET", "FENER", "MÜZE", "KASA", "BÜRO", "SABIR", "UMUT", "GÜNEŞ", "YILDIZ", "DENİZ", "ORMAN", "ZİRVE", "NEHİR", "RÜZGAR", "BULUT", "ŞAFAK", "AKŞAM", "GECE", "SABAH", "MEVSİM", "BAHAR", "KIŞIN", "YALAN", "GERÇEK", "DERİN", "KULE", "LİMAN", "KÖPRÜ", "SOKAK", "CADDE", "MEYDAN", "SARAY", "KONAK", "BAŞKENT", "KÖY", "ÇÖL", "VAHŞİ", "MAĞARA", "KAYALIK", "DALGA", "KÖRFEZ", "KAYA", "TOPRAK", "ÇİÇEK", "YAPRAK", "ÇINAR", "ZEYTİN", "BİLGE", "KİTAP", "DEFTER", "SAYFA", "ROMAN", "ŞİİR", "YAZAR", "OKUMA", "SÖZLÜK", "KÜTÜPHANE", "BİLGİ", "AKIL", "MANTIK", "ZİHİN", "HAFIZA", "DÜŞÜNCE", "BİLİM", "TEKNİK", "ROKET", "UZAY", "GEZEGEN", "METEOR", "GALAKSİ", "EVREN", "YÖRÜNGE", "UYDU", "TELESKOP", "RADAR", "KAMERA", "TELEFON", "SİNYAL", "FREKANS", "BİLGİSAYAR", "YAZILIM", "EKRAN", "KLAVYE", "BELLEK", "SİSTEM", "GÜVENLİK", "ALARM", "PARMAK", "MERCEK", "MİKROSKOP", "İLAÇ", "RAPOR", "TEST", "FORMÜL", "ALTIN", "GÜMÜŞ", "ZÜMRÜT", "ELMAS", "YAKUT", "SAFİR", "İNCİ", "BAKIR", "ÇELİK", "DEMİR", "KRİSTAL", "KUVARS", "MERMER", "GRANİT", "KAHVE", "ÇAY", "LİMON", "KİRAZ", "ELMA", "ARMUT", "ÜZÜM", "İNCİR", "ŞEFTALİ", "KAYISI", "NAR", "FISTIK", "FINDIK", "BADEM", "CEVİZ", "TARÇIN", "ZENCEFİL", "NANE", "KEKİK", "ADAÇAYI", "LAVANTA", "PAPATYA", "LALE", "ZAMBAK", "NİLÜFER", "ORKİDE", "KARTAL", "ŞAHİN", "ATMACA", "DOĞAN", "BAYKUŞ", "MARTI", "LEYLEK", "SERÇE", "KUMRU", "PELİKAN", "YUNUS", "BALİNA", "KAPLAN", "ASLAN", "LEOPAR", "KURT", "TİLKİ", "GEYİK", "ZÜRAFA", "PİYANO", "GİTAR", "KEMAN", "FLÜT", "BAĞLAMA", "DAVUL", "RİTİM", "MELODİ", "BESTE", "KONSER", "TİYATRO", "SAHNE", "PERDE", "SİNEMA", "FİLM", "OYUNCU", "YÖNETMEN", "SENARYO", "MÜZİK", "RESİM", "HEYKEL", "MİMARİ", "DESEN", "RENK", "FIRÇA", "TUVAL", "TABLO", "SERGİ", "GALERİ", "ESER", "PİLOT", "DOKTOR", "AVUKAT", "SAVCI", "HAKİM", "MÜHENDİS", "MİMAR", "ÖĞRETMEN", "KAPTAN", "AŞÇI", "RESSAM", "ŞAİR", "YAZICI", "TAMİRCİ", "POLİS", "İTFAİYE", "KURYECİ", "MÜDÜR", "BAŞKAN", "ÜYE", "GEMİ", "VAPUR", "TREN", "UÇAK", "OTOBÜS", "KAMYON", "TRAKTÖR", "BİSİKLET", "KAYIK", "YAT", "ÇAPA", "DÜMEN", "YELKEN", "İSTASYON", "TERMİNAL", "HAVALİMANI", "OTOGAR", "RIHTIM", "SİİR", "DOĞRU", "CESUR", "GÜÇLÜ", "SESSİZ", "HIZLI", "AKILLI", "DÜRÜST", "SABIT", "KARARLI", "ÖZGÜR", "MUTLU", "HUZURLU", "PARLAK"];
+  function caesarShiftWord(word, shift) {
+    return Array.from(toTrUpper(word)).map(ch => {
+      const idx = TR_ALPHA.indexOf(ch);
+      if (idx === -1) return ch;
+      return TR_ALPHA[(idx + shift + TR_ALPHA.length) % TR_ALPHA.length];
+    }).join('');
+  }
+  function wordToNumCode(word) {
+    return Array.from(toTrUpper(word)).map(ch => {
+      const idx = TR_ALPHA.indexOf(ch);
+      return idx === -1 ? ch : String(idx + 1);
+    }).join('-');
+  }
+
   while (DETECTIVE_CHAPTERS.length < 250) {
     const id = DETECTIVE_CHAPTERS.length + 1;
-    const tpl = EXTRA_CH_TEMPLATES[(id - 1) % EXTRA_CH_TEMPLATES.length];
+    const ansWord = LAB_WORDS[(id - 1) % LAB_WORDS.length];
+    const revWord = Array.from(ansWord).reverse().join(' ');
+    const chars = Array.from(ansWord);
+    const modeIdx = id % 4;
+    let type = 'cipher', typeName = 'Gizli Mesaj', story = 'Şüphelinin bıraktığı ters yazılı notu deşifre et.', prompt = `Ters yazılmış kelimeyi düzelt: “${revWord}”`, display = revWord, scrambled = undefined;
+    const maskedArr = chars.map((c, i) => (i === 0 || i === chars.length - 1 || i % 2 === 0) ? c : '_');
+    const masked = maskedArr.join(' ');
+    if (modeIdx === 1) {
+      type = 'scramble'; typeName = 'Karışık Harfler';
+      story = 'Eski arşiv kutusundan çıkan karışık harfli etiketi düzenle.';
+      prompt = 'Harfleri sıraya koyarak gizli kelimeyi bul:';
+      display = undefined;
+      scrambled = shuffleArr(chars);
+    } else if (modeIdx === 2) {
+      type = 'missing'; typeName = 'Eksik Harf';
+      story = 'Yağmurda ıslanan belgede bazı harfler silinmiş.';
+      prompt = 'Eksik harfleri tamamlayarak kelimeyi bul:';
+      display = masked;
+    } else if (modeIdx === 3) {
+      const shifted = caesarShiftWord(ansWord, 1);
+      type = 'cipher'; typeName = 'Sezar İzi';
+      story = 'Kasa defterinde her harfi 1 adım ileri kaydırılmış not bulundu.';
+      prompt = `Her harfi 1 adım geri alarak çöz: “${shifted}”`;
+      display = shifted;
+    }
+    const hint1 = `${ansWord.length} harfli bir Türkçe kelime.`;
+    const hint2 = `İlk harfi “${chars[0]}”, son harfi “${chars[chars.length - 1]}”.`;
+    const hint3 = `Kalıp: ${masked}`;
     DETECTIVE_CHAPTERS.push({
       id,
       title: `Gizem Dosyası #${id}`,
-      type: tpl.type,
-      typeName: tpl.typeName,
-      diff: tpl.diff,
+      type,
+      typeName,
+      diff: id < 40 ? 'Orta' : id < 110 ? 'Zor' : 'Uzman',
       rewardGold: 40 + Math.min(180, Math.floor(id * 1.5)),
       rewardXp: 55 + Math.min(240, id * 2),
-      story: `${id}. bölüm kaydı açıldı. ${tpl.story}`,
-      prompt: tpl.prompt,
-      display: tpl.display,
-      scrambled: tpl.scrambled ? shuffleArr(tpl.scrambled) : undefined,
-      answer: tpl.answer,
-      hints: tpl.hints
+      story: `${id}. bölüm kaydı açıldı. ${story}`,
+      prompt,
+      display,
+      scrambled,
+      answer: ansWord,
+      hints: [hint1, hint2, hint3]
     });
   }
 
   // 4) Vakalar -> 100 Derin Soruşturma Dosyası
-  const CASE_LOCATIONS = ['Eski İstasyon','Kızıl Köşk','Büyük Çarşı','Tarihi Hamam','Körfez Oteli','Gözlemevi','Yeraltı Sarnıcı','Eski Fabrika','Botanik Bahçe','Antik Tiyatro'];
+  const CASE_LOCATIONS = [
+    'Eski İstasyon','Kızıl Köşk','Büyük Çarşı','Tarihi Hamam','Körfez Oteli','Gözlemevi',
+    'Yeraltı Sarnıcı','Eski Fabrika','Botanik Bahçe','Antik Tiyatro','Saat Kulesi','Gümrük Binası',
+    'Deniz Feneri','Eski Kütüphane','Taş Konak','Balık Pazarı','Demiryolu Deposu','Devlet Arşivi',
+    'Sanat Galerisi','Büyük Han','Marmara Yalısı','Eski Matbaa','Kaya Manastırı','Şehir Tiyatrosu',
+    'Liman Antreposu','Gümüş Atölyesi','Milli Park','Termal Otel','Kuzey Terminali','Kale İçi'
+  ];
   const CASE_NAMES_POOL = [
     { name: 'Kerim Aksoy', role: 'Gece Görevlisi', avatar: '🧑‍✈️' },
     { name: 'Nadia Erdem', role: 'Küratör', avatar: '👩‍🎨' },
     { name: 'Tamer Yalçın', role: 'Muhasebeci', avatar: '👨‍💼' },
     { name: 'Sema Güler', role: 'Teknisyen', avatar: '👩‍🔧' },
     { name: 'Volkan Şahin', role: 'Yönetici', avatar: '🧔' },
-    { name: 'Pınar Öz', role: 'Araştırmacı', avatar: '👩‍🔬' }
+    { name: 'Pınar Öz', role: 'Araştırmacı', avatar: '👩‍🔬' },
+    { name: 'Barış Tunç', role: 'Güvenlik Amiri', avatar: '👮' },
+    { name: 'Aylin Karaca', role: 'Arşiv Sorumlusu', avatar: '👩‍💼' },
+    { name: 'Oğuz Çelik', role: 'Elektrikçi', avatar: '🧑‍🔧' },
+    { name: 'Derya Koç', role: 'Gazeteci', avatar: '👩‍💻' },
+    { name: 'Sinan Yıldız', role: 'Tarihçi', avatar: '👨‍🏫' },
+    { name: 'Meltem Arı', role: 'Kimyager', avatar: '👩‍🔬' },
+    { name: 'Hakan Kurt', role: 'Depo Şefi', avatar: '🧔' },
+    { name: 'Ebru Demir', role: 'Müze Rehberi', avatar: '👩' },
+    { name: 'Serkan Yurt', role: 'Bilgi İşlem', avatar: '👨‍💻' },
+    { name: 'Lale Öztürk', role: 'Restoratör', avatar: '👩‍🎨' },
+    { name: 'Yasin Kaya', role: 'Vardiya Şefi', avatar: '👨' },
+    { name: 'Ceren Aydın', role: 'Bilirkişi', avatar: '🕵️‍♀️' }
   ];
-  const CASE_CIPHERS = [
-    { rev: 'A S A K', ans: 'KASA', hint: 'Değerli eşyaların kilitlendiği çelik kutu.' },
-    { rev: 'O P E D', ans: 'DEPO', hint: 'Eşyaların saklandığı arka bölüm.' },
-    { rev: 'T İ L İ K', ans: 'KİLİT', hint: 'Anahtarla açılan mekanizma.' },
-    { rev: 'R E N E F', ans: 'FENER', hint: 'Karanlıkta yol gösteren ışık.' },
-    { rev: 'M A Ş K A', ans: 'AKŞAM', hint: 'Güneşin battığı zaman.' },
-    { rev: 'R E F A Z', ans: 'ZAFER', hint: 'Kazanılan büyük başarı.' },
-    { rev: 'İ G L İ', ans: 'İLGİ', hint: 'Bir şeye duyulan dikkat.' },
-    { rev: 'N İ R E S', ans: 'SERİN', hint: 'Hafif soğuk hava.' },
-  ];
+  const CASE_CIPHERS = LAB_WORDS.map(w => ({
+    rev: Array.from(w).reverse().join(' '),
+    ans: w,
+    hint: `${w.length} harfli şifre; ilk harfi “${w[0]}”, son harfi “${w[w.length - 1]}”.`
+  }));
   while (DETECTIVE_CASES.length < 250) {
     const num = DETECTIVE_CASES.length + 1;
     const loc = CASE_LOCATIONS[(num - 1) % CASE_LOCATIONS.length];
@@ -1739,7 +1841,7 @@ tailwind.config = {
     return 0;
   }
 
-  function updateHeader() {
+  function updateHeader() { try { applyTileTheme(); } catch(e) {}
     const lg = getLeague(state.profile.leaguePoints);
     document.body.className = `theme-${state.profile.theme || 'navy'} font-${state.settings.fontSize || 'md'}`;
     const hdrAv = document.getElementById('hdrAvatar');
@@ -4095,7 +4197,8 @@ tailwind.config = {
         { x: 14, y: 30 }, { x: 40, y: 24 }, { x: 68, y: 26 }, { x: 87, y: 40 },
         { x: 18, y: 72 }, { x: 44, y: 68 }, { x: 68, y: 74 }, { x: 86, y: 72 }
       ];
-      const ticketReady = hasDailyLabTicket();
+      const stockedLab = (state.inventory && state.inventory.labTickets) || 0;
+      const ticketReady = hasDailyLabTicket() || stockedLab > 0;
       const sceneHtml = `
         <div class="card-panel rounded-3xl p-3 border border-turq-400/30 space-y-2">
           <div class="flex items-center justify-between gap-2">
@@ -4191,11 +4294,14 @@ tailwind.config = {
       });
       body.querySelectorAll('.ticket-ev-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (!hasDailyLabTicket()) { showToast('Bugünkü hızlandırıcı biletin kullanıldı.', 'bad'); return; }
+          const hasFree = hasDailyLabTicket();
+          const hasStock = state.inventory && state.inventory.labTickets > 0;
+          if (!hasFree && !hasStock) { showToast('Hızlandırıcı biletin kalmadı! Mağazadan alabilirsin.', 'bad'); return; }
           const eid = btn.dataset.evid;
           const rec = evStore[eid];
           if (!rec || rec.status !== 'analyzing') return;
-          state.labTicket = { date: todayKey(), used: true };
+          if (hasFree) state.labTicket = { date: todayKey(), used: true };
+          else state.inventory.labTickets -= 1;
           rec.unlockAt -= 900 * 1000;
           if (rec.unlockAt <= Date.now()) {
             evStore[eid] = { status: 'unlocked' };
@@ -4291,7 +4397,7 @@ tailwind.config = {
             <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Dedektif Güven Puanı</div>
             <div class="text-sm font-black text-white mt-0.5">${'🛡️'.repeat(Math.max(0, caseSession.credibility))}${'🖤'.repeat(Math.max(0, 3 - caseSession.credibility))} <span class="text-xs text-turq-300">${caseSession.credibility}/3</span></div>
           </div>
-          ${caseSession.credibility < 3 ? `<button id="restoreCredBtn" class="px-2.5 py-1.5 rounded-xl gold-gradient text-[#0A1628] text-[10px] font-black">Yenile (50🪙)</button>` : `<span class="text-[10px] font-bold text-emerald-300">Tam Yetki ✓</span>`}
+          ${caseSession.credibility < 3 ? `<button id="restoreCredBtn" class="px-2.5 py-1.5 rounded-xl gold-gradient text-[#0A1628] text-[10px] font-black">${(state.inventory&&state.inventory.credCards>0) ? `Kartla Yenile (x${state.inventory.credCards})` : 'Yenile (50🪙)'}</button>` : `<span class="text-[10px] font-bold text-emerald-300">Tam Yetki ✓</span>`}
         </div>
       `;
       body.innerHTML = credBar + c.suspects.map((sp, spIdx) => {
@@ -4345,9 +4451,13 @@ tailwind.config = {
       }).join('');
       const rcBtn = document.getElementById('restoreCredBtn');
       if (rcBtn) rcBtn.addEventListener('click', () => {
+        if (state.inventory && state.inventory.credCards > 0) {
+          state.inventory.credCards -= 1; caseSession.credibility = 3;
+          saveState(); updateHeader(); sfx.win(); showToast('❤️‍🩹 Güven Kartı kullanıldı (3/3)!', 'good'); render(); return;
+        }
         if (state.profile.gold < 50) { showToast('Yeterli altın yok (50🪙)', 'bad'); return; }
         state.profile.gold -= 50; caseSession.credibility = 3;
-        saveState(); updateHeader(); sfx.gold(); showToast('Güven puanın yenilendi!', 'good'); render();
+        saveState(); updateHeader(); sfx.coin(); showToast('Güven puanın yenilendi!', 'good'); render();
       });
       body.querySelectorAll('.deep-q-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -4815,35 +4925,163 @@ tailwind.config = {
   }
 
   // ---- MAĞAZA MERKEZİ ----
-  function renderShopHub(mc) {
-    mc.innerHTML = `
-      <div class="screen-fade space-y-3.5">
-        <div class="flex items-center justify-between">
-          <button id="shopBackBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Ana Menü</button>
-          <span class="text-xs font-black text-turq-300 uppercase tracking-wider">Mağaza</span>
-          <span class="text-xs font-black text-gold-300">🪙 ${state.profile.gold}</span>
-        </div>
+  const SHOP_TITLES = [
+    { id: 'sifre_ustasi', name: 'Şifre Ustası', icon: '🔐', price: 320 },
+    { id: 'golge_dedektifi', name: 'Gölge Dedektifi', icon: '🕵️', price: 420 },
+    { id: 'kasa_kiran', name: 'Kasa Kıran', icon: '💣', price: 380 },
+    { id: 'bassavci', name: 'Başsavcı', icon: '⚖️', price: 520 },
+    { id: 'efsane_avci', name: 'Efsane Avcı', icon: '🏹', price: 450 },
+  ];
+  const SHOP_TILE_THEMES = [
+    { id: 'classic', name: 'Klasik Lacivert', icon: '🌌', price: 0, preview: 'linear-gradient(135deg,#0F2038,#1A3256)' },
+    { id: 'obsidian', name: 'Obsidyen Gece', icon: '🖤', price: 350, preview: 'linear-gradient(135deg,#10121C,#272B3B)' },
+    { id: 'emerald', name: 'Zümrüt Arşiv', icon: '💚', price: 380, preview: 'linear-gradient(135deg,#062422,#0E4039)' },
+    { id: 'goldleaf', name: 'Altın Varak', icon: '✨', price: 480, preview: 'linear-gradient(135deg,#2D2109,#1B243A)' },
+  ];
+  function ensureInventory() {
+    if (!state.inventory) state.inventory = {};
+    if (typeof state.inventory.labTickets !== 'number') state.inventory.labTickets = 0;
+    if (typeof state.inventory.hintTokens !== 'number') state.inventory.hintTokens = 0;
+    if (typeof state.inventory.credCards !== 'number') state.inventory.credCards = 0;
+    if (!Array.isArray(state.inventory.ownedTitles)) state.inventory.ownedTitles = [];
+    if (!Array.isArray(state.inventory.ownedTileThemes)) state.inventory.ownedTileThemes = ['classic'];
+    return state.inventory;
+  }
+  function applyTileTheme() {
+    const t = (state && state.profile && state.profile.tileTheme) || 'classic';
+    document.body.classList.remove('tile-theme-obsidian', 'tile-theme-emerald', 'tile-theme-goldleaf');
+    if (t !== 'classic') document.body.classList.add('tile-theme-' + t);
+  }
+  let shopTab = 'deals';
 
-        <div class="card-panel rounded-3xl p-4 space-y-2.5 border border-gold-400/35">
-          <div class="text-xs font-black text-gold-300 uppercase tracking-wider">🎁 Gizemli Sandıklar</div>
-          <div class="grid grid-cols-3 gap-2">
-            <button data-chest="bronze" data-price="120" class="shop-chest-btn rounded-2xl p-2.5 text-center bg-[#0A1628] border border-amber-700/60"><div class="text-2xl">🟫</div><div class="text-[10px] font-black text-amber-300">Bronz</div><div class="text-[9px] text-gold-300 font-bold">120🪙</div></button>
-            <button data-chest="silver" data-price="280" class="shop-chest-btn rounded-2xl p-2.5 text-center bg-[#0A1628] border border-slate-300/50"><div class="text-2xl">🥈</div><div class="text-[10px] font-black text-slate-200">Gümüş</div><div class="text-[9px] text-gold-300 font-bold">280🪙</div></button>
-            <button data-chest="gold" data-price="550" class="shop-chest-btn rounded-2xl p-2.5 text-center bg-[#0A1628] border border-gold-400/70"><div class="text-2xl">🏆</div><div class="text-[10px] font-black text-gold-300">Altın</div><div class="text-[9px] text-gold-300 font-bold">550🪙</div></button>
+  function renderShopHub(mc) {
+    const inv = ensureInventory();
+    applyTileTheme();
+    const today = todayKey();
+    const dealPool = [
+      { id: 'deal_silver', label: 'Gümüş Sandık (-%30)', icon: '🥈', orig: 280, price: 196, desc: 'Rastgele altın, bilet veya XP ödülü' },
+      { id: 'deal_lab3', label: '3x Lab Bileti (-%30)', icon: '🎟️', orig: 480, price: 336, desc: 'Delil analizini toplam 45 dk hızlandırır' },
+      { id: 'deal_hint5', label: '5x İpucu Jetonu (-%30)', icon: '💡', orig: 220, price: 154, desc: 'Tüm şifre ve bulmacalarda kullanılır' },
+      { id: 'deal_shield', label: 'Seri Kalkanı (-%30)', icon: '🛡️', orig: 200, price: 140, desc: 'Günlük serini koruyan acil kalkan' },
+    ];
+    const dayHash = today.split('-').reduce((a, b) => a + Number(b || 0), 0);
+    const deal = dealPool[dayHash % dealPool.length];
+    const dealBought = inv.dailyDealDate === today;
+    const starterBought = !!inv.starterPackBought;
+
+    let bodyHtml = '';
+    if (shopTab === 'deals') {
+      bodyHtml = `
+        <div class="card-panel rounded-3xl p-4 space-y-2.5 border border-rose-400/45">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-rose-300 uppercase tracking-wider">🔥 Günün İndirimi (-%30)</span>
+            <span class="text-[10px] font-bold text-slate-400">${dealBought ? 'Alındı ✓' : 'Bugüne Özel'}</span>
+          </div>
+          <div class="flex items-center gap-3 bg-[#0A1628] rounded-2xl p-3 border border-white/10">
+            <span class="text-3xl">${deal.icon}</span>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-black text-white">${deal.label}</div>
+              <div class="text-[10px] text-slate-400">${deal.desc}</div>
+              <div class="mt-0.5 text-[11px] font-black"><span class="line-through text-slate-500 mr-1.5">${deal.orig}🪙</span><span class="text-gold-300">${deal.price}🪙</span></div>
+            </div>
+            <button id="buyDailyDealBtn" ${dealBought ? 'disabled' : ''} class="px-3 py-2 rounded-xl text-[10px] font-black shrink-0 ${dealBought ? 'bg-white/10 text-slate-400' : 'gold-gradient text-[#0A1628]'}">${dealBought ? 'Alındı' : 'AL'}</button>
           </div>
         </div>
 
+        <div class="card-panel rounded-3xl p-4 space-y-2.5 border border-gold-400/50">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-black text-gold-300 uppercase tracking-wider">🎒 Dedektif Seti (Tek Seferlik)</span>
+            <span class="text-[10px] font-black text-emerald-300">Değeri 860🪙</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">1x <b>Gümüş Sandık</b> + 2x <b>Lab Bileti (-15dk)</b> + 3x <b>İpucu Jetonu</b> + 1x <b>Güven Kartı</b></p>
+          <button id="buyStarterPackBtn" ${starterBought ? 'disabled' : ''} class="w-full py-2.5 rounded-2xl text-xs font-black ${starterBought ? 'bg-white/10 text-slate-400' : 'turq-gradient text-[#062120]'}">
+            ${starterBought ? 'DEDEKTiF SETİ ALINDI ✓' : 'PAKETİ AL — 520🪙'}
+          </button>
+        </div>
+
+        <div class="card-panel rounded-2xl p-3 border border-white/10 flex items-center justify-around text-center">
+          <div><div class="text-sm font-black text-turq-300">${inv.labTickets}</div><div class="text-[9px] text-slate-400">🎟️ Lab Bilet</div></div>
+          <div><div class="text-sm font-black text-gold-300">${inv.hintTokens}</div><div class="text-[9px] text-slate-400">💡 İpucu</div></div>
+          <div><div class="text-sm font-black text-emerald-300">${inv.credCards}</div><div class="text-[9px] text-slate-400">❤️‍🩹 Güven</div></div>
+          <div><div class="text-sm font-black text-white">${state.streakShields || 0}</div><div class="text-[9px] text-slate-400">🛡️ Kalkan</div></div>
+        </div>
+      `;
+    } else if (shopTab === 'chests') {
+      bodyHtml = `
+        <div class="card-panel rounded-3xl p-4 space-y-2.5 border border-gold-400/35">
+          <div class="text-xs font-black text-gold-300 uppercase tracking-wider">🎁 Gizemli Sandıklar</div>
+          <p class="text-[11px] text-slate-400">Sandıklardan yüksek altın, XP/LP, Lab Bileti ve nadir çerçeve çıkabilir.</p>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-chest="bronze" data-price="120" class="shop-chest-btn rounded-2xl p-3 text-center bg-[#0A1628] border border-amber-700/60"><div class="text-2xl">🟫</div><div class="text-[10px] font-black text-amber-300 mt-1">Bronz</div><div class="text-[10px] text-gold-300 font-bold">120🪙</div></button>
+            <button data-chest="silver" data-price="280" class="shop-chest-btn rounded-2xl p-3 text-center bg-[#0A1628] border border-slate-300/50"><div class="text-2xl">🥈</div><div class="text-[10px] font-black text-slate-200 mt-1">Gümüş</div><div class="text-[10px] text-gold-300 font-bold">280🪙</div></button>
+            <button data-chest="gold" data-price="550" class="shop-chest-btn rounded-2xl p-3 text-center bg-[#0A1628] border border-gold-400/70"><div class="text-2xl">🏆</div><div class="text-[10px] font-black text-gold-300 mt-1">Altın</div><div class="text-[10px] text-gold-300 font-bold">550🪙</div></button>
+          </div>
+        </div>
+      `;
+    } else if (shopTab === 'boosts') {
+      bodyHtml = `
         <div class="grid grid-cols-2 gap-2.5">
           <button id="shopShieldBtn" class="card-panel rounded-2xl p-3 text-left border border-turq-400/35">
             <div class="flex justify-between"><span class="text-lg">🛡️</span><span class="text-[10px] font-black text-turq-300">${state.streakShields || 0} Adet</span></div>
             <div class="text-[11px] font-black text-white mt-1">Seri Kalkanı</div>
-            <div class="text-[9px] text-gold-300 font-bold">200🪙</div>
+            <div class="text-[10px] text-gold-300 font-bold">200🪙</div>
           </button>
           <button id="shopBoostBtn" class="card-panel rounded-2xl p-3 text-left border border-gold-400/35">
             <div class="flex justify-between"><span class="text-lg">⚡</span><span class="text-[10px] font-black text-emerald-300">${state.goldBoostUntil > Date.now() ? 'Aktif' : '15 dk'}</span></div>
             <div class="text-[11px] font-black text-white mt-1">2x Altın Saati</div>
-            <div class="text-[9px] text-gold-300 font-bold">250🪙</div>
+            <div class="text-[10px] text-gold-300 font-bold">250🪙</div>
           </button>
+          <button data-buy-item="lab1" data-price="180" class="shop-inv-btn card-panel rounded-2xl p-3 text-left border border-emerald-400/35">
+            <div class="flex justify-between"><span class="text-lg">🎟️</span><span class="text-[10px] font-black text-emerald-300">Stok: ${inv.labTickets}</span></div>
+            <div class="text-[11px] font-black text-white mt-1">1x Lab Bileti (-15dk)</div>
+            <div class="text-[10px] text-gold-300 font-bold">180🪙</div>
+          </button>
+          <button data-buy-item="lab3" data-price="480" class="shop-inv-btn card-panel rounded-2xl p-3 text-left border border-emerald-400/50">
+            <div class="flex justify-between"><span class="text-lg">🎟️</span><span class="text-[10px] font-black text-gold-300">İndirimli</span></div>
+            <div class="text-[11px] font-black text-white mt-1">3x Lab Bileti</div>
+            <div class="text-[10px] text-gold-300 font-bold">480🪙</div>
+          </button>
+          <button data-buy-item="hint3" data-price="150" class="shop-inv-btn card-panel rounded-2xl p-3 text-left border border-amber-400/35">
+            <div class="flex justify-between"><span class="text-lg">💡</span><span class="text-[10px] font-black text-amber-300">Stok: ${inv.hintTokens}</span></div>
+            <div class="text-[11px] font-black text-white mt-1">3x İpucu Jetonu</div>
+            <div class="text-[10px] text-gold-300 font-bold">150🪙</div>
+          </button>
+          <button data-buy-item="cred1" data-price="140" class="shop-inv-btn card-panel rounded-2xl p-3 text-left border border-rose-400/35">
+            <div class="flex justify-between"><span class="text-lg">❤️‍🩹</span><span class="text-[10px] font-black text-rose-300">Stok: ${inv.credCards}</span></div>
+            <div class="text-[11px] font-black text-white mt-1">Güven Kartı (3/3)</div>
+            <div class="text-[10px] text-gold-300 font-bold">140🪙</div>
+          </button>
+        </div>
+      `;
+    } else {
+      bodyHtml = `
+        <div class="card-panel rounded-3xl p-4 space-y-2.5 border border-gold-400/30">
+          <div class="text-xs font-black text-gold-300 uppercase tracking-wider">🏷️ Özel Profil Ünvanları</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${SHOP_TITLES.map(t => {
+              const owned = inv.ownedTitles.includes(t.id);
+              const active = state.profile.title === t.name;
+              return `<button data-tid="${t.id}" class="shop-title-btn rounded-2xl p-2.5 text-left border ${active ? 'bg-gold-500/15 border-gold-400' : 'bg-[#0F2038] border-white/10'}">
+                <div class="text-xs font-black text-white truncate">${t.icon} ${t.name}</div>
+                <div class="text-[9px] font-black mt-0.5 ${active ? 'text-emerald-300' : 'text-gold-300'}">${owned ? (active ? 'Takılı ✓' : 'Tak') : `🪙 ${t.price}`}</div>
+              </button>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="card-panel rounded-3xl p-4 space-y-2.5 border border-turq-400/30">
+          <div class="text-xs font-black text-turq-300 uppercase tracking-wider">✨ Kart & Taş Temaları</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${SHOP_TILE_THEMES.map(th => {
+              const owned = inv.ownedTileThemes.includes(th.id);
+              const active = (state.profile.tileTheme || 'classic') === th.id;
+              return `<button data-thid="${th.id}" class="shop-theme-btn rounded-2xl p-2.5 text-left border ${active ? 'bg-turq-500/15 border-turq-400' : 'bg-[#0F2038] border-white/10'}">
+                <div class="w-full h-5 rounded-lg mb-1.5 border border-white/15" style="background:${th.preview}"></div>
+                <div class="text-[10px] font-black text-white truncate">${th.icon} ${th.name}</div>
+                <div class="text-[9px] font-black ${active ? 'text-emerald-300' : 'text-gold-300'}">${owned ? (active ? 'Aktif ✓' : 'Uygula') : `🪙 ${th.price}`}</div>
+              </button>`;
+            }).join('')}
+          </div>
         </div>
 
         <div class="card-panel rounded-3xl p-4 space-y-2.5">
@@ -4859,23 +5097,115 @@ tailwind.config = {
             }).join('')}
           </div>
         </div>
+      `;
+    }
 
-        <button id="shopGoProfileBtn" class="w-full py-2.5 rounded-2xl bg-white/5 border border-white/15 text-xs font-bold text-turq-300">Avatar, Unvan & Temalar için Profile Git →</button>
+    mc.innerHTML = `
+      <div class="screen-fade space-y-3.5">
+        <div class="flex items-center justify-between">
+          <button id="shopBackBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Ana Menü</button>
+          <span class="text-xs font-black text-turq-300 uppercase tracking-wider">Mağaza</span>
+          <span class="text-xs font-black text-gold-300">🪙 ${state.profile.gold}</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-1 p-1 rounded-2xl bg-[#0F2038] border border-white/10">
+          ${[
+            { id: 'deals', label: '🔥 Fırsat' },
+            { id: 'chests', label: '🎁 Sandık' },
+            { id: 'boosts', label: '⚡ Güç' },
+            { id: 'cosmetics', label: '✨ Tema' },
+          ].map(tb => `<button data-shoptab="${tb.id}" class="shop-tab-btn py-2 rounded-xl text-[10px] font-black transition ${shopTab === tb.id ? 'gold-gradient text-[#0A1628]' : 'text-slate-300'}">${tb.label}</button>`).join('')}
+        </div>
+
+        ${bodyHtml}
+
+        <button id="shopGoProfileBtn" class="w-full py-2.5 rounded-2xl bg-white/5 border border-white/15 text-xs font-bold text-turq-300">Profil, Avatar ve Başarımlara Git →</button>
       </div>
     `;
 
     document.getElementById('shopBackBtn').addEventListener('click', () => { sfx.tap(); navigate('home'); });
     document.getElementById('shopGoProfileBtn').addEventListener('click', () => { sfx.tap(); navigate('profile'); });
-    document.getElementById('shopShieldBtn').addEventListener('click', () => {
+    document.querySelectorAll('.shop-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => { sfx.tap(); shopTab = btn.dataset.shoptab; render(); });
+    });
+
+    const bdd = document.getElementById('buyDailyDealBtn');
+    if (bdd) bdd.addEventListener('click', () => {
+      if (state.profile.gold < deal.price) { sfx.bad(); showToast(`Yeterli altın yok (${deal.price}🪙)`, 'bad'); return; }
+      state.profile.gold -= deal.price;
+      inv.dailyDealDate = today;
+      if (deal.id === 'deal_silver') { state.profile.gold += 350; showCelebrationModal('🥈', 'Fırsat Sandığı Açıldı!', '+350 Altın kazandın!'); }
+      else if (deal.id === 'deal_lab3') { inv.labTickets += 3; showToast('🎟️ 3x Lab Bileti eklendi!', 'good'); }
+      else if (deal.id === 'deal_hint5') { inv.hintTokens += 5; showToast('💡 5x İpucu Jetonu eklendi!', 'good'); }
+      else if (deal.id === 'deal_shield') { state.streakShields = (state.streakShields || 0) + 1; showToast('🛡️ Seri Kalkanı eklendi!', 'good'); }
+      saveState(); updateHeader(); sfx.win(); render();
+    });
+
+    const bsp = document.getElementById('buyStarterPackBtn');
+    if (bsp) bsp.addEventListener('click', () => {
+      if (inv.starterPackBought) return;
+      if (state.profile.gold < 520) { sfx.bad(); showToast('Yeterli altın yok (520🪙)', 'bad'); return; }
+      state.profile.gold -= 520;
+      inv.starterPackBought = true;
+      inv.labTickets += 2; inv.hintTokens += 3; inv.credCards += 1;
+      state.profile.gold += 250;
+      saveState(); updateHeader();
+      showCelebrationModal('🎒', 'Dedektif Seti Alındı!', '+2 Lab Bileti, +3 İpucu, +1 Güven Kartı ve Gümüş Sandık (+250🪙)!');
+      render();
+    });
+
+    const sbBtn = document.getElementById('shopShieldBtn');
+    if (sbBtn) sbBtn.addEventListener('click', () => {
       if (state.profile.gold < 200) { sfx.bad(); showToast('Yeterli altın yok (200🪙)', 'bad'); return; }
       state.profile.gold -= 200; state.streakShields = (state.streakShields || 0) + 1;
-      saveState(); updateHeader(); sfx.gold(); showToast('🛡️ Seri Kalkanı alındı!', 'good'); render();
+      saveState(); updateHeader(); sfx.coin(); showToast('🛡️ Seri Kalkanı alındı!', 'good'); render();
     });
-    document.getElementById('shopBoostBtn').addEventListener('click', () => {
+    const boostBtn = document.getElementById('shopBoostBtn');
+    if (boostBtn) boostBtn.addEventListener('click', () => {
       if (state.goldBoostUntil && state.goldBoostUntil > Date.now()) { showToast('2x Altın Saati zaten aktif!', 'info'); return; }
       if (state.profile.gold < 250) { sfx.bad(); showToast('Yeterli altın yok (250🪙)', 'bad'); return; }
       state.profile.gold -= 250; state.goldBoostUntil = Date.now() + 15 * 60 * 1000;
       saveState(); updateHeader(); sfx.win(); showToast('⚡ 15 dk 2x Altın Saati başladı!', 'gold'); render();
+    });
+    document.querySelectorAll('.shop-inv-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const it = btn.dataset.buyItem, price = Number(btn.dataset.price);
+        if (state.profile.gold < price) { sfx.bad(); showToast(`Yeterli altın yok (${price}🪙)`, 'bad'); return; }
+        state.profile.gold -= price;
+        if (it === 'lab1') { inv.labTickets += 1; showToast('🎟️ 1x Lab Bileti eklendi!', 'good'); }
+        else if (it === 'lab3') { inv.labTickets += 3; showToast('🎟️ 3x Lab Bileti eklendi!', 'good'); }
+        else if (it === 'hint3') { inv.hintTokens += 3; showToast('💡 3x İpucu Jetonu eklendi!', 'good'); }
+        else if (it === 'cred1') { inv.credCards += 1; showToast('❤️‍🩹 1x Güven Kartı eklendi!', 'good'); }
+        saveState(); updateHeader(); sfx.coin(); render();
+      });
+    });
+    document.querySelectorAll('.shop-title-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const t = SHOP_TITLES.find(x => x.id === btn.dataset.tid);
+        if (!t) return;
+        if (inv.ownedTitles.includes(t.id)) {
+          state.profile.title = t.name; sfx.tap(); saveState(); updateHeader(); showToast(`Ünvan seçildi: ${t.name}`, 'good'); render();
+        } else if (state.profile.gold >= t.price) {
+          state.profile.gold -= t.price; inv.ownedTitles.push(t.id); state.profile.title = t.name;
+          sfx.win(); saveState(); updateHeader(); showToast(`🏷️ ${t.name} ünvanı açıldı!`, 'gold'); render();
+        } else {
+          sfx.bad(); showToast(`Yeterli altın yok (${t.price}🪙)`, 'bad');
+        }
+      });
+    });
+    document.querySelectorAll('.shop-theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const th = SHOP_TILE_THEMES.find(x => x.id === btn.dataset.thid);
+        if (!th) return;
+        if (inv.ownedTileThemes.includes(th.id)) {
+          state.profile.tileTheme = th.id; applyTileTheme(); sfx.tap(); saveState(); showToast(`${th.name} teması aktif!`, 'good'); render();
+        } else if (state.profile.gold >= th.price) {
+          state.profile.gold -= th.price; inv.ownedTileThemes.push(th.id); state.profile.tileTheme = th.id; applyTileTheme();
+          sfx.win(); saveState(); showToast(`✨ ${th.name} açıldı ve uygulandı!`, 'gold'); render();
+        } else {
+          sfx.bad(); showToast(`Yeterli altın yok (${th.price}🪙)`, 'bad');
+        }
+      });
     });
     document.querySelectorAll('.shop-chest-btn').forEach(cb => {
       cb.addEventListener('click', () => {
@@ -4891,8 +5221,8 @@ tailwind.config = {
           state.profile.unlockedFrames.push(fr.id); state.profile.frame = fr.id;
           icon = '🖼️'; msg = `Efsanevi Çerçeve kazandın: ${fr.name}!`;
         } else if (roll < 0.35) {
-          state.labTicket = { date: '', used: false };
-          icon = '🎟️'; msg = '1 adet -15 dk Laboratuvar Hızlandırıcı kazandın!';
+          inv.labTickets += 1;
+          icon = '🎟️'; msg = '1 adet -15 dk Laboratuvar Bileti kazandın!';
         } else if (roll < 0.7) {
           const g = tier === 'gold' ? 700 : tier === 'silver' ? 350 : 160;
           state.profile.gold += g; icon = '🪙'; msg = `+${g} Altın çıktı!`;
@@ -5001,21 +5331,7 @@ tailwind.config = {
   }
 
   // ---- MOD 3: ŞİFRE LABORATUVARI (Kasa Zinciri + Sezar + Sayı→Harf) ----
-  const TR_ALPHA = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ';
-  const LAB_WORDS = ['DEDEKTİF','GİZEM','ŞİFRE','KANIT','SORGU','TANIK','ANAHTAR','GÖLGE','DOSYA','İPUCU','KALEM','SAAT','PUSULA','HARİTA','AYNA','MEKTUP','KİLİT','TARİH','SERİ','MİRAS','BELGE','İSTANBUL','ZAMAN','KARAR','SUÇLU','ADALET','FENER','MÜZE','KASA','BÜRO'];
-  function caesarShiftWord(word, shift) {
-    return Array.from(toTrUpper(word)).map(ch => {
-      const idx = TR_ALPHA.indexOf(ch);
-      if (idx === -1) return ch;
-      return TR_ALPHA[(idx + shift + TR_ALPHA.length) % TR_ALPHA.length];
-    }).join('');
-  }
-  function wordToNumCode(word) {
-    return Array.from(toTrUpper(word)).map(ch => {
-      const idx = TR_ALPHA.indexOf(ch);
-      return idx === -1 ? ch : String(idx + 1);
-    }).join('-');
-  }
+
 
   function renderCipherLabHub(mc) {
     const vDone = (state.stats.vaultChainSolved || []).length;
@@ -5105,7 +5421,7 @@ tailwind.config = {
     if (!state.stats.numCodeSolved) state.stats.numCodeSolved = [];
     const solved = state.stats.numCodeSolved;
     const nextLvl = Math.min(250, solved.length + 1);
-    const word = LAB_WORDS[(nextLvl + 6) % LAB_WORDS.length];
+    const word = LAB_WORDS[(LAB_WORDS.length - nextLvl) % LAB_WORDS.length];
     const encoded = wordToNumCode(word);
     mc.innerHTML = `
       <div class="screen-fade space-y-3.5">

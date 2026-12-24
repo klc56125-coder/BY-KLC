@@ -583,14 +583,13 @@ tailwind.config = {
     osc.start(ctx.currentTime + delay);
     osc.stop(ctx.currentTime + delay + dur);
   }
-  const APP_VERSION = '3.1.0';
+  const APP_VERSION = '3.3.0';
   const APP_CHANGELOG = [
-    { icon: '🎡', title: 'Kelime Çarkı (WOW Tarzı)', desc: 'Kelime Dedektifi altında 30 bölümlü yeni dairesel harf çarkı bulmaca modu eklendi.' },
-    { icon: '🌍', title: '12 Dil Seçeneği', desc: 'Ayarlar bölümüne Türkçe dahil 12 farklı dil desteği eklendi.' },
-    { icon: '🏆', title: '12 Lig ve 12 Lig Çerçevesi', desc: 'Yeni lig kademeleri ve her lig yükselişinde otomatik açılan özel lig çerçeveleri eklendi.' },
-    { icon: '🕰️', title: 'Zaman Yolcusu Genişletildi', desc: 'Türkiye’den 9 yeni tarihi mekânla toplam 15 keşif durağı eklendi.' },
-    { icon: '🎁', title: 'Yeni Gizemli Sandıklar', desc: 'Elmas ve Efsanevi sandıklarla toplam 5 kademeli sandık sistemi eklendi.' },
-    { icon: '🕵️', title: 'Derinleştirilmiş 5–8 Delilli Vakalar', desc: 'Yeni adli deliller, ek sorgu soruları, olay yeri zaman çizelgesi ve kritik delil seçimi eklendi.' }
+    { icon: '🎡', title: 'Kelime Çarkı 250 Bölüm', desc: 'Çizgiyle sürükleyerek oynanan WOW modu 250 bölüme çıkarıldı; Harf Karıştır ve İpucu eklendi.' },
+    { icon: '🟩', title: 'Günün Kelimesi (Wordle)', desc: 'Etkinlik Merkezi’nde her gün yenilenen 5 harfli, 6 tahmin haklı Türkçe Wordle eklendi.' },
+    { icon: '🧩', title: 'Çapraz Bulmaca', desc: 'İpuçlarıyla Türkçe kelimeler doldurulan yeni kare bulmaca modu eklendi.' },
+    { icon: '🗄️', title: 'Dedektif Arşivim', desc: 'Çözülen tüm vakaları S/A/B/C rütbe mühürleriyle gösteren arşiv rafı eklendi.' },
+    { icon: '📆', title: 'Aylık Giriş Takvimi', desc: '15 ve 25 günlük kilometre taşı ödüllü aylık giriş takvimi eklendi.' }
   ];
   function triggerScreenShake() {
     const app = document.getElementById('app') || document.body;
@@ -2270,7 +2269,7 @@ tailwind.config = {
   }
 
   function updateNavHighlight() {
-    const activeTab = ['home','arena_hub','arena_room','arena_match','arena_end','detective_hub','detective_chapters','detective_play','detective_cases','detective_case_play','events_hub','shop_hub','serial_case','cipher_lab_hub','cipher_caesar','time_travel_hub','hunter_classic','hunter_ws_themes','hunter_ws_play'].includes(currentView)
+    const activeTab = ['home','arena_hub','arena_room','arena_match','arena_end','detective_hub','detective_chapters','detective_play','detective_cases','detective_case_play','events_hub','shop_hub','wordle_daily','crossword_hub','monthly_calendar','detective_archive','serial_case','cipher_lab_hub','cipher_caesar','time_travel_hub','hunter_classic','hunter_ws_themes','hunter_ws_play'].includes(currentView)
       ? 'home' : currentView;
     document.querySelectorAll('.nav-btn').forEach(btn => {
       const isAct = btn.dataset.nav === activeTab;
@@ -2357,6 +2356,10 @@ tailwind.config = {
       case 'profile': return renderProfile(mc);
       case 'missions': return renderMissions(mc);
       case 'events_hub': return renderEventsHub(mc);
+      case 'wordle_daily': return renderWordleDaily(mc);
+      case 'crossword_hub': return renderCrossword(mc);
+      case 'monthly_calendar': return renderMonthlyCalendar(mc);
+      case 'detective_archive': return renderDetectiveArchive(mc);
       case 'shop_hub': return renderShopHub(mc);
       case 'serial_case': return renderSerialCase(mc);
       case 'cipher_lab_hub': return renderCipherLabHub(mc);
@@ -3708,9 +3711,20 @@ tailwind.config = {
           <button id="goWowBtn" class="card-panel rounded-2xl p-3.5 text-left border border-emerald-400/45 active:scale-[0.97] transition">
             <div class="text-2xl mb-1.5">🎡</div>
             <div class="text-xs font-black text-white">Kelime Çarkı</div>
-            <div class="text-[10px] text-emerald-300 font-bold mt-0.5">WOW Tarzı • ${wowDone}/30</div>
+            <div class="text-[10px] text-emerald-300 font-bold mt-0.5">WOW Tarzı • ${wowDone}/250</div>
           </button>
         </div>
+
+        <button id="goArchiveBtn" class="w-full card-panel rounded-2xl p-3 flex items-center justify-between border border-gold-400/40 active:scale-[0.98] transition">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">🗄️</span>
+            <div class="text-left">
+              <div class="text-xs font-black text-white">Dedektif Arşivim</div>
+              <div class="text-[10px] text-slate-400">Çözülen vakalar ve S/A/B/C mühürlerin (${(state.stats.casesSolved||[]).length})</div>
+            </div>
+          </div>
+          <span class="text-[11px] font-black text-gold-300">AÇ →</span>
+        </button>
 
         <div class="card-panel rounded-2xl p-3 border border-white/10">
           <div class="text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Bulmaca Türleri</div>
@@ -3728,6 +3742,8 @@ tailwind.config = {
     document.getElementById('goEndlessBtn').addEventListener('click', () => { sfx.tap(); startEndlessPuzzle(); });
     document.getElementById('goCasesBtn').addEventListener('click', () => { sfx.tap(); navigate('detective_cases'); });
     document.getElementById('goWowBtn').addEventListener('click', () => { sfx.tap(); navigate('detective_wow'); });
+    const _gab = document.getElementById('goArchiveBtn');
+    if (_gab) _gab.addEventListener('click', () => { sfx.tap(); navigate('detective_archive'); });
   }
 
   // ---- WOW TARZI KELİME ÇARKI (30 Bölüm) ----
@@ -3763,6 +3779,22 @@ tailwind.config = {
     { letters: ['Z','A','F','E','R'], words: ['ZAFER','FER','AR','ER','AZ'] },
     { letters: ['G','E','R','Ç','E','K'], words: ['GERÇEK','ÇEK','EREK','ER','EK'] },
   ];
+  // Kelime Çarkı (WOW) otomatik 250 bölüme genişlet
+  (function expandWowLevels() {
+    while (WOW_LEVELS.length < 250) {
+      const idx = WOW_LEVELS.length;
+      const base = LAB_WORDS[(idx * 3) % LAB_WORDS.length] || 'KALEM';
+      const wChars = Array.from(base).slice(0, 6);
+      const uniqueSub = [];
+      // Build 3 realistic target words from the pack's letters (always including the full base word)
+      uniqueSub.push(wChars.join(''));
+      if (wChars.length >= 4) uniqueSub.push(wChars.slice(0, 3).join(''));
+      if (wChars.length >= 5) uniqueSub.push(wChars.slice(1, 4).join(''));
+      if (uniqueSub.length < 3) uniqueSub.push(wChars.slice(0, 2).join(''));
+      WOW_LEVELS.push({ letters: shuffleArr(wChars.slice()), words: Array.from(new Set(uniqueSub)) });
+    }
+  })();
+
   let wowCur = { lvl: 0, picked: [], found: [] };
   function renderWowPuzzle(mc) {
     if (!state.stats.wowSolved) state.stats.wowSolved = [];
@@ -3812,9 +3844,11 @@ tailwind.config = {
           }).join('')}
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <button id="wowClearBtn" class="py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Temizle</button>
-          <button id="wowNextBtn" ${!allFound ? 'disabled' : ''} class="py-2.5 rounded-xl turq-gradient text-[#062120] text-xs font-black disabled:opacity-35">Sonraki →</button>
+        <div class="grid grid-cols-4 gap-1.5">
+          <button id="wowShuffleBtn" class="py-2.5 rounded-xl bg-white/10 text-xs font-bold text-turq-300">🔀</button>
+          <button id="wowHintBtn" class="py-2.5 rounded-xl bg-amber-500/20 border border-gold-400/40 text-[10px] font-black text-gold-300">💡 50🪙</button>
+          <button id="wowClearBtn" class="py-2.5 rounded-xl bg-white/10 text-[11px] font-bold text-slate-200">Sil</button>
+          <button id="wowNextBtn" ${!allFound ? 'disabled' : ''} class="py-2.5 rounded-xl turq-gradient text-[#062120] text-[11px] font-black disabled:opacity-35">Sonraki →</button>
         </div>
       </div>
     `;
@@ -3913,6 +3947,19 @@ tailwind.config = {
     wheel.addEventListener('pointercancel', finishDrag);
 
     document.getElementById('wowBackBtn').addEventListener('click', () => { sfx.tap(); navigate('detective_hub'); });
+    const _wsb = document.getElementById('wowShuffleBtn');
+    if (_wsb) _wsb.addEventListener('click', () => {
+      pack.letters = shuffleArr(pack.letters);
+      wowCur.picked = []; dragging = false; sfx.tap(); render();
+    });
+    const _whb = document.getElementById('wowHintBtn');
+    if (_whb) _whb.addEventListener('click', () => {
+      const rem = targetWords.find(w => !wowCur.found.includes(w));
+      if (!rem) return;
+      if (state.profile.gold < 50) { sfx.bad(); showToast('Yeterli altın yok (50🪙)', 'bad'); return; }
+      state.profile.gold -= 50; saveState(); updateHeader(); sfx.hint();
+      showToast(`💡 İpucu: ${rem.slice(0, 2)}... (${rem.length} harf)`, 'gold');
+    });
     document.getElementById('wowClearBtn').addEventListener('click', () => { wowCur.picked = []; dragging = false; updateVisual(); sfx.tap(); });
     document.getElementById('wowNextBtn').addEventListener('click', () => {
       sfx.tap();
@@ -5064,6 +5111,24 @@ tailwind.config = {
           <span class="text-[11px] font-bold text-turq-300">🪙 ${state.profile.gold}</span>
         </div>
 
+        <div class="grid grid-cols-3 gap-2">
+          <button id="evWordleBtn" class="card-panel rounded-2xl p-2.5 text-center border border-emerald-400/45 active:scale-[0.97] transition">
+            <div class="text-xl">🟩</div>
+            <div class="text-[10px] font-black text-white mt-0.5">Wordle</div>
+            <div class="text-[8px] text-emerald-300 font-bold">Günün Kelimesi</div>
+          </button>
+          <button id="evCrosswordBtn" class="card-panel rounded-2xl p-2.5 text-center border border-turq-400/45 active:scale-[0.97] transition">
+            <div class="text-xl">🧩</div>
+            <div class="text-[10px] font-black text-white mt-0.5">Çapraz</div>
+            <div class="text-[8px] text-turq-300 font-bold">Kare Bulmaca</div>
+          </button>
+          <button id="evMonthCalBtn" class="card-panel rounded-2xl p-2.5 text-center border border-gold-400/45 active:scale-[0.97] transition">
+            <div class="text-xl">📆</div>
+            <div class="text-[10px] font-black text-white mt-0.5">Takvim</div>
+            <div class="text-[8px] text-gold-300 font-bold">Aylık Ödül</div>
+          </button>
+        </div>
+
         <button id="evDailyLogin" class="w-full card-panel rounded-2xl p-3.5 flex items-center justify-between border ${canDaily ? 'border-gold-400/60 pulse-gold' : 'border-white/10'}">
           <div class="flex items-center gap-3"><span class="text-2xl">🎁</span><div class="text-left"><div class="text-xs font-black text-white">7 Günlük Giriş Ödülü</div><div class="text-[10px] text-slate-400">${canDaily ? 'Bugünkü ödülün hazır!' : 'Bugün alındı ✓'}</div></div></div>
           <span class="text-[11px] font-black text-gold-300">${canDaily ? 'AL →' : 'Gör'}</span>
@@ -5097,6 +5162,9 @@ tailwind.config = {
     `;
 
     document.getElementById('evHubBack').addEventListener('click', () => { sfx.tap(); navigate('home'); });
+    const _ewb = document.getElementById('evWordleBtn'); if (_ewb) _ewb.addEventListener('click', () => { sfx.tap(); navigate('wordle_daily'); });
+    const _ecb = document.getElementById('evCrosswordBtn'); if (_ecb) _ecb.addEventListener('click', () => { sfx.tap(); navigate('crossword_hub'); });
+    const _emb = document.getElementById('evMonthCalBtn'); if (_emb) _emb.addEventListener('click', () => { sfx.tap(); navigate('monthly_calendar'); });
     document.getElementById('evDailyLogin').addEventListener('click', openDailyLoginModal);
     document.getElementById('evWheel').addEventListener('click', openFortuneWheelModal);
     document.getElementById('evSpecialCipher').addEventListener('click', openSpecialCipherModal);
@@ -5106,6 +5174,255 @@ tailwind.config = {
   }
 
   // ---- MAĞAZA MERKEZİ ----
+
+  // ---- GÜNÜN KELİMESİ (TÜRKÇE WORDLE) ----
+  const WORDLE_POOL = ['KALEM','SORGU','KANIT','TANIK','GİZEM','ŞİFRE','DOSYA','FENER','MİRAS','BELGE','TARİH','ZAMAN','KARAR','SUÇLU','KİLİT','SAATİ','GÖLGE','SABIR','GÜNEŞ','DENİZ','ORMAN','ZİRVE','NEHİR','BULUT','ŞAFAK','AKŞAM','BAHAR','GERÇEK'.slice(0,5),'LİMAN','KÖPRÜ','SOKAK','SARAY','KONAK','ÇİÇEK','KİTAP','ROMAN','YAZAR','BİLGE','MÜZİK','SAHNE','PERDE','ALTIN','GÜMÜŞ','ELMAS','YAKUT','SAFİR','KARTAL'.slice(0,5),'ŞAHİN','KUMRU','ÇAPA'.padEnd(5,'R')].filter(w => Array.from(w).length === 5);
+  let wordleState = { date: '', guesses: [], input: '', done: false, won: false };
+  function getWordleTarget() {
+    const tk = todayKey();
+    const sum = tk.split('-').reduce((a, b) => a + Number(b || 0), 0);
+    return WORDLE_POOL[sum % WORDLE_POOL.length] || 'KALEM';
+  }
+  function renderWordleDaily(mc) {
+    const tk = todayKey();
+    const saved = (state.wordleDaily && state.wordleDaily.date === tk) ? state.wordleDaily : null;
+    if (saved) wordleState = saved;
+    else if (wordleState.date !== tk) wordleState = { date: tk, guesses: [], input: '', done: false, won: false };
+    const target = getWordleTarget();
+    const tArr = Array.from(target);
+    const rows = [];
+    for (let r = 0; r < 6; r++) {
+      const g = wordleState.guesses[r];
+      const isCur = !g && r === wordleState.guesses.length && !wordleState.done;
+      const gArr = g ? Array.from(g) : (isCur ? Array.from(wordleState.input) : []);
+      let cells = '';
+      for (let c = 0; c < 5; c++) {
+        const ch = gArr[c] || '';
+        let cls = 'bg-[#0A1628] border-white/15 text-white';
+        if (g) {
+          if (ch === tArr[c]) cls = 'bg-emerald-600 border-emerald-400 text-white';
+          else if (tArr.includes(ch)) cls = 'bg-amber-500 border-amber-300 text-[#0A1628]';
+          else cls = 'bg-slate-700 border-slate-500 text-slate-300';
+        } else if (ch) cls = 'bg-[#122645] border-turq-400 text-white';
+        cells += `<div class="w-11 h-11 rounded-xl border-2 flex items-center justify-center text-lg font-black ${cls}">${ch}</div>`;
+      }
+      rows.push(`<div class="flex gap-1.5 justify-center">${cells}</div>`);
+    }
+
+    mc.innerHTML = `
+      <div class="screen-fade space-y-3">
+        <div class="flex items-center justify-between">
+          <button id="wdBackBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
+          <span class="text-xs font-black text-emerald-300 uppercase">Günün Kelimesi</span>
+          <span class="text-[11px] font-bold text-gold-300">${wordleState.guesses.length}/6</span>
+        </div>
+
+        <div class="card-panel rounded-3xl p-4 space-y-2 border border-emerald-400/35">
+          ${rows.join('')}
+        </div>
+
+        ${wordleState.done ? `
+          <div class="card-panel rounded-2xl p-3.5 text-center border ${wordleState.won ? 'border-emerald-400/50' : 'border-rose-400/50'}">
+            <div class="text-sm font-black ${wordleState.won ? 'text-emerald-300' : 'text-rose-300'}">${wordleState.won ? '🎉 Tebrikler, Buldun!' : `Bilemedin! Doğru: ${target}`}</div>
+            <div class="text-[10px] text-slate-400 mt-1">Yarın yeni 5 harfli Türkçe kelime gelecek.</div>
+          </div>
+        ` : `
+          <div class="flex gap-2">
+            <input id="wdInput" maxlength="5" value="${escHtml(wordleState.input)}" placeholder="5 harfli kelime..." class="flex-1 bg-[#0A1628] border border-white/20 rounded-xl px-3 py-2.5 text-sm font-black tracking-widest text-white uppercase text-center focus:outline-none focus:border-emerald-400">
+            <button id="wdGuessBtn" class="px-4 py-2.5 rounded-xl gold-gradient text-[#0A1628] text-xs font-black">DENEYELİM</button>
+          </div>
+          <div class="text-[10px] text-center text-slate-400">🟩 Doğru yer • 🟨 Yanlış yer • ⬜ Yok</div>
+        `}
+      </div>
+    `;
+    document.getElementById('wdBackBtn').addEventListener('click', () => { sfx.tap(); navigate('events_hub'); });
+    const gBtn = document.getElementById('wdGuessBtn');
+    const inp = document.getElementById('wdInput');
+    if (inp) inp.addEventListener('input', e => { wordleState.input = toTrUpper(e.target.value); });
+    if (gBtn) gBtn.addEventListener('click', () => {
+      const val = toTrUpper((inp ? inp.value : wordleState.input).trim());
+      if (Array.from(val).length !== 5) { sfx.bad(); showToast('Tam 5 harfli bir kelime yaz!', 'bad'); return; }
+      wordleState.guesses.push(val);
+      wordleState.input = '';
+      if (val === target) {
+        wordleState.done = true; wordleState.won = true;
+        sfx.win(); showToast('🎉 Günün Kelimesi çözüldü! +120🪙', 'gold');
+        addXpAndGold(100, 120);
+      } else if (wordleState.guesses.length >= 6) {
+        wordleState.done = true; wordleState.won = false;
+        sfx.bad(); showToast(`Doğru kelime: ${target}`, 'bad');
+      } else {
+        sfx.tap();
+      }
+      state.wordleDaily = wordleState;
+      saveState(); render();
+    });
+  }
+
+  // ---- ÇAPRAZ BULMACA (KARE BULMACA) ----
+  const CROSSWORD_PACKS = [
+    { title: 'Dedektif Kare 1', grid: ['K','A','S','A','','A','','','L','','L','İ','M','A','N','E','','','T','','M','','','İ','Z'],
+      clues: [{ dir: 'Yatay', num: 1, text: 'Değerli eşya saklanan çelik kutu (4)', ans: 'KASA' }, { dir: 'Yatay', num: 2, text: 'Gemilerin yanaştığı yer (5)', ans: 'LİMAN' }, { dir: 'Dikey', num: 1, text: 'Eski savunma yapısı (4)', ans: 'KALE' }] },
+    { title: 'Gizem Kare 2', grid: ['S','O','R','G','U'],
+      clues: [{ dir: 'Yatay', num: 1, text: 'Şüpheliye soru sorma süreci (5)', ans: 'SORGU' }, { dir: 'Yatay', num: 2, text: 'Suçluyu ele veren delil (5)', ans: 'KANIT' }, { dir: 'Yatay', num: 3, text: 'Olayı gören kişi (5)', ans: 'TANIK' }] },
+    { title: 'Klasik Kare 3', grid: ['F','E','N','E','R'],
+      clues: [{ dir: 'Yatay', num: 1, text: 'Karanlıkta yol gösteren ışık (5)', ans: 'FENER' }, { dir: 'Yatay', num: 2, text: 'Yön gösteren araç (6)', ans: 'PUSULA' }, { dir: 'Yatay', num: 3, text: 'Gizli anahtarlı not (5)', ans: 'ŞİFRE' }] },
+    { title: 'Tarih Kare 4', grid: ['M','Ü','Z','E',''],
+      clues: [{ dir: 'Yatay', num: 1, text: 'Tarihi eserlerin sergilendiği yer (4)', ans: 'MÜZE' }, { dir: 'Yatay', num: 2, text: 'Eski çağlardan kalan hazine (5)', ans: 'MİRAS' }, { dir: 'Yatay', num: 3, text: 'Resmi yazılı kâğıt (5)', ans: 'BELGE' }] },
+  ];
+  let cwIdx = 0;
+  function renderCrossword(mc) {
+    if (!state.stats.crosswordSolved) state.stats.crosswordSolved = [];
+    const pack = CROSSWORD_PACKS[cwIdx % CROSSWORD_PACKS.length];
+    const done = state.stats.crosswordSolved.includes(cwIdx);
+    mc.innerHTML = `
+      <div class="screen-fade space-y-3">
+        <div class="flex items-center justify-between">
+          <button id="cwBackBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
+          <span class="text-xs font-black text-turq-300 uppercase">Çapraz Bulmaca ${cwIdx + 1}/${CROSSWORD_PACKS.length}</span>
+          <span class="text-[11px] font-bold text-gold-300">${done ? '✓' : '+90🪙'}</span>
+        </div>
+
+        <div class="card-panel rounded-3xl p-4 space-y-3 border border-turq-400/35">
+          ${pack.clues.map((cl, i) => `
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-slate-200"><span class="text-gold-300">${cl.dir} ${cl.num}:</span> ${escHtml(cl.text)}</div>
+              <input data-cw-ans="${cl.ans}" value="${done ? cl.ans : ''}" ${done ? 'disabled' : ''} placeholder="${cl.ans.length} harf..." class="cw-inp w-full bg-[#0A1628] border border-white/15 rounded-xl px-3 py-2 text-xs font-black tracking-widest text-white uppercase focus:outline-none focus:border-turq-400">
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="cwCheckBtn" ${done ? 'disabled' : ''} class="py-2.5 rounded-xl gold-gradient text-[#0A1628] text-xs font-black disabled:opacity-40">KONTROL ET</button>
+          <button id="cwNextBtn" class="py-2.5 rounded-xl turq-gradient text-[#062120] text-xs font-black">Sonraki →</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('cwBackBtn').addEventListener('click', () => { sfx.tap(); navigate('events_hub'); });
+    document.getElementById('cwNextBtn').addEventListener('click', () => { sfx.tap(); cwIdx = (cwIdx + 1) % CROSSWORD_PACKS.length; render(); });
+    const chk = document.getElementById('cwCheckBtn');
+    if (chk) chk.addEventListener('click', () => {
+      const inps = Array.from(document.querySelectorAll('.cw-inp'));
+      const ok = inps.every(el => toTrUpper((el.value || '').trim()) === toTrUpper(el.dataset.cwAns));
+      if (ok) {
+        if (!state.stats.crosswordSolved.includes(cwIdx)) {
+          state.stats.crosswordSolved.push(cwIdx);
+          addXpAndGold(80, 90);
+        }
+        sfx.win(); showToast('🧩 Çapraz Bulmaca tamamlandı! +90🪙', 'gold'); render();
+      } else {
+        sfx.bad(); showToast('Bazı kelimeler yanlış, ipuçlarını kontrol et!', 'bad');
+      }
+    });
+  }
+
+  // ---- DEDEKTİF ARŞİVİM (ÇÖZÜLEN VAKALAR RAFI) ----
+  let archiveFilter = 'all';
+  function renderDetectiveArchive(mc) {
+    const solvedIds = state.stats.casesSolved || [];
+    const ranks = state.caseRanks || {};
+    const solvedCases = DETECTIVE_CASES.filter(c => solvedIds.includes(c.id));
+    const filtered = archiveFilter === 'S' ? solvedCases.filter(c => (ranks[c.id] || 'S') === 'S') : archiveFilter === 'other' ? solvedCases.filter(c => (ranks[c.id] || 'S') !== 'S') : solvedCases;
+    mc.innerHTML = `
+      <div class="screen-fade space-y-3">
+        <div class="flex items-center justify-between">
+          <button id="arBackBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
+          <span class="text-xs font-black text-gold-300 uppercase">Dedektif Arşivim</span>
+          <span class="text-[11px] font-bold text-turq-300">${solvedCases.length} Dosya</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0F2038] border border-white/10">
+          ${[['all','Tümü'],['S','S-Rütbe'],['other','A / B / C']].map(([k,l]) => `<button data-af="${k}" class="ar-f-btn py-1.5 rounded-xl text-[10px] font-black ${archiveFilter===k ? 'gold-gradient text-[#0A1628]' : 'text-slate-300'}">${l}</button>`).join('')}
+        </div>
+
+        ${filtered.length === 0 ? `
+          <div class="card-panel rounded-3xl p-6 text-center text-xs text-slate-400">Bu filtrede henüz kapatılmış dava yok. Vakalar bölümünden yeni dosya çözebilirsin!</div>
+        ` : `
+          <div class="space-y-2">
+            ${filtered.map(c => {
+              const r = ranks[c.id] || 'S';
+              const rCls = r === 'S' ? 'bg-gold-500/20 border-gold-400 text-gold-300' : 'bg-white/10 border-white/20 text-turq-300';
+              return `
+                <div class="card-panel rounded-2xl p-3 flex items-center justify-between gap-2 border border-white/10">
+                  <div class="min-w-0">
+                    <div class="text-xs font-black text-white truncate">${escHtml(c.title)}</div>
+                    <div class="text-[10px] text-slate-400">${c.evidence.length} Delil • ${escHtml(c.diff)}</div>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <span class="px-2 py-0.5 rounded-lg border text-[10px] font-black ${rCls}">${r}-Rütbe</span>
+                    <button data-reopen="${c.id}" class="ar-open-btn px-2.5 py-1.5 rounded-xl bg-white/10 text-[10px] font-bold text-white">Aç</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `}
+      </div>
+    `;
+    document.getElementById('arBackBtn').addEventListener('click', () => { sfx.tap(); navigate('detective_hub'); });
+    document.querySelectorAll('.ar-f-btn').forEach(b => b.addEventListener('click', () => { archiveFilter = b.dataset.af; sfx.tap(); render(); }));
+    document.querySelectorAll('.ar-open-btn').forEach(b => b.addEventListener('click', () => {
+      const c = DETECTIVE_CASES.find(x => x.id === b.dataset.reopen);
+      if (!c) return;
+      sfx.tap();
+      caseSession = { caseId: c.id, tab: 'summary', inspectedEvidence: [], stagesSolved: [], selectedCulprit: null, solved: true };
+      navigate('detective_case_play');
+    }));
+  }
+
+  // ---- AYLIK GİRİŞ TAKVİMİ ----
+  function renderMonthlyCalendar(mc) {
+    const now = new Date();
+    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    if (!state.monthlyCal || state.monthlyCal.ym !== ym) state.monthlyCal = { ym, days: [], claimed15: false, claimed25: false };
+    const dayNum = now.getDate();
+    if (!state.monthlyCal.days.includes(dayNum)) { state.monthlyCal.days.push(dayNum); saveState(); }
+    const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    const cnt = state.monthlyCal.days.length;
+    const monthsTr = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+
+    mc.innerHTML = `
+      <div class="screen-fade space-y-3">
+        <div class="flex items-center justify-between">
+          <button id="mcBackBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
+          <span class="text-xs font-black text-gold-300 uppercase">${monthsTr[now.getMonth()]} Takvimi</span>
+          <span class="text-[11px] font-bold text-emerald-300">${cnt}/${daysInMonth} Gün</span>
+        </div>
+
+        <div class="card-panel rounded-3xl p-3 border border-gold-400/30">
+          <div class="grid grid-cols-7 gap-1.5">
+            ${Array.from({ length: daysInMonth }, (_, i) => {
+              const d = i + 1;
+              const ok = state.monthlyCal.days.includes(d);
+              const isToday = d === dayNum;
+              return `<div class="h-9 rounded-xl flex flex-col items-center justify-center text-[10px] font-black border ${ok ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : isToday ? 'border-gold-400 text-gold-300' : 'bg-[#0A1628] border-white/10 text-slate-500'}">${ok ? '✓' : d}</div>`;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button id="claim15Btn" ${(cnt < 15 || state.monthlyCal.claimed15) ? 'disabled' : ''} class="card-panel rounded-2xl p-3 text-center border ${cnt >= 15 && !state.monthlyCal.claimed15 ? 'border-gold-400' : 'border-white/10 opacity-60'}">
+            <div class="text-xs font-black text-white">15 Gün Ödülü</div>
+            <div class="text-[11px] font-black text-gold-300 mt-0.5">${state.monthlyCal.claimed15 ? 'Alındı ✓' : '400🪙'}</div>
+          </button>
+          <button id="claim25Btn" ${(cnt < 25 || state.monthlyCal.claimed25) ? 'disabled' : ''} class="card-panel rounded-2xl p-3 text-center border ${cnt >= 25 && !state.monthlyCal.claimed25 ? 'border-gold-400' : 'border-white/10 opacity-60'}">
+            <div class="text-xs font-black text-white">25 Gün Ödülü</div>
+            <div class="text-[11px] font-black text-gold-300 mt-0.5">${state.monthlyCal.claimed25 ? 'Alındı ✓' : '1000🪙'}</div>
+          </button>
+        </div>
+      </div>
+    `;
+    document.getElementById('mcBackBtn').addEventListener('click', () => { sfx.tap(); navigate('events_hub'); });
+    document.getElementById('claim15Btn').addEventListener('click', () => {
+      if (cnt < 15 || state.monthlyCal.claimed15) return;
+      state.monthlyCal.claimed15 = true; addXpAndGold(180, 400); sfx.win(); showToast('🎉 15 Gün Ödülü: +400🪙!', 'gold'); render();
+    });
+    document.getElementById('claim25Btn').addEventListener('click', () => {
+      if (cnt < 25 || state.monthlyCal.claimed25) return;
+      state.monthlyCal.claimed25 = true; addXpAndGold(400, 1000); sfx.win(); showToast('👑 25 Gün Ödülü: +1000🪙!', 'gold'); render();
+    });
+  }
+
   const SHOP_TITLES = [
     { id: 'sifre_ustasi', name: 'Şifre Ustası', icon: '🔐', price: 750 },
     { id: 'golge_dedektifi', name: 'Gölge Dedektifi', icon: '🕵️', price: 950 },

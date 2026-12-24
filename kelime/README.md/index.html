@@ -6692,14 +6692,14 @@ tailwind.config = {
     });
     const rob = document.getElementById('replayOnboardingBtn');
     if (rob) rob.addEventListener('click', () => { sfx.tap(); openOnboardingModal(); });
-    document.getElementById('exportSaveBtn').addEventListener('click', () => {
+    const _expBtn = document.getElementById('exportSaveBtn'); if (_expBtn) _expBtn.addEventListener('click', () => {
       sfx.tap();
       const raw = JSON.stringify(state);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(raw).then(() => showToast('Yedek kodu kopyalandı!', 'good')).catch(() => fallbackCopy(raw));
       } else { fallbackCopy(raw); }
     });
-    document.getElementById('importSaveBtn').addEventListener('click', () => {
+    const _impBtn = document.getElementById('importSaveBtn'); if (_impBtn) _impBtn.addEventListener('click', () => {
       sfx.tap();
       showModal(`
         <h3 class="text-lg font-black text-white mb-1">Yedek Yükle</h3>
@@ -6722,7 +6722,7 @@ tailwind.config = {
       });
     });
 
-    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+    const _rstBtn = document.getElementById('resetProgressBtn'); if (_rstBtn) _rstBtn.addEventListener('click', () => {
       sfx.tap();
       showModal(`
         <h3 class="text-lg font-black text-white mb-1">İlerlemeyi Sıfırla</h3>

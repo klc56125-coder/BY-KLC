@@ -581,7 +581,7 @@ tailwind.config = {
     osc.start(ctx.currentTime + delay);
     osc.stop(ctx.currentTime + delay + dur);
   }
-  const APP_VERSION = '3.0.0';
+  const APP_VERSION = '3.1.0';
   const APP_CHANGELOG = [
     { icon: '🎡', title: 'Kelime Çarkı (WOW Tarzı)', desc: 'Kelime Dedektifi altında 30 bölümlü yeni dairesel harf çarkı bulmaca modu eklendi.' },
     { icon: '🌍', title: '12 Dil Seçeneği', desc: 'Ayarlar bölümüne Türkçe dahil 12 farklı dil desteği eklendi.' },
@@ -699,18 +699,18 @@ tailwind.config = {
 
   const TITLES = [
     { id: 'default', name: 'Aday Dedektif', price: 0 },
-    { id: 'shadow', name: 'Gölge Müfettiş', price: 120 },
-    { id: 'wordlord', name: 'Sözlük Efendisi', price: 200 },
-    { id: 'night', name: 'Gece Avcısı', price: 280 },
-    { id: 'breaker', name: 'Şifre Kırıcı', price: 360 },
-    { id: 'legend', name: 'Efsane Dedektif', price: 500 },
+    { id: 'shadow', name: 'Gölge Müfettiş', price: 650 },
+    { id: 'wordlord', name: 'Sözlük Efendisi', price: 850 },
+    { id: 'night', name: 'Gece Avcısı', price: 1050 },
+    { id: 'breaker', name: 'Şifre Kırıcı', price: 1250 },
+    { id: 'legend', name: 'Efsane Dedektif', price: 1650 },
   ];
 
   const THEMES = [
     { id: 'navy', name: 'Klasik Lacivert', swatch: 'from-[#0D1B30] to-[#0A1628]', price: 0 },
-    { id: 'crimson', name: 'Kızıl Dosya', swatch: 'from-[#270F1C] to-[#190B14]', price: 180 },
-    { id: 'emerald', name: 'Zümrüt Şifre', swatch: 'from-[#0B2520] to-[#081A17]', price: 220 },
-    { id: 'amethyst', name: 'Ametist Gece', swatch: 'from-[#1E1333] to-[#130C22]', price: 260 },
+    { id: 'crimson', name: 'Kızıl Dosya', swatch: 'from-[#270F1C] to-[#190B14]', price: 850 },
+    { id: 'emerald', name: 'Zümrüt Şifre', swatch: 'from-[#0B2520] to-[#081A17]', price: 1050 },
+    { id: 'amethyst', name: 'Ametist Gece', swatch: 'from-[#1E1333] to-[#130C22]', price: 1350 },
   ];
 
   const SPECIAL_DAILY_CIPHERS = [
@@ -2268,7 +2268,7 @@ tailwind.config = {
   }
 
   function updateNavHighlight() {
-    const activeTab = ['home','arena_hub','arena_room','arena_match','arena_end','detective_hub','detective_chapters','detective_play','detective_cases','detective_case_play','detective_vaults','detective_vault_play','events_hub','shop_hub','serial_case','cipher_lab_hub','cipher_caesar','cipher_numcode','time_travel_hub','hunter_classic','hunter_ws_themes','hunter_ws_play'].includes(currentView)
+    const activeTab = ['home','arena_hub','arena_room','arena_match','arena_end','detective_hub','detective_chapters','detective_play','detective_cases','detective_case_play','events_hub','shop_hub','serial_case','cipher_lab_hub','cipher_caesar','time_travel_hub','hunter_classic','hunter_ws_themes','hunter_ws_play'].includes(currentView)
       ? 'home' : currentView;
     document.querySelectorAll('.nav-btn').forEach(btn => {
       const isAct = btn.dataset.nav === activeTab;
@@ -2340,9 +2340,7 @@ tailwind.config = {
       case 'detective_play': return renderDetectivePlay(mc);
       case 'detective_cases': return renderDetectiveCases(mc);
       case 'detective_wow': return renderWowPuzzle(mc);
-      case 'detective_vaults': return renderVaultChainList(mc);
-      case 'detective_vault_play': return renderVaultChainPlay(mc);
-      case 'detective_case_play': return renderDetectiveCasePlay(mc);
+                  case 'detective_case_play': return renderDetectiveCasePlay(mc);
       case 'hunter_classic': return renderHunterClassic(mc);
       case 'hunter_ws_themes': return renderWordSearchThemes(mc);
       case 'hunter_ws_play': return renderWordSearchPlay(mc);
@@ -2353,8 +2351,7 @@ tailwind.config = {
       case 'serial_case': return renderSerialCase(mc);
       case 'cipher_lab_hub': return renderCipherLabHub(mc);
       case 'cipher_caesar': return renderCipherCaesar(mc);
-      case 'cipher_numcode': return renderCipherNumCode(mc);
-      case 'time_travel_hub': return renderTimeTravelHub(mc);
+            case 'time_travel_hub': return renderTimeTravelHub(mc);
       case 'leaderboard': return renderLeaderboard(mc);
       case 'settings': return renderSettings(mc);
       default: return renderHome(mc);
@@ -2959,7 +2956,7 @@ tailwind.config = {
     mc.innerHTML = `
       <div class="screen-fade space-y-3">
         <div class="flex items-center justify-between">
-          <button id="wsPlayBack" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Temalar</button>
+          <button id="wsPlayBack" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
           <span class="text-xs font-black text-purple-300 uppercase">${wsSession.theme.icon} ${wsSession.theme.name}</span>
           <span class="text-xs font-bold text-gold-300">${wsSession.found.length}/${wsSession.placed.length}</span>
         </div>
@@ -3659,7 +3656,7 @@ tailwind.config = {
     document.getElementById('arenaRematchBtn').addEventListener('click', () => {
       sfx.tap();
       if (hunterMode === 'classic') navigate('hunter_classic');
-      else if (hunterMode === 'timed') startArenaMatch('Süreli Av (90 sn)', []);
+      else if (hunterMode === 'timed') navigate('arena_hub');
       else if (hunterMode === 'daily') {
         const daySeed = new Date().getDate() + new Date().getMonth() * 31;
         startArenaMatch('Günlük Kelime Avı', [], daySeed % ARENA_POOLS.length);
@@ -4190,7 +4187,7 @@ tailwind.config = {
     mc.innerHTML = `
       <div class="screen-fade space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <button id="casePlayBack" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Vakalar</button>
+          <button id="casePlayBack" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
           <span class="text-xs font-black text-white truncate">${escHtml(c.title)}</span>
           <span class="text-[11px] font-bold text-gold-300">%${pct}</span>
         </div>
@@ -4776,8 +4773,10 @@ tailwind.config = {
 
       body.querySelectorAll('.unlock-stage-hint').forEach(btn => {
         btn.addEventListener('click', () => {
-          if (state.profile.gold < 30) { sfx.bad(); showToast('Yetersiz altın (30🪙 gerekli)', 'bad'); return; }
-          state.profile.gold -= 30; saveState(); updateHeader();
+          const _hc = Object.keys(caseSession.unlockedStageHints || {}).length;
+          const _hcost = 50 + (_hc * 35);
+          if (state.profile.gold < _hcost) { sfx.bad(); showToast(`Yetersiz altın (${_hcost}🪙 gerekli)`, 'bad'); return; }
+          state.profile.gold -= _hcost; saveState(); updateHeader();
           caseSession.unlockedStageHints[Number(btn.dataset.hintidx)] = true;
           sfx.hint(); render();
         });
@@ -4912,7 +4911,7 @@ tailwind.config = {
     mc.innerHTML = `
       <div class="screen-fade space-y-3.5">
         <div class="flex items-center justify-between">
-          <button id="vcpBack" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Kasalar</button>
+          <button id="vcpBack" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
           <span class="text-xs font-black text-gold-300">Kasa ${cfg.lvl} • ${cfg.digits} Hane</span>
           <span class="text-[11px] font-bold text-emerald-300">+${cfg.rewardGold}🪙</span>
         </div>
@@ -5819,21 +5818,21 @@ tailwind.config = {
           </div>
         </div>
 
-        <!-- Çerçeve Mağazası -->
+        <!-- Lig Çerçeveleri (12 Lig) -->
         <div class="card-panel rounded-3xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-200 uppercase tracking-wider">Çerçeve Mağazası</span>
-            <span class="text-[10px] font-bold text-turq-300">Kozmetik</span>
+            <span class="text-xs font-bold text-slate-200 uppercase tracking-wider">Lig Çerçeveleri</span>
+            <span class="text-[10px] font-bold text-turq-300">12 Lig</span>
           </div>
           <div class="grid grid-cols-3 gap-2">
             ${FRAMES.map(fr => {
-              const owned = (state.profile.unlockedFrames || ['default']).includes(fr.id);
-              const active = (state.profile.frame || 'default') === fr.id;
+              const owned = isFrameUnlocked(fr);
+              const active = (state.profile.frame || 'l1') === fr.id;
               return `
-                <button data-frid="${fr.id}" class="fr-btn rounded-2xl p-2.5 text-center border transition ${active ? 'bg-gold-500/15 border-gold-400' : 'bg-[#0F2038] border-white/10 hover:border-turq-400/50'}">
-                  <div class="w-10 h-10 mx-auto rounded-xl bg-[#0A1628] flex items-center justify-center text-lg ${fr.cls}">${state.profile.avatar}</div>
-                  <div class="text-[10px] font-bold text-white mt-1.5 truncate">${fr.name}</div>
-                  <div class="text-[9px] font-extrabold ${active ? 'text-emerald-300' : 'text-gold-300'}">${owned ? (active ? 'Kullanımda ✓' : 'Seç') : `🪙 ${fr.price}`}</div>
+                <button data-frid="${fr.id}" class="fr-btn rounded-2xl p-2 text-center border transition ${active ? 'bg-gold-500/15 border-gold-400' : owned ? 'bg-[#0F2038] border-white/15' : 'bg-[#08101E] border-white/5 opacity-60'}">
+                  <div class="w-10 h-10 mx-auto rounded-xl bg-[#0A1628] flex items-center justify-center text-lg ${owned ? fr.cls : 'border border-white/15'}">${owned ? state.profile.avatar : '🔒'}</div>
+                  <div class="text-[9px] font-bold text-white mt-1 truncate">${fr.name}</div>
+                  <div class="text-[8px] font-extrabold ${active ? 'text-emerald-300' : owned ? 'text-turq-300' : 'text-slate-400'}">${owned ? (active ? 'Takılı ✓' : 'Seç') : `${fr.leagueName}`}</div>
                 </button>
               `;
             }).join('')}
@@ -5955,57 +5954,6 @@ tailwind.config = {
       try { sfx.gold(); } catch (_) {}
       showToast('+250🪙 Davet ödülü eklendi!', 'gold');
     });
-    const shb = document.getElementById('buyShieldBtn');
-    if (shb) shb.addEventListener('click', () => {
-      if (state.profile.gold < 450) { sfx.bad(); showToast('Yeterli altın yok (450🪙)', 'bad'); return; }
-      state.profile.gold -= 200;
-      state.streakShields = (state.streakShields || 0) + 1;
-      saveState(); updateHeader(); sfx.gold();
-      showToast('🛡️ 1x Seri Koruma Kalkanı alındı!', 'good'); render();
-    });
-    const gbb = document.getElementById('buyGoldBoostBtn');
-    if (gbb) gbb.addEventListener('click', () => {
-      if (state.goldBoostUntil && state.goldBoostUntil > Date.now()) { showToast('2x Altın Saati zaten aktif!', 'info'); return; }
-      if (state.profile.gold < 600) { sfx.bad(); showToast('Yeterli altın yok (600🪙)', 'bad'); return; }
-      state.profile.gold -= 250;
-      state.goldBoostUntil = Date.now() + 15 * 60 * 1000;
-      saveState(); updateHeader(); sfx.win(); launchConfetti();
-      pushNotification('2x Altın Saati Aktif!', '15 dakika boyunca tüm altın ödülleri 2 kat!', '⚡');
-      showToast('⚡ 15 dk 2x Altın Saati başladı!', 'gold'); render();
-    });
-    document.querySelectorAll('.open-chest-btn').forEach(cb => {
-      cb.addEventListener('click', () => {
-        const tier = cb.dataset.chest;
-        const price = Number(cb.dataset.price);
-        if (state.profile.gold < price) { sfx.bad(); showToast(`Yeterli altın yok (${price}🪙)`, 'bad'); return; }
-        state.profile.gold -= price;
-        const roll = Math.random();
-        let icon = '🎁', title = 'Sandık Açıldı!', msg = '';
-        const lockedFrames = FRAMES.filter(f => !(state.profile.unlockedFrames || ['default']).includes(f.id));
-        if (tier === 'gold' && roll < 0.35 && lockedFrames.length) {
-          const fr = lockedFrames[Math.floor(Math.random() * lockedFrames.length)];
-          if (!state.profile.unlockedFrames) state.profile.unlockedFrames = ['default'];
-          state.profile.unlockedFrames.push(fr.id);
-          state.profile.frame = fr.id;
-          icon = '🖼️'; msg = `Efsanevi Çerçeve kazandın: ${fr.name}!`;
-        } else if (roll < 0.35) {
-          state.labTicket = { date: '', used: false };
-          icon = '🎟️'; msg = '1 adet -15 dk Laboratuvar Hızlandırıcı kazandın!';
-        } else if (roll < 0.7) {
-          const g = tier === 'gold' ? 700 : tier === 'silver' ? 350 : 160;
-          state.profile.gold += g; icon = '🪙'; msg = `Büyük şans! +${g} Altın çıktı!`;
-        } else {
-          const xp = tier === 'gold' ? 220 : tier === 'silver' ? 120 : 60;
-          const lp = tier === 'gold' ? 60 : tier === 'silver' ? 30 : 15;
-          state.profile.leaguePoints += lp;
-          addXpAndGold(xp, 0);
-          icon = '⭐'; msg = `+${xp} XP ve +${lp} LP kazandın!`;
-        }
-        saveState(); updateHeader();
-        showCelebrationModal(icon, title, msg);
-        render();
-      });
-    });
     const wcb = document.getElementById('openWordColBtn');
     if (wcb) wcb.addEventListener('click', () => {
       sfx.tap();
@@ -6054,19 +6002,10 @@ tailwind.config = {
       btn.addEventListener('click', () => {
         const fr = FRAMES.find(x => x.id === btn.dataset.frid);
         if (!fr) return;
-        if (!state.profile.unlockedFrames) state.profile.unlockedFrames = ['default'];
-        if (state.profile.unlockedFrames.includes(fr.id)) {
-          state.profile.frame = fr.id;
-          sfx.tap(); saveState(); updateHeader(); render();
-          showToast(`${fr.name} çerçevesi takıldı!`, 'good');
-        } else if (state.profile.gold >= fr.price) {
-          state.profile.gold -= fr.price;
-          state.profile.unlockedFrames.push(fr.id);
-          state.profile.frame = fr.id;
-          sfx.coin(); vibe(25); saveState(); updateHeader(); render();
-          showToast(`${fr.name} açıldı ve takıldı!`, 'gold');
+        if (isFrameUnlocked(fr)) {
+          state.profile.frame = fr.id; sfx.tap(); saveState(); updateHeader(); showToast(`${fr.name} takıldı!`, 'good'); render();
         } else {
-          sfx.bad(); showToast(`Yetersiz altın (${fr.price}🪙 gerekli)`, 'bad');
+          sfx.bad(); showToast(`Bu çerçeve ${fr.leagueName} Liginde (${fr.minLp} LP) açılır!`, 'info');
         }
       });
     });
@@ -6896,7 +6835,7 @@ tailwind.config = {
         icon: '🏹',
         badge: '1 / 3 • KELİME AVCISI',
         title: 'Kelimeleri Bul, Zekânı Kanıtla!',
-        desc: 'Klasik (100 bölüm), Süreli Av, Gizli Kelime (100 tema), Günlük Av ve canlı çok oyunculu düellolarda yarış. Altın, XP ve Lig Puanı topla!'
+        desc: 'Klasik (250 bölüm), Gizli Kelime (250 tema), Günlük Av ve canlı çok oyunculu düellolarda yarış. Altın, XP ve Lig Puanı topla!'
       },
       {
         icon: '🔬',

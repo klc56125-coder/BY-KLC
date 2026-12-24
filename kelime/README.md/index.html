@@ -84,9 +84,11 @@ tailwind.config = {
     border-color: #99F6E4 !important;
     box-shadow: 0 0 14px rgba(45, 212, 191, 0.55) !important;
   }
-  .screen-fade { animation: fadeSlide 0.24s ease-out; }
+  html, body, button, a, div { -webkit-tap-highlight-color: transparent; }
+  .screen-fade { animation: none; }
+  body.view-transition .screen-fade { animation: fadeSlide 0.16s ease-out; }
   @keyframes fadeSlide {
-    from { opacity: 0; transform: translateY(8px); }
+    from { opacity: 0.35; transform: translateY(4px); }
     to { opacity: 1; transform: translateY(0); }
   }
   @keyframes pulseGold {
@@ -2327,8 +2329,16 @@ tailwind.config = {
   /* =====================================================================
      6. EKRAN RENDERLEYİCİLER
      ===================================================================== */
+  let __lastRenderedView = null;
   function render() {
     const mc = document.getElementById('mainContent');
+    if (__lastRenderedView !== currentView) {
+      __lastRenderedView = currentView;
+      document.body.classList.add('view-transition');
+      setTimeout(() => document.body.classList.remove('view-transition'), 220);
+    } else {
+      document.body.classList.remove('view-transition');
+    }
     switch (currentView) {
       case 'home': return renderHome(mc);
       case 'arena_hub': return renderArenaHub(mc);
@@ -3756,26 +3766,30 @@ tailwind.config = {
   let wowCur = { lvl: 0, picked: [], found: [] };
   function renderWowPuzzle(mc) {
     if (!state.stats.wowSolved) state.stats.wowSolved = [];
-    const idx = Math.min(WOW_LEVELS.length - 1, wowCur.lvl || state.stats.wowSolved.length);
+    const idx = Math.min(WOW_LEVELS.length - 1, (typeof wowCur.lvl === 'number' && wowCur.lvl >= 0) ? wowCur.lvl : state.stats.wowSolved.length);
     if (wowCur.lvl !== idx) { wowCur = { lvl: idx, picked: [], found: [] }; }
     const pack = WOW_LEVELS[idx];
     const targetWords = pack.words.filter(w => w.length >= 2);
-    const wordStr = wowCur.picked.map(i => pack.letters[i]).join('');
-    const allFound = wowCur.found.length >= Math.min(3, targetWords.length);
+    const goalCount = Math.min(3, targetWords.length);
+    const allFound = wowCur.found.length >= goalCount;
 
     const n = pack.letters.length;
-    const rad = 72;
-    const cx = 100, cy = 100;
+    const size = 220;
+    const cx = size / 2, cy = size / 2, rad = 76;
+    const coords = pack.letters.map((_, i) => {
+      const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
+      return { x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad };
+    });
 
     mc.innerHTML = `
-      <div class="screen-fade space-y-3">
+      <div class="screen-fade space-y-3" style="touch-action:pan-y;user-select:none;">
         <div class="flex items-center justify-between">
           <button id="wowBackBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
           <span class="text-xs font-black text-emerald-300 uppercase">Kelime Çarkı ${idx + 1}/${WOW_LEVELS.length}</span>
-          <span class="text-[11px] font-bold text-gold-300">${wowCur.found.length}/${Math.min(3, targetWords.length)}</span>
+          <span id="wowProgBadge" class="text-[11px] font-bold text-gold-300">${wowCur.found.length}/${goalCount}</span>
         </div>
 
-        <div class="card-panel rounded-2xl p-3 flex flex-wrap gap-1.5 justify-center border border-emerald-400/30">
+        <div id="wowWordSlots" class="card-panel rounded-2xl p-3 flex flex-wrap gap-1.5 justify-center border border-emerald-400/30">
           ${targetWords.slice(0, 4).map(w => {
             const ok = wowCur.found.includes(w);
             return `<span class="px-2.5 py-1 rounded-lg text-xs font-black tracking-widest border ${ok ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200' : 'bg-[#0A1628] border-white/15 text-slate-500'}">${ok ? w : '_ '.repeat(w.length).trim()}</span>`;
@@ -3783,60 +3797,126 @@ tailwind.config = {
         </div>
 
         <div class="text-center">
-          <div class="inline-block min-w-[140px] min-h-[38px] px-4 py-1.5 rounded-2xl bg-[#0A1628] border border-gold-400/50 text-lg font-black tracking-[0.2em] text-gold-300">${wordStr || '· · ·'}</div>
+          <div id="wowPreview" class="inline-block min-w-[140px] min-h-[38px] px-4 py-1.5 rounded-2xl bg-[#0A1628] border border-gold-400/50 text-lg font-black tracking-[0.2em] text-gold-300">· · ·</div>
+          <div class="text-[10px] text-slate-400 mt-1">Harflerin üzerinden parmağını çizgiyle sürükle</div>
         </div>
 
-        <div class="relative mx-auto" style="width:200px;height:200px;">
+        <div id="wowWheel" class="relative mx-auto" style="width:${size}px;height:${size}px;touch-action:none;user-select:none;-webkit-user-select:none;">
           <div class="absolute inset-2 rounded-full bg-gradient-to-br from-[#0F2038] to-[#091322] border-2 border-turq-400/40 shadow-2xl"></div>
+          <svg id="wowLineSvg" width="${size}" height="${size}" class="absolute inset-0 pointer-events-none" style="z-index:1;">
+            <polyline id="wowLine" fill="none" stroke="#FBBF24" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" opacity="0.92" points=""></polyline>
+          </svg>
           ${pack.letters.map((ch, i) => {
-            const ang = (Math.PI * 2 * i) / n - Math.PI / 2;
-            const x = cx + Math.cos(ang) * rad;
-            const y = cy + Math.sin(ang) * rad;
-            const sel = wowCur.picked.includes(i);
-            return `<button data-wi="${i}" style="left:${x}px;top:${y}px;transform:translate(-50%,-50%);" class="wow-letter-btn absolute w-12 h-12 rounded-full text-lg font-black border-2 transition ${sel ? 'gold-gradient text-[#0A1628] border-white scale-110' : 'bg-[#162B4D] text-white border-white/25'}">${ch}</button>`;
+            const p = coords[i];
+            return `<div data-wi="${i}" style="left:${p.x}px;top:${p.y}px;transform:translate(-50%,-50%);z-index:2;" class="wow-letter-node absolute w-12 h-12 rounded-full flex items-center justify-center text-lg font-black border-2 bg-[#162B4D] text-white border-white/25 transition-colors duration-100">${ch}</div>`;
           }).join('')}
         </div>
 
-        <div class="grid grid-cols-3 gap-2">
-          <button id="wowClearBtn" class="py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Sil</button>
-          <button id="wowCheckBtn" class="py-2.5 rounded-xl gold-gradient text-[#0A1628] text-xs font-black">GÖNDER</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="wowClearBtn" class="py-2.5 rounded-xl bg-white/10 text-xs font-bold text-slate-200">Temizle</button>
           <button id="wowNextBtn" ${!allFound ? 'disabled' : ''} class="py-2.5 rounded-xl turq-gradient text-[#062120] text-xs font-black disabled:opacity-35">Sonraki →</button>
         </div>
       </div>
     `;
 
-    document.getElementById('wowBackBtn').addEventListener('click', () => { sfx.tap(); navigate('detective_hub'); });
-    document.querySelectorAll('.wow-letter-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        const i = Number(b.dataset.wi);
-        if (wowCur.picked.includes(i)) return;
-        wowCur.picked.push(i);
-        sfx.tap(); vibe(10); render();
+    const wheel = document.getElementById('wowWheel');
+    const line = document.getElementById('wowLine');
+    const preview = document.getElementById('wowPreview');
+    const nodes = Array.from(wheel.querySelectorAll('.wow-letter-node'));
+    let dragging = false;
+
+    function updateVisual(curX, curY) {
+      const pts = wowCur.picked.map(i => `${coords[i].x},${coords[i].y}`);
+      if (dragging && typeof curX === 'number' && typeof curY === 'number' && wowCur.picked.length > 0) {
+        pts.push(`${curX},${curY}`);
+      }
+      line.setAttribute('points', pts.join(' '));
+      const wordStr = wowCur.picked.map(i => pack.letters[i]).join('');
+      preview.textContent = wordStr || '· · ·';
+      nodes.forEach((el, i) => {
+        if (wowCur.picked.includes(i)) {
+          el.classList.add('gold-gradient', 'text-[#0A1628]', 'border-white');
+          el.classList.remove('bg-[#162B4D]', 'text-white', 'border-white/25');
+        } else {
+          el.classList.remove('gold-gradient', 'text-[#0A1628]', 'border-white');
+          el.classList.add('bg-[#162B4D]', 'text-white', 'border-white/25');
+        }
       });
-    });
-    document.getElementById('wowClearBtn').addEventListener('click', () => { wowCur.picked = []; sfx.tap(); render(); });
-    document.getElementById('wowCheckBtn').addEventListener('click', () => {
+    }
+
+    function hitTestLetter(clientX, clientY) {
+      const rect = wheel.getBoundingClientRect();
+      const lx = clientX - rect.left;
+      const ly = clientY - rect.top;
+      for (let i = 0; i < coords.length; i++) {
+        const dx = lx - coords[i].x;
+        const dy = ly - coords[i].y;
+        if (dx * dx + dy * dy <= 28 * 28) return { idx: i, lx, ly };
+      }
+      return { idx: -1, lx, ly };
+    }
+
+    function submitPicked() {
       const w = wowCur.picked.map(i => pack.letters[i]).join('');
       wowCur.picked = [];
-      if (w.length < 2) { showToast('En az 2 harf seç!', 'info'); render(); return; }
-      if (wowCur.found.includes(w)) { showToast('Zaten buldun!', 'info'); render(); return; }
+      updateVisual();
+      if (w.length < 2) return;
+      if (wowCur.found.includes(w)) {
+        showToast('Zaten buldun!', 'info');
+        return;
+      }
       if (targetWords.includes(w)) {
         wowCur.found.push(w);
-        sfx.good(); vibe(20);
+        sfx.good(); vibe(18);
         showToast(`✓ Harika: ${w}!`, 'good');
-        if (wowCur.found.length >= Math.min(3, targetWords.length) && !state.stats.wowSolved.includes(idx)) {
+        if (wowCur.found.length >= goalCount && !state.stats.wowSolved.includes(idx)) {
           state.stats.wowSolved.push(idx);
           addXpAndGold(55, 65);
         }
+        render();
       } else {
-        sfx.bad(); showToast('Bu bölümde bu kelime yok.', 'bad');
+        sfx.bad();
+        showToast('Bu bölümde bu kelime yok.', 'bad');
       }
-      render();
+    }
+
+    wheel.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      try { wheel.setPointerCapture(e.pointerId); } catch (_) {}
+      dragging = true;
+      wowCur.picked = [];
+      const h = hitTestLetter(e.clientX, e.clientY);
+      if (h.idx >= 0) {
+        wowCur.picked.push(h.idx);
+        sfx.tap(); vibe(8);
+      }
+      updateVisual(h.lx, h.ly);
     });
+
+    wheel.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      e.preventDefault();
+      const h = hitTestLetter(e.clientX, e.clientY);
+      if (h.idx >= 0 && !wowCur.picked.includes(h.idx)) {
+        wowCur.picked.push(h.idx);
+        sfx.tap(); vibe(8);
+      }
+      updateVisual(h.lx, h.ly);
+    });
+
+    function finishDrag(e) {
+      if (!dragging) return;
+      dragging = false;
+      submitPicked();
+    }
+    wheel.addEventListener('pointerup', finishDrag);
+    wheel.addEventListener('pointercancel', finishDrag);
+
+    document.getElementById('wowBackBtn').addEventListener('click', () => { sfx.tap(); navigate('detective_hub'); });
+    document.getElementById('wowClearBtn').addEventListener('click', () => { wowCur.picked = []; dragging = false; updateVisual(); sfx.tap(); });
     document.getElementById('wowNextBtn').addEventListener('click', () => {
       sfx.tap();
-      if (idx + 1 < WOW_LEVELS.length) { wowCur = { lvl: idx + 1, picked: [], found: [] }; }
-      else { wowCur = { lvl: 0, picked: [], found: [] }; }
+      wowCur = { lvl: (idx + 1 < WOW_LEVELS.length) ? idx + 1 : 0, picked: [], found: [] };
       render();
     });
   }
@@ -6523,14 +6603,17 @@ tailwind.config = {
     return I18N_UI[code] || I18N_UI.tr;
   }
   function applyLanguage() {
-    const code = (state && state.settings && state.settings.lang) || 'tr';
-    document.documentElement.lang = code;
-    document.documentElement.dir = (code === 'ar') ? 'rtl' : 'ltr';
-    const lp = getLangPack();
-    const navLabels = document.querySelectorAll('#bottomNav button .text-\[10px\], #bottomNav button span:last-child');
-    if (navLabels.length >= 5) {
-      lp.nav.forEach((lbl, i) => { if (navLabels[i]) navLabels[i].textContent = lbl; });
-    }
+    try {
+      const code = (state && state.settings && state.settings.lang) || 'tr';
+      document.documentElement.lang = code;
+      document.documentElement.dir = (code === 'ar') ? 'rtl' : 'ltr';
+      const lp = getLangPack();
+      const navBtns = document.querySelectorAll('#bottomNav button.nav-btn');
+      navBtns.forEach((btn, i) => {
+        const lblSpan = btn.querySelectorAll('span')[1];
+        if (lblSpan && lp.nav[i]) lblSpan.textContent = lp.nav[i];
+      });
+    } catch (e) {}
   }
 
   function renderSettings(mc) {

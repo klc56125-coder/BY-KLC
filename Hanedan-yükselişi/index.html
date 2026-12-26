@@ -17028,8 +17028,8 @@
       (function registerHistoricalChapters() {
         const imgMap = {
           divan: IMAGES.divan, battle: IMAGES.battle, square: IMAGES.square,
-          market: IMAGES.market, camp: IMAGES.camp, farm: IMAGES.farm,
-          home: IMAGES.home, village: IMAGES.village
+          market: IMAGES.bilecik, camp: IMAGES.camp, farm: IMAGES.farm,
+          home: IMAGES.home, village: IMAGES.sogut
         };
 
         // 45 chapter (21..65) * 59 + 35 chapter (66..100) * 58 = 4,685 scenes -> 315 + 4,685 = 5,000 playable scenes
@@ -17301,13 +17301,13 @@
           if (/alp|asker|savaş|kılıç|kuşat|hücum|baskın|kale|akın|ordu|cephe|sefer|süvari|topçu|hilal/.test(txt)) {
             img = IMAGES.battle;
           } else if (/ticaret|tüccar|kervan|pazar|çarşı|bilecik|hazine|akçe|gümrük|esnaf|han|bedesten/.test(txt)) {
-            img = IMAGES.market;
+            img = IMAGES.bilecik;
           } else if (/tarım|çiftlik|toprak|köy|ekin|dokuma|buğday|tarla|iskân|değirmen|hasat/.test(txt)) {
             img = IMAGES.farm;
           } else if (/divan|elçi|barış|adalet|mühür|ferman|hukuk|medrese|vakıf|şifahane|ilim/.test(txt)) {
             img = IMAGES.divan;
           } else {
-            const cycle = [IMAGES.farm, IMAGES.market, IMAGES.battle];
+            const cycle = [IMAGES.farm, IMAGES.bilecik, IMAGES.battle];
             img = cycle[idx % cycle.length];
           }
 
@@ -17328,6 +17328,7 @@
           if (idx === 0 && !ch.tagType) { theme = "emerald"; icon = "🌾"; }
           else if (idx === 1 && !ch.tagType) { theme = "navy"; icon = "💰"; }
           else if (idx === 2 && !ch.tagType) { theme = "crimson"; icon = "⚔️"; }
+          if (!img) img = fallbackImg || IMAGES.sogut || IMAGES.bilecik;
           return { theme, icon, img };
         }
 

@@ -158,6 +158,255 @@
       letter-spacing: 0.6px;
       color: #b7a37e;
     }
+
+    /* ==================== SÖZLÜK & HANEDAN KARNESİ ==================== */
+    .glossary-input {
+      width: 100%;
+      padding: 8px 10px;
+      margin: 8px 0 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(216, 180, 106, 0.5);
+      background: rgba(18, 13, 9, 0.92);
+      color: #f6ecd7;
+      font-size: 13px;
+    }
+    .glossary-list {
+      max-height: 52vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .glossary-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(245, 234, 210, 0.08);
+      border-left: 3px solid #d8b46a;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: #f2e4c6;
+    }
+    .glossary-item strong { color: #ffe8a3; display: block; margin-bottom: 2px; }
+    .report-card-box {
+      padding: 12px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(46, 33, 20, 0.95), rgba(20, 15, 11, 0.98));
+      border: 1.5px solid #d8b46a;
+      color: #f6ecd7;
+      text-align: center;
+    }
+    .rc-name { font-family: Georgia, serif; font-size: 18px; font-weight: 800; color: #fff0b8; }
+    .rc-sub { font-size: 12px; color: #d8c49a; margin-top: 2px; }
+    .rc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    .rc-stat { padding: 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(216, 180, 106, 0.35); }
+    .rc-stat strong { display: block; font-size: 16px; color: #ffe89e; }
+    .rc-stat span { font-size: 11px; color: #d4c09a; }
+    .rc-path { padding: 8px; border-radius: 8px; background: rgba(216, 180, 106, 0.12); font-size: 12.5px; }
+
+
+    /* ==================== GÖRSEL REFERANS SEÇENEK KARTLARI (KOYU PANORAMİK BANNER) ==================== */
+    .story-unified-card .choices-list {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 11px !important;
+      padding: 10px 12px 6px !important;
+      background: linear-gradient(180deg, rgba(16, 13, 10, 0.96), rgba(11, 9, 7, 0.98)) !important;
+    }
+
+    .story-unified-card .choice-btn.fate-card {
+      position: relative !important;
+      display: flex !important;
+      align-items: stretch !important;
+      width: 100% !important;
+      min-height: 92px !important;
+      padding: 0 !important;
+      border-radius: 10px !important;
+      overflow: hidden !important;
+      text-align: left !important;
+      cursor: pointer !important;
+      border: 1.8px solid #c9a24f !important;
+      background: #141814 !important;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.58),
+        inset 0 0 0 1px rgba(255, 232, 173, 0.18) !important;
+      transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+    }
+
+    .story-unified-card .choice-btn.fate-card:hover {
+      transform: translateY(-2px) !important;
+      border-color: #f3d584 !important;
+      box-shadow:
+        0 10px 24px rgba(0, 0, 0, 0.68),
+        0 0 16px rgba(216, 180, 106, 0.30),
+        inset 0 0 0 1px rgba(255, 240, 196, 0.32) !important;
+    }
+
+    .story-unified-card .choice-btn.fate-card:active {
+      transform: translateY(1px) scale(0.992) !important;
+    }
+
+    /* Sol görsel dilimi */
+    .fate-bg-img {
+      position: absolute !important;
+      left: 0 !important;
+      top: 0 !important;
+      width: 46% !important;
+      height: 100% !important;
+      object-fit: cover !important;
+      filter: sepia(0.18) contrast(1.06) brightness(0.90) !important;
+      z-index: 1 !important;
+      pointer-events: none !important;
+    }
+
+    /* Görseli sağdaki koyu panele yumuşakça eriten geçiş katmanı */
+    .fate-gradient-fade {
+      position: absolute !important;
+      inset: 0 !important;
+      z-index: 2 !important;
+      pointer-events: none !important;
+    }
+    .fate-emerald .fate-gradient-fade {
+      background: linear-gradient(90deg, rgba(16, 28, 18, 0.08) 0%, rgba(16, 28, 18, 0.35) 24%, rgba(20, 26, 18, 0.94) 44%, rgba(24, 30, 18, 0.98) 100%);
+    }
+    .fate-navy .fate-gradient-fade {
+      background: linear-gradient(90deg, rgba(14, 24, 34, 0.08) 0%, rgba(14, 24, 34, 0.38) 24%, rgba(16, 25, 34, 0.94) 44%, rgba(18, 28, 38, 0.98) 100%);
+    }
+    .fate-crimson .fate-gradient-fade {
+      background: linear-gradient(90deg, rgba(38, 14, 14, 0.10) 0%, rgba(38, 14, 14, 0.40) 24%, rgba(44, 16, 16, 0.94) 44%, rgba(52, 18, 18, 0.98) 100%);
+    }
+
+    /* Sol üst asılı kurdele + Romen rakamlı altın madalyon */
+    .fate-ribbon {
+      position: relative !important;
+      z-index: 4 !important;
+      width: 44px !important;
+      margin: 0 0 auto 8px !important;
+      padding: 6px 0 12px !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: flex-start !important;
+      flex-shrink: 0 !important;
+      clip-path: polygon(0 0, 100% 0, 100% 82%, 50% 100%, 0 82%);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.55);
+    }
+    .fate-emerald .fate-ribbon { background: linear-gradient(180deg, #2d5a3a, #193822); border-top: 2px solid #d8b46a; }
+    .fate-navy    .fate-ribbon { background: linear-gradient(180deg, #274868, #162b40); border-top: 2px solid #d8b46a; }
+    .fate-crimson .fate-ribbon { background: linear-gradient(180deg, #7d2222, #4d1212); border-top: 2px solid #d8b46a; }
+
+    .fate-medallion {
+      width: 30px !important;
+      height: 30px !important;
+      border-radius: 50% !important;
+      border: 1.8px solid #f0cf7b !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-family: Georgia, "Palatino Linotype", serif !important;
+      font-weight: 800 !important;
+      font-size: 13px !important;
+      color: #fff2cc !important;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.45), 0 2px 6px rgba(0,0,0,0.5) !important;
+    }
+    .fate-emerald .fate-medallion { background: radial-gradient(circle at 35% 30%, #3d754d, #193521); }
+    .fate-navy    .fate-medallion { background: radial-gradient(circle at 35% 30%, #3a648f, #172b3f); }
+    .fate-crimson .fate-medallion { background: radial-gradient(circle at 35% 30%, #9b3030, #4b1212); }
+
+    /* Sağ metin & rozet alanı */
+    .fate-body {
+      position: relative !important;
+      z-index: 3 !important;
+      flex: 1 !important;
+      min-width: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      padding: 10px 12px 9px 18% !important;
+      gap: 6px !important;
+    }
+
+    .fate-title {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", serif !important;
+      font-size: clamp(13.5px, 3.6vw, 16px) !important;
+      font-weight: 700 !important;
+      line-height: 1.24 !important;
+      color: #f8efd8 !important;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92) !important;
+      text-transform: none !important;
+      word-wrap: break-word !important;
+      overflow-wrap: anywhere !important;
+    }
+
+    .fate-bottom {
+      display: flex !important;
+      align-items: flex-end !important;
+      justify-content: space-between !important;
+      gap: 8px !important;
+      flex-wrap: wrap !important;
+    }
+
+    .fate-hint {
+      flex: 1 !important;
+      min-width: 110px !important;
+      font-size: 11.2px !important;
+      line-height: 1.3 !important;
+      color: #d8caa8 !important;
+      text-shadow: 0 1px 5px rgba(0, 0, 0, 0.9) !important;
+    }
+
+    .fate-pill {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 4px !important;
+      padding: 4px 10px !important;
+      border-radius: 6px !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.2px !important;
+      white-space: nowrap !important;
+      color: #fff2cc !important;
+      border: 1.2px solid #d8b46a !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55) !important;
+      flex-shrink: 0 !important;
+      margin-left: auto !important;
+    }
+    .fate-emerald .fate-pill { background: linear-gradient(180deg, rgba(35, 76, 46, 0.95), rgba(20, 44, 27, 0.98)); }
+    .fate-navy    .fate-pill { background: linear-gradient(180deg, rgba(28, 56, 84, 0.95), rgba(16, 33, 50, 0.98)); }
+    .fate-crimson .fate-pill { background: linear-gradient(180deg, rgba(112, 28, 28, 0.95), rgba(68, 16, 16, 0.98)); }
+
+    /* Alttaki "Kararını Ver" altıgen altın etiket */
+    .fate-decide-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 6px 12px 12px;
+      background: rgba(11, 9, 7, 0.98);
+    }
+    .fate-decide-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 26px;
+      background: linear-gradient(180deg, #1b1c1f, #0f1012);
+      color: #f3e6c4;
+      font-family: Georgia, "Palatino Linotype", serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      border: 1.5px solid #d8b46a;
+      clip-path: polygon(12px 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 12px 100%, 0 50%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
+    @media (max-width: 480px) {
+      .fate-bg-img { width: 42% !important; }
+      .fate-body { padding: 8px 10px 8px 10% !important; }
+      .fate-ribbon { width: 36px !important; margin-left: 5px !important; }
+      .fate-medallion { width: 25px !important; height: 25px !important; font-size: 11px !important; }
+      .fate-title { font-size: 13px !important; }
+      .fate-hint { font-size: 10.6px !important; }
+      .fate-pill { font-size: 9.8px !important; padding: 3px 8px !important; }
+    }
+
   </style>
   <title>Hanedanın Yükselişi – 1. Bölüm: Söğüt'ün Gölgesinde</title>
   <style>
@@ -2924,7 +3173,7 @@
         <div class="setting-row">
           <div>
             <strong>Ses Efektleri</strong>
-            <div class="setting-desc">Tıklama ve olay seslerini aç/kapat</div>
+            <div class="setting-desc">Tıklama, kös davulu, mühür ve zafer sesleri</div>
           </div>
           <button class="btn-mini" id="settingToggleAudio" type="button">🔊 Açık</button>
         </div>
@@ -2934,6 +3183,13 @@
             <div class="setting-desc">Yeni sahneye yandan kayma efekti</div>
           </div>
           <button class="btn-mini" id="settingToggleAnim" type="button">Açık</button>
+        </div>
+        <div class="setting-row">
+          <div>
+            <strong>Daktilo Efekti</strong>
+            <div class="setting-desc">Hikâye metni yazılırken aksın (karta dokununca tamamlanır)</div>
+          </div>
+          <button class="btn-mini" id="settingToggleTypewriter" type="button">Açık</button>
         </div>
         <div class="setting-row">
           <div>
@@ -2952,6 +3208,13 @@
             <button class="btn-mini" data-font-size="normal" type="button">Normal</button>
             <button class="btn-mini" data-font-size="large" type="button">Büyük</button>
           </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="mini-actions" style="margin-top:0; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+          <button class="btn-mini" id="btnOpenGlossaryFromSettings" type="button">📖 Osmanlı Tarihi Sözlüğü</button>
+          <button class="btn-mini" id="btnOpenReportFromSettings" type="button">📜 Hanedan Karnesi</button>
         </div>
       </div>
 
@@ -3025,6 +3288,31 @@
     </div>
   </div>
 
+
+  <div class="modal-backdrop" id="glossaryModal" role="dialog" aria-modal="true">
+    <div class="modal-card settings-card">
+      <div class="settings-head">
+        <h3>📖 Osmanlı Tarihi Sözlüğü</h3>
+        <button class="btn-mini" id="btnCloseGlossary" type="button">Kapat ✕</button>
+      </div>
+      <input type="text" id="glossarySearch" placeholder="Terim ara (ör. Akçe, Tımar, Şahi...)" class="glossary-input" />
+      <div id="glossaryList" class="glossary-list"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="reportCardModal" role="dialog" aria-modal="true">
+    <div class="modal-card settings-card">
+      <div class="settings-head">
+        <h3>📜 Hanedan Karnesi</h3>
+        <button class="btn-mini" id="btnCloseReport" type="button">Kapat ✕</button>
+      </div>
+      <div id="reportCardBody" class="report-card-box"></div>
+      <div class="mini-actions" style="margin-top:10px; justify-content:flex-end;">
+        <button class="btn-mini" id="btnCopyReport" type="button">📋 Özeti Kopyala</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       "use strict";
@@ -3037,6 +3325,7 @@
       let appSettings = {
         audio: true,
         animations: true,
+        typewriter: true,
         autoSave: true,
         fontSize: "normal"
       };
@@ -3067,6 +3356,8 @@
         if (sAud) sAud.textContent = audioEnabled ? "🔊 Açık" : "🔇 Kapalı";
         const sAnim = document.getElementById("settingToggleAnim");
         if (sAnim) sAnim.textContent = appSettings.animations !== false ? "Açık" : "Kapalı";
+        const sTw = document.getElementById("settingToggleTypewriter");
+        if (sTw) sTw.textContent = appSettings.typewriter !== false ? "Açık" : "Kapalı";
         document.querySelectorAll("[data-font-size]").forEach(btn => {
           btn.classList.toggle("active", btn.getAttribute("data-font-size") === (appSettings.fontSize || "normal"));
         });
@@ -16992,9 +17283,11 @@
             ${/Savaşı|Zaferi|Muharebe|Kuşatma|Fethi/i.test(scene.title) ? `<div class="battle-action-strip"><button type="button" class="btn-battle-tactic" id="btnOpenBattleMini">⚔️ Meydan Savaşı Taktik Ekranı (+İtibar)</button></div>` : ""}
             <div class="ornate-divider" aria-hidden="true"><span></span><b>◆</b><span></span></div>
             <div class="choices-list" id="choicesContainer"></div>
+            <div class="fate-decide-wrap" aria-hidden="true"><div class="fate-decide-btn"><span>Kararını Ver</span></div></div>
           </div>
         `;
 
+        runTypewriterOnStory(stage);
         const bBtn = document.getElementById("btnOpenBattleMini");
         if (bBtn) {
           bBtn.addEventListener("click", () => {
@@ -17002,18 +17295,57 @@
             openBattleModal(scene.title);
           });
         }
+        function getFateCardMeta(ch, idx, fallbackImg) {
+          const txt = String((ch.label || "") + " " + (ch.tag || "") + " " + (ch.hint || "")).toLowerCase();
+          let img = fallbackImg || IMAGES.farm;
+          if (/alp|asker|savaş|kılıç|kuşat|hücum|baskın|kale|akın|ordu|cephe|sefer|süvari|topçu|hilal/.test(txt)) {
+            img = IMAGES.battle;
+          } else if (/ticaret|tüccar|kervan|pazar|çarşı|bilecik|hazine|akçe|gümrük|esnaf|han|bedesten/.test(txt)) {
+            img = IMAGES.market;
+          } else if (/tarım|çiftlik|toprak|köy|ekin|dokuma|buğday|tarla|iskân|değirmen|hasat/.test(txt)) {
+            img = IMAGES.farm;
+          } else if (/divan|elçi|barış|adalet|mühür|ferman|hukuk|medrese|vakıf|şifahane|ilim/.test(txt)) {
+            img = IMAGES.divan;
+          } else {
+            const cycle = [IMAGES.farm, IMAGES.market, IMAGES.battle];
+            img = cycle[idx % cycle.length];
+          }
+
+          let theme = "emerald";
+          let icon = "🌾";
+          if (ch.tagType === "risky" || ch.tagType === "bad" || /risk|askerî|savaş|kılıç/.test(txt)) {
+            theme = "crimson";
+            icon = "⚔️";
+          } else if (ch.tagType === "mixed" || ch.tagType === "neutral" || /ticaret|kervan|hazine|divan|diplomasi|denge/.test(txt)) {
+            theme = "navy";
+            icon = /divan|diplomasi|adalet|barış|ilim|vakıf/.test(txt) ? "⚖️" : "💰";
+          } else {
+            theme = "emerald";
+            icon = /divan|adalet|barış|ilim|vakıf|şifa/.test(txt) ? "📜" : "🌾";
+          }
+
+          // When 3 choices exist with identical tagType, ensure distinct Emerald / Navy / Crimson visual trio
+          if (idx === 0 && !ch.tagType) { theme = "emerald"; icon = "🌾"; }
+          else if (idx === 1 && !ch.tagType) { theme = "navy"; icon = "💰"; }
+          else if (idx === 2 && !ch.tagType) { theme = "crimson"; icon = "⚔️"; }
+          return { theme, icon, img };
+        }
+
         const choicesContainer = document.getElementById("choicesContainer");
         scene.choices.forEach((ch, idx) => {
+          const meta = getFateCardMeta(ch, idx, resolvedImg);
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "choice-btn";
-          const tagHtml = ch.tag ? `<span class="choice-tag ${ch.tagType || ""}">${ch.tag}</span>` : "";
+          btn.className = `choice-btn fate-card fate-${meta.theme}`;
+          const tagHtml = ch.tag ? `<span class="fate-pill">${meta.icon} ${ch.tag}</span>` : "";
           btn.innerHTML = `
-            <span class="choice-numeral">${ROMAN[idx] || idx + 1}</span>
-            <span class="choice-content">
-              <span class="choice-title">${ch.label}</span>
-              <span class="choice-footer">
-                <span class="choice-hint">${ch.hint}</span>
+            <img class="fate-bg-img" decoding="async" src="${meta.img}" alt="" />
+            <span class="fate-gradient-fade" aria-hidden="true"></span>
+            <span class="fate-ribbon" aria-hidden="true"><span class="fate-medallion">${ROMAN[idx] || idx + 1}</span></span>
+            <span class="fate-body">
+              <span class="fate-title">${ch.label}</span>
+              <span class="fate-bottom">
+                <span class="fate-hint">${ch.hint || ""}</span>
                 ${tagHtml}
               </span>
             </span>
@@ -17222,7 +17554,7 @@
               <div class="setting-desc" style="margin-top:3px;">${rk.next ? `Sonraki rütbeye: ${Math.max(0, rk.next - c.reputation)} İtibar` : "En yüksek imparatorluk rütbesindesin!"}</div>
             </div>
           </div>
-          <h2 class="section-heading"><span>Karakter Künyesi</span><span class="badge">${rk.title}</span></h2>
+          <h2 class="section-heading"><span>Karakter Künyesi</span><span style="display:flex; gap:6px; align-items:center;"><button type="button" class="btn-mini" id="btnOpenReportFromChar">📜 Karne</button><span class="badge">${rk.title}</span></span></h2>
           <div class="cards-grid">
             <div class="info-card parchment">
               <h4>Kimlik ve Köken</h4>
@@ -17345,6 +17677,8 @@
             </div>
           </div>
         `;
+        const rChar = document.getElementById("btnOpenReportFromChar");
+        if (rChar) rChar.addEventListener("click", () => { playTone("seal"); openReportCardModal(); });
       }
 
       function renderFamilyTab(stage) {
@@ -17644,7 +17978,7 @@
           <div class="info-card parchment" style="margin-bottom:14px;">
             <h4 style="display:flex; justify-content:space-between; align-items:center;">
               <span>📜 Hanedan Kronolojisi (1301–1566)</span>
-              <button type="button" class="btn-mini" id="btnOpenQuizModal">❓ Tarih Sorusu (+20 İtibar)</button>
+              <span style="display:flex; flex-wrap:wrap; gap:5px;"><button type="button" class="btn-mini" id="btnOpenGlossaryFromTime">📖 Sözlük</button><button type="button" class="btn-mini" id="btnOpenReportFromTime">📜 Karne</button><button type="button" class="btn-mini" id="btnOpenQuizModal">❓ Tarih Sorusu (+20 İtibar)</button></span>
             </h4>
             <p style="margin-bottom:8px;"><strong>Kuşak:</strong> ${state.dynasty?.generation || 1} • <strong>Seçim Yolu:</strong> Kılıç ${pc.kilic} | Divan ${pc.divan} | Hazine ${pc.hazine}</p>
             <div class="chrono-grid">${items}</div>
@@ -17681,6 +18015,10 @@
           <div class="timeline-list">${logHtml}</div>
         `;
         bindChapterJumpButtons(stage);
+        const gTime = document.getElementById("btnOpenGlossaryFromTime");
+        if (gTime) gTime.addEventListener("click", () => { playTone("click"); openGlossaryModal(); });
+        const rTime = document.getElementById("btnOpenReportFromTime");
+        if (rTime) rTime.addEventListener("click", () => { playTone("seal"); openReportCardModal(); });
         const qBtn = document.getElementById("btnOpenQuizModal");
         if (qBtn) {
           qBtn.addEventListener("click", () => {
@@ -18263,6 +18601,162 @@
         ov.innerHTML = parts;
       }
 
+
+            /* ==================== OSMANLI TARİHİ SÖZLÜĞÜ, HANEDAN KARNESİ & DAKTİLO EFEKTİ ==================== */
+      const OTTOMAN_GLOSSARY = [
+        { term: "Akçe", def: "Osmanlı Devleti'nin ilk gümüş para birimi; Orhan Gazi döneminde (1327) Bursa'da basıldı." },
+        { term: "Ahi Teşkilatı", def: "Anadolu'da esnaf ve zanaatkârları dayanışma, kalite ve dürüstlük ilkeleriyle birleştiren kurum." },
+        { term: "Ahitname", def: "Fethedilen halklara can, mal ve inanç özgürlüğü tanıyan padişah güvencesi (ör. 1463 Bosna Ahitnamesi)." },
+        { term: "Çimpe Kalesi", def: "1352'de Osmanlıların Rumeli (Avrupa) yakasında elde ettiği ilk askerî üs." },
+        { term: "Divan-ı Hümayun", def: "Devlet işlerinin görüşülüp karara bağlandığı en yüksek danışma ve yönetim meclisi." },
+        { term: "Enderun", def: "Saray içinde devlet adamı ve komutan yetiştiren seçkin eğitim ocağı." },
+        { term: "Fetret Devri", def: "1402 Ankara Savaşı sonrası 11 yıl süren şehzadeler arası taht mücadelesi dönemi." },
+        { term: "Hilal Taktiği", def: "Merkezin geri çekilirken kanatların düşmanı kuşatarak kıstırdığı klasik Türk savaş düzeni." },
+        { term: "Kanunname-i Âl-i Osman", def: "Fatih Sultan Mehmed döneminde devlet teşkilatını ve kurallarını yazıya geçiren ilk kapsamlı yasa." },
+        { term: "Kös", def: "Osmanlı ordusunda ve mehter takımında kullanılan büyük savaş davulu." },
+        { term: "Pencik Kanunu", def: "I. Murad döneminde savaş esirlerinin beşte birinin ordu için ayrılmasını düzenleyen kanun." },
+        { term: "Rumeli Beylerbeyliği", def: "Avrupa'daki Osmanlı topraklarının yönetimi için kurulan ilk büyük eyalet teşkilatı." },
+        { term: "Şahi Topu", def: "1453 İstanbul kuşatmasında surları yıkmak için Urban Usta tarafından dökülen dev bronz top." },
+        { term: "Tersane-i Âmire", def: "İstanbul Haliç'te kurulan ve Akdeniz'e hâkim olan büyük Osmanlı devlet tersanesi." },
+        { term: "Tımar Sistemi", def: "Toprağın işlenmesi karşılığında vergi gelirinin atlı asker (sipahi) besleyen görevliye bırakılması." },
+        { term: "Vakıf", def: "Cami, medrese, aşevi, şifahane ve çeşmelerin süresiz hizmet vermesi için ayrılan kamu malı." },
+        { term: "Yeniçeri Ocağı", def: "I. Murad döneminde kurulan, doğrudan padişaha bağlı düzenli ve disiplinli piyade ordusu." }
+      ];
+
+      function renderGlossaryList(query) {
+        const box = document.getElementById("glossaryList");
+        if (!box) return;
+        const q = String(query || "").trim().toLowerCase();
+        const items = OTTOMAN_GLOSSARY.filter(x => !q || x.term.toLowerCase().includes(q) || x.def.toLowerCase().includes(q));
+        if (!items.length) {
+          box.innerHTML = `<div class="setting-desc" style="padding:10px 0;">Eşleşen terim bulunamadı.</div>`;
+          return;
+        }
+        box.innerHTML = items.map(x => `<div class="glossary-item"><strong>${x.term}</strong><div>${x.def}</div></div>`).join("");
+      }
+
+      function openGlossaryModal() {
+        const s = document.getElementById("glossarySearch");
+        if (s) s.value = "";
+        renderGlossaryList("");
+        document.getElementById("glossaryModal").classList.add("open");
+      }
+      function closeGlossaryModal() {
+        document.getElementById("glossaryModal").classList.remove("open");
+      }
+      document.getElementById("btnCloseGlossary").addEventListener("click", closeGlossaryModal);
+      document.getElementById("glossaryModal").addEventListener("click", (e) => {
+        if (e.target && e.target.id === "glossaryModal") closeGlossaryModal();
+      });
+      const gSearch = document.getElementById("glossarySearch");
+      if (gSearch) gSearch.addEventListener("input", () => renderGlossaryList(gSearch.value));
+      const gSetBtn = document.getElementById("btnOpenGlossaryFromSettings");
+      if (gSetBtn) gSetBtn.addEventListener("click", () => { closeSettingsModal(); openGlossaryModal(); });
+
+      function buildReportSummaryText() {
+        const c = state.character || {};
+        const d = state.dynasty || {};
+        const rk = getRankInfo(c.reputation);
+        const pc = state.pathCounts || { kilic: 0, divan: 0, hazine: 0 };
+        const achCount = (typeof ACHIEVEMENTS !== "undefined") ? ACHIEVEMENTS.filter(a => a.test(state)).length : 0;
+        const achTotal = (typeof ACHIEVEMENTS !== "undefined") ? ACHIEVEMENTS.length : 10;
+        const pinCount = (typeof CONQUEST_PINS !== "undefined") ? CONQUEST_PINS.filter(p => (state.time.year || 1301) >= p.year).length : 1;
+        const pinTotal = (typeof CONQUEST_PINS !== "undefined") ? CONQUEST_PINS.length : 8;
+        let dominant = "Dengeli Devlet Aklı";
+        if (pc.kilic > pc.divan && pc.kilic > pc.hazine) dominant = "Kılıç & Fetih Yolu";
+        else if (pc.divan > pc.kilic && pc.divan > pc.hazine) dominant = "Divan & Adalet Yolu";
+        else if (pc.hazine > pc.kilic && pc.hazine > pc.divan) dominant = "Hazine & İmar Yolu";
+        return `Hanedanın Yükselişi — Hanedan Karnesi\nKahraman: ${c.name || "Lider"} (${c.age || 18} yaş, Kuşak ${d.generation || 1})\nRütbe: ${rk.title}\nBölüm / Yıl: ${state.chapter || 1}/100 (${state.time.year || 1301})\nİtibar: ⭐ ${c.reputation || 0}\nBaşarımlar: ${achCount}/${achTotal}\nFethedilen Şehirler: ${pinCount}/${pinTotal}\nBaskın Yol: ${dominant} (Kılıç ${pc.kilic} | Divan ${pc.divan} | Hazine ${pc.hazine})`;
+      }
+
+      function openReportCardModal() {
+        const c = state.character || {};
+        const d = state.dynasty || {};
+        const rk = getRankInfo(c.reputation);
+        const pc = state.pathCounts || { kilic: 0, divan: 0, hazine: 0 };
+        const achCount = (typeof ACHIEVEMENTS !== "undefined") ? ACHIEVEMENTS.filter(a => a.test(state)).length : 0;
+        const achTotal = (typeof ACHIEVEMENTS !== "undefined") ? ACHIEVEMENTS.length : 10;
+        const pinCount = (typeof CONQUEST_PINS !== "undefined") ? CONQUEST_PINS.filter(p => (state.time.year || 1301) >= p.year).length : 1;
+        const pinTotal = (typeof CONQUEST_PINS !== "undefined") ? CONQUEST_PINS.length : 8;
+        let dominant = "Dengeli Devlet Aklı";
+        if (pc.kilic > pc.divan && pc.kilic > pc.hazine) dominant = "Kılıç & Fetih Yolu";
+        else if (pc.divan > pc.kilic && pc.divan > pc.hazine) dominant = "Divan & Adalet Yolu";
+        else if (pc.hazine > pc.kilic && pc.hazine > pc.divan) dominant = "Hazine & İmar Yolu";
+        document.getElementById("reportCardBody").innerHTML = `
+          <div class="rc-head">
+            <div class="rc-name">${c.name || "Lider"} • ${rk.title}</div>
+            <div class="rc-sub">${d.name || "Osmanlı Ocağı"} • Kuşak ${d.generation || 1} • ${state.time.year || 1301}</div>
+          </div>
+          <div class="rc-grid">
+            <div class="rc-stat"><strong>${state.chapter || 1}/100</strong><span>Bölüm</span></div>
+            <div class="rc-stat"><strong>⭐ ${c.reputation || 0}</strong><span>İtibar</span></div>
+            <div class="rc-stat"><strong>${achCount}/${achTotal}</strong><span>Başarım</span></div>
+            <div class="rc-stat"><strong>${pinCount}/${pinTotal}</strong><span>Şehir</span></div>
+          </div>
+          <div class="rc-path">Baskın Yol: <strong>${dominant}</strong><br/><span class="setting-desc">Kılıç: ${pc.kilic} • Divan: ${pc.divan} • Hazine: ${pc.hazine}</span></div>
+        `;
+        document.getElementById("reportCardModal").classList.add("open");
+      }
+      function closeReportCardModal() {
+        document.getElementById("reportCardModal").classList.remove("open");
+      }
+      document.getElementById("btnCloseReport").addEventListener("click", closeReportCardModal);
+      document.getElementById("reportCardModal").addEventListener("click", (e) => {
+        if (e.target && e.target.id === "reportCardModal") closeReportCardModal();
+      });
+      const rSetBtn = document.getElementById("btnOpenReportFromSettings");
+      if (rSetBtn) rSetBtn.addEventListener("click", () => { closeSettingsModal(); openReportCardModal(); });
+      const copyRepBtn = document.getElementById("btnCopyReport");
+      if (copyRepBtn) {
+        copyRepBtn.addEventListener("click", () => {
+          const txt = buildReportSummaryText();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(() => showToast("Hanedan Karnesi panoya kopyalandı!")).catch(() => showToast("Kopyalama desteklenmiyor."));
+          } else {
+            showToast("Hanedan Karnesi hazır.");
+          }
+        });
+      }
+
+      let activeTypewriterTimer = null;
+      function runTypewriterOnStory(stage) {
+        if (activeTypewriterTimer) { clearInterval(activeTypewriterTimer); activeTypewriterTimer = null; }
+        if (!stage || appSettings.typewriter === false) return;
+        const container = stage.querySelector(".story-text");
+        if (!container) return;
+        const fullHtml = container.innerHTML;
+        const ps = container.querySelectorAll("p");
+        if (!ps.length) return;
+        const target = ps[ps.length > 1 ? 1 : 0];
+        const plain = target.textContent || "";
+        if (plain.length < 18 || plain.length > 520) return;
+        target.textContent = "";
+        let i = 0;
+        const step = Math.max(2, Math.ceil(plain.length / 55));
+        const finishNow = () => {
+          if (activeTypewriterTimer) { clearInterval(activeTypewriterTimer); activeTypewriterTimer = null; }
+          container.innerHTML = fullHtml;
+        };
+        container.addEventListener("click", finishNow, { once: true });
+        activeTypewriterTimer = setInterval(() => {
+          i += step;
+          if (i >= plain.length) {
+            finishNow();
+          } else {
+            target.textContent = plain.slice(0, i);
+          }
+        }, 18);
+      }
+
+      const twBtn = document.getElementById("settingToggleTypewriter");
+      if (twBtn) {
+        twBtn.addEventListener("click", () => {
+          appSettings.typewriter = !(appSettings.typewriter !== false);
+          saveSettings();
+          playTone("click");
+        });
+      }
+
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") {
           const sm = document.getElementById("settingsModal");
@@ -18275,6 +18769,10 @@
           if (qm && qm.classList.contains("open")) closeQuizModal();
           const spm = document.getElementById("surpriseModal");
           if (spm && spm.classList.contains("open")) closeSurpriseModal();
+          const glm = document.getElementById("glossaryModal");
+          if (glm && glm.classList.contains("open")) closeGlossaryModal();
+          const rcm = document.getElementById("reportCardModal");
+          if (rcm && rcm.classList.contains("open")) closeReportCardModal();
         }
       });
 

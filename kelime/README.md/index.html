@@ -583,14 +583,14 @@ tailwind.config = {
     osc.start(ctx.currentTime + delay);
     osc.stop(ctx.currentTime + delay + dur);
   }
-  const APP_VERSION = '3.5.0';
+  const APP_VERSION = '3.6.0';
   const APP_CHANGELOG = [
-    { icon: '📜', title: 'Sırlı Kelimeler (5. Ana Banner)', desc: 'Unutulmuş Kelimeler, Deyim & Atasözü Sırrı, Gizli Bilmeceler ve Sırlar Defteri koleksiyonu eklendi.' },
-    { icon: '🎡', title: 'Kelime Çarkı 250 Bölüm', desc: 'Tamamı gerçek ve en az 3 harfli Türkçe kelimelerden oluşan 250 çizgili WOW bölümü eklendi.' },
-    { icon: '🟩', title: 'Günün Kelimesi (Wordle)', desc: 'Her gün yenilenen 5 harfli, 6 tahmin haklı Türkçe Wordle eklendi.' },
-    { icon: '🧩', title: 'Çapraz Bulmaca', desc: 'Yatay ve dikey ipuçlu yeni kare bulmaca modu eklendi.' },
-    { icon: '🗄️', title: 'Dedektif Arşivim', desc: 'Çözülen tüm vakaları S/A/B/C rütbe mühürleriyle gösteren arşiv rafı eklendi.' },
-    { icon: '📆', title: 'Aylık Giriş Takvimi', desc: '15 ve 25 günlük ödüllü aylık giriş takvimi eklendi.' }
+    { icon: '🪜', title: 'Kelime Merdiveni (25 Bölüm)', desc: 'Her adımda tek harf değiştirerek hedef kelimeye ulaşılan yeni bulmaca modu Kelime Avcısı\'na eklendi.' },
+    { icon: '📜', title: 'Sırlı Kelimeler 200 Sır', desc: 'Unutulmuş Kelimeler, Deyim & Atasözü ve Gizli Bilmeceler 50\'şer bölüme çıktı; 50 bölümlük Anadolu & Şehir Sırrı eklendi.' },
+    { icon: '💬', title: 'Günlük Şifreli Söz', desc: 'Şifre Laboratuvarı\'na her gün yenilenen şifreli söz ve Sözler Koleksiyonu eklendi.' },
+    { icon: '🏆', title: 'Başarım & Rozet Vitrini', desc: 'Tüm modları kapsayan 30 rozet, ilerleme çubuğu ve alınabilir altın ödülleri Profile eklendi.' },
+    { icon: '🔥', title: 'Kombo Çarpanı & Paylaşım', desc: 'Üst üste doğru cevaplarda x2\'ye varan altın kombosu ve Wordle/Sırlı Kelimeler paylaşım tuşu eklendi.' },
+    { icon: '🧩', title: 'Çapraz Bulmaca 20 Paket', desc: 'Yatay ve dikey ipuçlu kare bulmaca paketleri 4\'ten 20\'ye yükseltildi; Dedektif Büroları kodla katılım ve amblem seçici kazandı.' }
   ];
   function triggerScreenShake() {
     const app = document.getElementById('app') || document.body;
@@ -1600,6 +1600,17 @@ tailwind.config = {
     { id: 'a_case_10', title: 'Vaka Uzmanı', desc: '10 Vaka dosyasını çöz.', icon: '⚖️', rewardGold: 260, check: s => (s.casesSolved || []).length >= 10 },
     { id: 'a_streak', title: 'Seri çözücü', desc: 'Sonsuz Bulmaca’da 5 seri yap.', icon: '🔥', rewardGold: 110, check: s => s.endlessBestStreak >= 5 },
     { id: 'a_streak_15', title: 'Durdurulamaz', desc: 'Sonsuz Bulmaca’da 15 seri yap.', icon: '🌟', rewardGold: 250, check: s => s.endlessBestStreak >= 15 },
+
+    { id: 'a_secret_5', title: 'Sır Avcısı', desc: 'Sırlı Kelimeler\'de 5 sır çöz.', icon: '📜', rewardGold: 80, check: s => ((s.secretForgotten||[]).length+(s.secretProverb||[]).length+(s.secretRiddle||[]).length+(s.secretCities||[]).length) >= 5 },
+    { id: 'a_secret_25', title: 'Bilge Arşivci', desc: 'Sırlı Kelimeler\'de 25 sır çöz.', icon: '📖', rewardGold: 180, check: s => ((s.secretForgotten||[]).length+(s.secretProverb||[]).length+(s.secretRiddle||[]).length+(s.secretCities||[]).length) >= 25 },
+    { id: 'a_secret_75', title: 'Eski Sözlerin Efendisi', desc: 'Sırlı Kelimeler\'de 75 sır çöz.', icon: '🏛️', rewardGold: 320, check: s => ((s.secretForgotten||[]).length+(s.secretProverb||[]).length+(s.secretRiddle||[]).length+(s.secretCities||[]).length) >= 75 },
+    { id: 'a_ladder_3', title: 'Basamak Ustası', desc: '3 Kelime Merdiveni çöz.', icon: '🪜', rewardGold: 75, check: s => (s.ladderSolved || []).length >= 3 },
+    { id: 'a_ladder_15', title: 'Harf Mimar', desc: '15 Kelime Merdiveni çöz.', icon: '🏗️', rewardGold: 220, check: s => (s.ladderSolved || []).length >= 15 },
+    { id: 'a_caesar_10', title: 'Şifre Kırıcı', desc: '10 Sezar bölümü çöz.', icon: '🔤', rewardGold: 90, check: s => (s.caesarSolved || []).length >= 10 },
+    { id: 'a_quote_3', title: 'Söz Koleksiyoneri', desc: '3 Günlük Şifreli Söz çöz.', icon: '💬', rewardGold: 100, check: s => (s.solvedQuotes || []).length >= 3 },
+    { id: 'a_cross_5', title: 'Kare Ustası', desc: '5 Çapraz Bulmaca çöz.', icon: '🧩', rewardGold: 110, check: s => (s.crosswordSolved || []).length >= 5 },
+    { id: 'a_combo_5', title: 'Seri Ateş', desc: 'x1.5 (5+) komboya ulaş.', icon: '🔥', rewardGold: 120, check: s => (s.comboBest || 0) >= 5 },
+    { id: 'a_wow_20', title: 'Çark Şampiyonu', desc: '20 Kelime Çarkı bölümü geç.', icon: '🎡', rewardGold: 160, check: s => (s.wowSolved || []).length >= 20 },
   ];
 
   /* =====================================================================
@@ -1805,15 +1816,49 @@ tailwind.config = {
   let hunterMode = 'random'; // classic | timed | daily | random | room
   let leaderboardTab = 'weekly';
 
+
+  // ---- KOMBO ÇARPANI & PAYLAŞIM YARDIMCISI (v3.6.0) ----
+  let activeCombo = 0;
+  function getComboMultiplier(c) {
+    if (c >= 8) return 2;
+    if (c >= 5) return 1.5;
+    if (c >= 3) return 1.2;
+    return 1;
+  }
+  function registerComboHit() {
+    activeCombo++;
+    if (activeCombo > (state.stats.comboBest || 0)) state.stats.comboBest = activeCombo;
+    if (activeCombo === 3 || activeCombo === 5 || activeCombo === 8 || activeCombo === 12) {
+      const mul = getComboMultiplier(activeCombo);
+      spawnFloatingReward(`🔥 KOMBO x${mul}!`, '#FB923C');
+    }
+    return getComboMultiplier(activeCombo);
+  }
+  function resetCombo() {
+    activeCombo = 0;
+  }
+  function shareGameText(text, okMsg) {
+    if (navigator.share) {
+      navigator.share({ text }).catch(() => {});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(okMsg || '📋 Paylaşım metni kopyalandı!', 'gold')).catch(() => showToast(okMsg || '📋 Kopyalandı!', 'info'));
+    } else {
+      showToast(okMsg || 'Metin hazır!', 'info');
+    }
+  }
+
   function addXpAndGold(xp, gold) {
     state.profile.xp += xp;
     state.stats.xpThisWeek = (state.stats.xpThisWeek || 0) + xp;
     const boostOn = gold > 0 && state.goldBoostUntil && state.goldBoostUntil > Date.now();
-    const earnedGold = boostOn ? (gold * 2) : gold;
+    const comboMul = gold > 0 ? getComboMultiplier(activeCombo) : 1;
+    const earnedGold = Math.round((boostOn ? (gold * 2) : gold) * comboMul);
     state.profile.gold += earnedGold;
     if (xp > 0 || earnedGold > 0) {
       const parts = [];
-      if (earnedGold > 0) parts.push(`+${earnedGold}🪙`);
+      if (earnedGold > 0) parts.push(`+${earnedGold}🪙${comboMul > 1 ? ` (x${comboMul})` : ''}`);
       if (xp > 0) parts.push(`+${xp} XP`);
       spawnFloatingReward(parts.join('  '), '#FDE68A');
     }
@@ -2365,6 +2410,9 @@ tailwind.config = {
       case 'secret_forgotten': return renderSecretPlay(mc, 'forgotten');
       case 'secret_proverb': return renderSecretPlay(mc, 'proverb');
       case 'secret_riddle': return renderSecretPlay(mc, 'riddle');
+      case 'secret_cities': return renderSecretPlay(mc, 'cities');
+      case 'hunter_ladder': return renderWordLadder(mc);
+      case 'cipher_daily_quote': return renderDailyQuoteCipher(mc);
       case 'secret_book': return renderSecretBook(mc);
       case 'shop_hub': return renderShopHub(mc);
       case 'serial_case': return renderSerialCase(mc);
@@ -2637,14 +2685,14 @@ tailwind.config = {
           <div class="absolute inset-0 banner-overlay p-3.5 flex flex-col justify-between">
             <div class="flex items-center justify-between">
               <span class="px-2.5 py-0.5 rounded-full bg-emerald-400/20 border border-emerald-300/50 text-emerald-200 text-[10px] font-bold tracking-wider uppercase">📜 Kültür & Hikmet</span>
-              <span class="text-xs font-bold text-gold-300">${((state.stats.secretForgotten||[]).length + (state.stats.secretProverb||[]).length + (state.stats.secretRiddle||[]).length)}/60 Sır</span>
+              <span class="text-xs font-bold text-gold-300">${((state.stats.secretForgotten||[]).length + (state.stats.secretProverb||[]).length + (state.stats.secretRiddle||[]).length + (state.stats.secretCities||[]).length)}/200 Sır</span>
             </div>
             <div>
               <h2 class="text-lg font-black tracking-wide text-white drop-shadow leading-tight">SIRLI KELİMELER</h2>
               <p class="text-xs text-slate-200 mt-1 max-w-[250px]">Unutulmuş kelimeler, deyimler ve gizli bilmeceleri çözüp Sırlar Defterini doldur.</p>
               <div class="mt-2.5 flex items-center gap-2 max-w-[240px]">
-                <div class="flex-1 h-1.5 bg-black/45 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-400 to-gold-300" style="width:${Math.min(100, Math.round((((state.stats.secretForgotten||[]).length + (state.stats.secretProverb||[]).length + (state.stats.secretRiddle||[]).length)/60)*100))}%"></div></div>
-                <span class="text-[10px] font-black text-emerald-200 tabular-nums">%${Math.min(100, Math.round((((state.stats.secretForgotten||[]).length + (state.stats.secretProverb||[]).length + (state.stats.secretRiddle||[]).length)/60)*100))}</span>
+                <div class="flex-1 h-1.5 bg-black/45 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-400 to-gold-300" style="width:${Math.min(100, Math.round((((state.stats.secretForgotten||[]).length + (state.stats.secretProverb||[]).length + (state.stats.secretRiddle||[]).length + (state.stats.secretCities||[]).length)/200)*100))}%"></div></div>
+                <span class="text-[10px] font-black text-emerald-200 tabular-nums">%${Math.min(100, Math.round((((state.stats.secretForgotten||[]).length + (state.stats.secretProverb||[]).length + (state.stats.secretRiddle||[]).length + (state.stats.secretCities||[]).length)/200)*100))}</span>
               </div>
             </div>
           </div>
@@ -2748,6 +2796,13 @@ tailwind.config = {
             <div class="text-xs font-black text-white">Gizli Kelime</div>
             <div class="text-[10px] text-slate-400 mt-0.5">${(state.stats.wsSolved||[]).length}/${WORD_SEARCH_THEMES.length} Tema</div>
           </button>
+          <button id="goWordLadderBtn" class="card-panel rounded-2xl p-3.5 text-left border border-emerald-400/40 active:scale-[0.97] transition col-span-2 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-black text-white">🪜 Kelime Merdiveni</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Tek harf değiştirerek hedefe ulaş • ${(state.stats.ladderSolved||[]).length}/${WORD_LADDERS.length}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-emerald-500/20 text-emerald-200 text-[10px] font-black">OYNA →</span>
+          </button>
           <button id="goDailyHuntBtn" class="card-panel rounded-2xl p-3.5 text-left border ${dailyDone ? 'border-emerald-400/45' : 'border-amber-400/45'} active:scale-[0.97] transition col-span-2 flex items-center justify-between">
             <div>
               <div class="text-xs font-black text-white">📅 Günlük Kelime Avı</div>
@@ -2783,6 +2838,7 @@ tailwind.config = {
     document.getElementById('backHomeBtn').addEventListener('click', () => { sfx.tap(); navigate('home'); });
     document.getElementById('goClassicHuntBtn').addEventListener('click', () => { sfx.tap(); navigate('hunter_classic'); });
     document.getElementById('goWordSearchBtn').addEventListener('click', () => { sfx.tap(); navigate('hunter_ws_themes'); });
+    document.getElementById('goWordLadderBtn').addEventListener('click', () => { sfx.tap(); navigate('hunter_ladder'); });
     document.getElementById('goDailyHuntBtn').addEventListener('click', () => {
       sfx.tap();
       hunterMode = 'daily';
@@ -5225,19 +5281,15 @@ tailwind.config = {
       state.wordleDaily = wordleState;
       saveState(); render();
     });
+    const wsh = document.getElementById('wdShareBtn');
+    if (wsh) wsh.addEventListener('click', () => {
+      const emojiRows = wordleState.guesses.map(g => [...g].map((ch, i) => ch === target[i] ? '🟩' : target.includes(ch) ? '🟨' : '⬛').join('')).join('\n');
+      shareGameText(`🟩 KELİME ŞİFRESİ - Günün Kelimesi\n${wordleState.won ? wordleState.guesses.length + '/6' : 'X/6'}\n\n${emojiRows}`);
+    });
   }
 
   // ---- ÇAPRAZ BULMACA (KARE BULMACA) ----
-  const CROSSWORD_PACKS = [
-    { title: 'Dedektif Kare 1', grid: ['K','A','S','A','','A','','','L','','L','İ','M','A','N','E','','','T','','M','','','İ','Z'],
-      clues: [{ dir: 'Yatay', num: 1, text: 'Değerli eşya saklanan çelik kutu (4)', ans: 'KASA' }, { dir: 'Yatay', num: 2, text: 'Gemilerin yanaştığı yer (5)', ans: 'LİMAN' }, { dir: 'Dikey', num: 1, text: 'Eski savunma yapısı (4)', ans: 'KALE' }] },
-    { title: 'Gizem Kare 2', grid: ['S','O','R','G','U'],
-      clues: [{ dir: 'Yatay', num: 1, text: 'Şüpheliye soru sorma süreci (5)', ans: 'SORGU' }, { dir: 'Yatay', num: 2, text: 'Suçluyu ele veren delil (5)', ans: 'KANIT' }, { dir: 'Yatay', num: 3, text: 'Olayı gören kişi (5)', ans: 'TANIK' }] },
-    { title: 'Klasik Kare 3', grid: ['F','E','N','E','R'],
-      clues: [{ dir: 'Yatay', num: 1, text: 'Karanlıkta yol gösteren ışık (5)', ans: 'FENER' }, { dir: 'Yatay', num: 2, text: 'Yön gösteren araç (6)', ans: 'PUSULA' }, { dir: 'Yatay', num: 3, text: 'Gizli anahtarlı not (5)', ans: 'ŞİFRE' }] },
-    { title: 'Tarih Kare 4', grid: ['M','Ü','Z','E',''],
-      clues: [{ dir: 'Yatay', num: 1, text: 'Tarihi eserlerin sergilendiği yer (4)', ans: 'MÜZE' }, { dir: 'Yatay', num: 2, text: 'Eski çağlardan kalan hazine (5)', ans: 'MİRAS' }, { dir: 'Yatay', num: 3, text: 'Resmi yazılı kâğıt (5)', ans: 'BELGE' }] },
-  ];
+  const CROSSWORD_PACKS = [{"title": "Dedektif Kare 1", "grid": ["K", "A", "S", "A", "", "A", "", "", "L", "", "L", "İ", "M", "A", "N"], "clues": [{"dir": "Yatay", "num": 1, "text": "Değerli eşya saklanan çelik kutu (4)", "ans": "KASA"}, {"dir": "Yatay", "num": 2, "text": "Gemilerin yanaştığı yer (5)", "ans": "LİMAN"}, {"dir": "Dikey", "num": 1, "text": "Eski savunma yapısı (4)", "ans": "KALE"}]}, {"title": "Gizem Kare 2", "grid": ["S", "O", "R", "G", "U"], "clues": [{"dir": "Yatay", "num": 1, "text": "Şüpheliye soru sorma süreci (5)", "ans": "SORGU"}, {"dir": "Yatay", "num": 2, "text": "Suçluyu ele veren delil (5)", "ans": "KANIT"}, {"dir": "Yatay", "num": 3, "text": "Olayı gören kişi (5)", "ans": "TANIK"}]}, {"title": "Klasik Kare 3", "grid": ["F", "E", "N", "E", "R"], "clues": [{"dir": "Yatay", "num": 1, "text": "Karanlıkta yol gösteren ışık (5)", "ans": "FENER"}, {"dir": "Yatay", "num": 2, "text": "Yön gösteren araç (6)", "ans": "PUSULA"}, {"dir": "Yatay", "num": 3, "text": "Gizli anahtarlı not (5)", "ans": "ŞİFRE"}]}, {"title": "Tarih Kare 4", "grid": ["M", "Ü", "Z", "E", ""], "clues": [{"dir": "Yatay", "num": 1, "text": "Tarihi eserlerin sergilendiği yer (4)", "ans": "MÜZE"}, {"dir": "Yatay", "num": 2, "text": "Eski çağlardan kalan hazine (5)", "ans": "MİRAS"}, {"dir": "Yatay", "num": 3, "text": "Resmi yazılı kâğıt (5)", "ans": "BELGE"}]}, {"title": "Anadolu Kare 5", "grid": ["K", "A", "L", "E", ""], "clues": [{"dir": "Yatay", "num": 1, "text": "Taştan yüksek savunma yapısı (4)", "ans": "KALE"}, {"dir": "Yatay", "num": 2, "text": "Antik çağlardan kalan ören (6)", "ans": "HARABE"}, {"dir": "Yatay", "num": 3, "text": "Su kemeri ve antik şehir (4)", "ans": "EFES"}]}, {"title": "Deniz Kare 6", "grid": ["G", "E", "M", "İ", ""], "clues": [{"dir": "Yatay", "num": 1, "text": "Okyanus aşan büyük tekne (4)", "ans": "GEMİ"}, {"dir": "Yatay", "num": 2, "text": "Gemiyi demirleme aracı (4)", "ans": "ÇAPA"}, {"dir": "Yatay", "num": 3, "text": "Rüzgârı yakalayan bez (6)", "ans": "YELKEN"}]}, {"title": "Doğa Kare 7", "grid": ["O", "R", "M", "A", "N"], "clues": [{"dir": "Yatay", "num": 1, "text": "Ağaçlarla kaplı geniş alan (5)", "ans": "ORMAN"}, {"dir": "Yatay", "num": 2, "text": "Yüksekten dökülen su (6)", "ans": "ŞELALE"}, {"dir": "Yatay", "num": 3, "text": "Sert ve parlak taş (6)", "ans": "KRİSTAL"}]}, {"title": "Uzay Kare 8", "grid": ["Y", "I", "L", "D", "Z"], "clues": [{"dir": "Yatay", "num": 1, "text": "Gece gökyüzünde parlayan cisim (6)", "ans": "YILDIZ"}, {"dir": "Yatay", "num": 2, "text": "Dünyanın uydusu (2)", "ans": "AY"}, {"dir": "Yatay", "num": 3, "text": "Işık saçan gök küresi (5)", "ans": "GÜNEŞ"}]}, {"title": "Kütüphane Kare 9", "grid": ["K", "İ", "T", "A", "P"], "clues": [{"dir": "Yatay", "num": 1, "text": "Sayfalardan oluşan okuma eseri (5)", "ans": "KİTAP"}, {"dir": "Yatay", "num": 2, "text": "Yazarın çalışma masası (4)", "ans": "MASA"}, {"dir": "Yatay", "num": 3, "text": "Kağıt üzerine iz bırakan araç (5)", "ans": "KALEM"}]}, {"title": "Müzik Kare 10", "grid": ["N", "O", "T", "A", ""], "clues": [{"dir": "Yatay", "num": 1, "text": "Müzik sesinin yazı işareti (4)", "ans": "NOTA"}, {"dir": "Yatay", "num": 2, "text": "Tuşlu klasik çalgı (6)", "ans": "PİYANO"}, {"dir": "Yatay", "num": 3, "text": "Yayla çalınan telli alet (5)", "ans": "KEMAN"}]}, {"title": "İstanbul Kare 11", "grid": ["B", "O", "Ğ", "A", "Z"], "clues": [{"dir": "Yatay", "num": 1, "text": "İki kıtayı ayıran su yolu (5)", "ans": "BOĞAZ"}, {"dir": "Yatay", "num": 2, "text": "Vapurun yanaştığı yer (6)", "ans": "İSKELE"}, {"dir": "Yatay", "num": 3, "text": "Tarihi çarşı kubbesi (4)", "ans": "KUBBE"}]}, {"title": "Zaman Kare 12", "grid": ["S", "A", "A", "T", ""], "clues": [{"dir": "Yatay", "num": 1, "text": "Zamanı ölçen alet (4)", "ans": "SAAT"}, {"dir": "Yatay", "num": 2, "text": "Altmış saniyelik süre (6)", "ans": "DAKİKA"}, {"dir": "Yatay", "num": 3, "text": "On iki aylık dönem (3)", "ans": "YIL"}]}, {"title": "Bilim Kare 13", "grid": ["D", "E", "N", "E", "Y"], "clues": [{"dir": "Yatay", "num": 1, "text": "Laboratuvarda yapılan test (5)", "ans": "DENEY"}, {"dir": "Yatay", "num": 2, "text": "Küçük canlıları büyüten cihaz (9)", "ans": "MİKROSKOP"}, {"dir": "Yatay", "num": 3, "text": "Maddenin yapı taşı (4)", "ans": "ATOM"}]}, {"title": "Mutfak Kare 14", "grid": ["F", "I", "R", "I", "N"], "clues": [{"dir": "Yatay", "num": 1, "text": "Ekmek pişirilen sıcak yer (5)", "ans": "FIRIN"}, {"dir": "Yatay", "num": 2, "text": "Sıcak içecek bardağı (5)", "ans": "FİNCAN"}, {"dir": "Yatay", "num": 3, "text": "Yemek kesmeye yarayan alet (5)", "ans": "BIÇAK"}]}, {"title": "Spor Kare 15", "grid": ["M", "A", "Ç", "", ""], "clues": [{"dir": "Yatay", "num": 1, "text": "Takımların karşılaştığı oyun (3)", "ans": "MAÇ"}, {"dir": "Yatay", "num": 2, "text": "Kazananın aldığı kupa (6)", "ans": "MADALYA"}, {"dir": "Yatay", "num": 3, "text": "Saha yöneticisi (5)", "ans": "HAKEM"}]}, {"title": "Sanat Kare 16", "grid": ["T", "A", "B", "L", "O"], "clues": [{"dir": "Yatay", "num": 1, "text": "Çerçeveli resim eseri (5)", "ans": "TABLO"}, {"dir": "Yatay", "num": 2, "text": "Resim çizen sanatçı (6)", "ans": "RESSAM"}, {"dir": "Yatay", "num": 3, "text": "Boya sürme aracı (5)", "ans": "FIRÇA"}]}, {"title": "Seyahat Kare 17", "grid": ["B", "İ", "L", "E", "T"], "clues": [{"dir": "Yatay", "num": 1, "text": "Yolculuk için alınan belge (5)", "ans": "BİLET"}, {"dir": "Yatay", "num": 2, "text": "Ülkeleri gösteren kitapçık (8)", "ans": "PASAPORT"}, {"dir": "Yatay", "num": 3, "text": "Eşya taşınan çanta (5)", "ans": "VALİZ"}]}, {"title": "Şifre Kare 18", "grid": ["K", "O", "D", "", ""], "clues": [{"dir": "Yatay", "num": 1, "text": "Gizli erişim anahtarı (3)", "ans": "KOD"}, {"dir": "Yatay", "num": 2, "text": "Kilidi açan metal araç (7)", "ans": "ANAHTAR"}, {"dir": "Yatay", "num": 3, "text": "Zihin çözen soru (7)", "ans": "BULMACA"}]}, {"title": "Hava Kare 19", "grid": ["B", "U", "L", "U", "T"], "clues": [{"dir": "Yatay", "num": 1, "text": "Gökyüzünde yağmur taşıyan küme (5)", "ans": "BULUT"}, {"dir": "Yatay", "num": 2, "text": "Gök gürültüsüyle çakan ışık (6)", "ans": "ŞİMŞEK"}, {"dir": "Yatay", "num": 3, "text": "Soğuk mevsim (3)", "ans": "KIŞ"}]}, {"title": "Kapanış Kare 20", "grid": ["Z", "A", "F", "E", "R"], "clues": [{"dir": "Yatay", "num": 1, "text": "Büyük mücadele sonrası başarı (5)", "ans": "ZAFER"}, {"dir": "Yatay", "num": 2, "text": "Şampiyonluk simgesi (3)", "ans": "TAÇ"}, {"dir": "Yatay", "num": 3, "text": "Emeklerin tatlı sonucu (4)", "ans": "ÖDÜL"}]}];
   let cwIdx = 0;
   function renderCrossword(mc) {
     if (!state.stats.crosswordSolved) state.stats.crosswordSolved = [];
@@ -5414,6 +5466,36 @@ tailwind.config = {
     { q: 'Sırra eren, bilgiyi derinden kavrayan kimse.', ans: 'ARİF', note: '“Arife tarif gerekmez” deyimi bu kelimeden gelir.' },
     { q: 'Büyük sevinç ve mutluluk hâli.', ans: 'SAADET', note: 'Kalıcı iç huzur ve bahtiyarlık anlamına gelir.' },
     { q: 'Güzellikleri görme ve incelikle değerlendirme duygusu.', ans: 'ESTETİK', note: 'Sanat ve tasarımda uyum arayışını temsil eder.' },
+    { q: 'İyi niyetli, yumuşak huylu, sabırlı kişi.', ans: 'HALİM', note: 'Öfkesine hâkim olan ve tatlılıkla yaklaşan insan için kullanılır.' },
+    { q: 'Gönülden bağlanılan, derin dostluk ve yakınlık.', ans: 'ÜLFET', note: 'Bir arada bulunmaktan doğan sıcak alışkanlık ve sohbet bağı.' },
+    { q: 'Sabahın ilk serinliğinde esen hafif rüzgâr.', ans: 'SEHER', note: 'Günün doğmasından hemen önceki dingin ve aydınlık vakit.' },
+    { q: 'İnsanın içinde hissettiği tatlı hüzün ve özlem.', ans: 'MELAL', note: 'Eski şiirlerde derin kederden çok ince bir ruh sızısını anlatır.' },
+    { q: 'Çabuk değişmeyen, kalıcı ve sağlam olan.', ans: 'PAYİDAR', note: 'Yıllara meydan okuyan eser, dostluk ve düşünceler için denir.' },
+    { q: 'Ölçülü, dengeli ve aşırılıktan uzak tutum.', ans: 'İTİDAL', note: 'Hem sözde hem davranışta dengeyi korumak anlamındadır.' },
+    { q: 'Güzel, nazik ve zarif davranış biçimi.', ans: 'NEZAKET', note: 'Karşındakini kırmadan ve incelikle davranma erdemi.' },
+    { q: 'Bir şeyi önceden sezme ve kavrama yeteneği.', ans: 'FERASET', note: 'Olayların arkasını görebilen keskin zihin açıklığı.' },
+    { q: 'Kendi başına karar verebilen, özgür ve bağımsız.', ans: 'MÜSTAKİL', note: 'Eskiden hem bağımsız düşünceli hem tek katlı evler için kullanılırdı.' },
+    { q: 'Sözü dinlenir, güvenilir ve dürüst kişi.', ans: 'EMİN', note: 'İçinde kuşku barındırmayan ve sırrına güvenilen insan.' },
+    { q: 'Büyük bir titizlikle ve özenle yapılmış iş.', ans: 'İTİNA', note: 'Detayları atlamadan gösterilen dikkat ve özen.' },
+    { q: 'Karanlığın dağılması, iç ferahlaması ve aydınlık.', ans: 'İNŞİRAH', note: 'Daralan yüreğin rahatlayıp genişlemesi hâlini anlatır.' },
+    { q: 'Her şeyin en güzel ve kusursuz biçimi.', ans: 'KEMAL', note: 'Olgunluğa ve ustalığa erişmiş olma durumu.' },
+    { q: 'Gönül alçaklığı, kibirlenmeden yaşama.', ans: 'TEVAZU', note: 'Kendini başkalarından üstün görmeyen asil duruş.' },
+    { q: 'Uzun süren sessizlik ve derin düşünme hâli.', ans: 'SÜKÛT', note: 'Bazen en güçlü cevabın konuşmamak olduğunu anlatır.' },
+    { q: 'Yolculuğa çıkanlara verilen uğurlama ve iyilik.', ans: 'SELAMET', note: 'Kazasız belasız, sağ salim varma dileğidir.' },
+    { q: 'Bir yerde toplanan bilge ve sohbet ehli insanlar.', ans: 'MECLİS', note: 'Eskiden şiir, musiki ve bilgi paylaşılan sohbet ortamlarıydı.' },
+    { q: 'Geçmişten gelen, köklü ve saygın gelenek.', ans: 'ANANE', note: 'Kuşaktan kuşağa aktarılan toplumsal değerler bütünü.' },
+    { q: 'Güzel yüzlü, güler yüzlü ve aydınlık simalı.', ans: 'BEŞUŞ', note: 'Çevresine sıcak enerji veren neşeli bakışlı kişi.' },
+    { q: 'Zamanın izlerini taşıyan eski ve kıymetli eser.', ans: 'ANTİKA', note: 'Hem nadir hem de tarihî değeri yüksek eşya.' },
+    { q: 'Gerçeği ve doğruyu gösteren açık kanıt.', ans: 'BÜRHAN', note: 'Tartışmaya yer bırakmayan sağlam delil.' },
+    { q: 'İnsanların birbirine duyduğu karşılıklı saygı.', ans: 'HÜRMET', note: 'Gönülden gelen değer verme ve incelik.' },
+    { q: 'Sıkıntılı anda yardıma yetişen güvenilir destek.', ans: 'MEDET', note: 'Eski halk edebiyatında çare ve imdat anlamında geçer.' },
+    { q: 'Bir işin sonuna kadar sabırla direnme gücü.', ans: 'SEBAT', note: 'Zorluklar karşısında yolundan dönmeme kararlılığı.' },
+    { q: 'İnce, zarif ve ruhu okşayan güzellik.', ans: 'LETAFET', note: 'Hem havanın yumuşaklığı hem sözün zarafeti için denir.' },
+    { q: 'Sır tutabilen, ağzı sıkı ve güvenilir dost.', ans: 'KETUM', note: 'Duyduğunu başkalarına taşımayan ölçülü karakter.' },
+    { q: 'Şiirsel anlatımı güçlü, akıcı ve güzel konuşma.', ans: 'BELAGAT', note: 'Doğru kelimeyi tam yerinde kullanma sanatı.' },
+    { q: 'Doğrudan şaşmayan, haklı ve adil tutum.', ans: 'İSTİKAMET', note: 'Hem yön hem de dürüst yaşam çizgisi demektir.' },
+    { q: 'İçten gelen coşku, heyecan ve yaşam enerjisi.', ans: 'ŞEVK', note: 'Bir işi severek ve istekle yapma duygusu.' },
+    { q: 'Kötü düşüncelerden arınmış tertemiz kalp.', ans: 'SELİM', note: 'Sağduyulu, temiz ve olgun ruh hâlini anlatır.' },
   ];
   const SECRET_PROVERBS = [
     { q: 'Sakla samanı gelir ___', ans: 'ZAMANI', note: 'Bugün önemsiz görünen bir şey ileride çok işe yarayabilir.' },
@@ -5436,6 +5518,36 @@ tailwind.config = {
     { q: 'Bin bilsen de bir ___ danış.', ans: 'BİLENE', note: 'Tecrübe ve danışmak hataları önler.' },
     { q: 'Güneş balçıkla ___', ans: 'SIVANMAZ', note: 'Apaçık gerçekler asla gizlenemez.' },
     { q: 'Her işte bir ___ vardır.', ans: 'HAYIR', note: 'Olumsuz gibi görünen olayların ardında iyi bir sonuç olabilir.' },
+    { q: 'Ayağını yorganına göre ___.', ans: 'UZAT', note: 'Harcamaları imkânlara göre ayarlamak gerekir.' },
+    { q: 'Ak akçe ___ gün içindir.', ans: 'KARA', note: 'Birikim zor zamanların güvencesidir.' },
+    { q: 'Azı karar, çoğu ___.', ans: 'ZARAR', note: 'Her şeyde denge en doğrusudur.' },
+    { q: 'Bugünün işini yarına ___.', ans: 'BIRAKMA', note: 'Ertelemek işleri büyütür ve zorlaştırır.' },
+    { q: 'Denize düşen yılana ___.', ans: 'SARILIR', note: 'Çaresiz kalan insan her çareye tutunur.' },
+    { q: 'İyilik eden iyilik ___.', ans: 'BULUR', note: 'Güzel davranışlar er ya da geç karşılığını bulur.' },
+    { q: 'Mum dibine ___ vermez.', ans: 'IŞIK', note: 'İnsan bazen en yakınındakine yeterince fayda sağlayamaz.' },
+    { q: 'Sütten ağzı yanan ___ üfleyerek yer.', ans: 'YOĞURDU', note: 'Bir kez zarar gören kişi sonrasında çok temkinli olur.' },
+    { q: 'Taşıma su ile ___ dönmez.', ans: 'DEĞİRMEN', note: 'Kalıcı başarı için kendi kaynağını kurmalısın.' },
+    { q: 'Ateş düştüğü ___ yakar.', ans: 'YERİ', note: 'Acıyı en derinden yaşayan, onu bizzat çekendir.' },
+    { q: 'Balık baştan ___.', ans: 'KOKAR', note: 'Bir düzen bozulacaksa genellikle yönetimden başlar.' },
+    { q: 'Gözden ırak olan ___ de ırak olur.', ans: 'GÖNÜLDEN', note: 'Uzun ayrılıklar duyguları zayıflatabilir.' },
+    { q: 'Keskin sirke ___ zarar.', ans: 'KÜPÜNE', note: 'Aşırı öfke en çok sahibine zarar verir.' },
+    { q: 'Minareyi çalan ___ hazırlar.', ans: 'KILIFINI', note: 'Büyük bir iş yapan kişi bahanesini önceden planlar.' },
+    { q: 'Sürüden ayrılanı ___ kapar.', ans: 'KURT', note: 'Tek başına kalmak tehlikelere açık olmaktır.' },
+    { q: 'Üşüyen ___ arar.', ans: 'GÜNEŞ', note: 'İhtiyacı olan kişi çareyi doğru yerde arar.' },
+    { q: 'İki karpuz bir ___ sığmaz.', ans: 'KOLTUĞA', note: 'Aynı anda iki büyük işi yürütmek zordur.' },
+    { q: 'Komşu komşunun ___ muhtaçtır.', ans: 'KÜLÜNE', note: 'İnsan en küçük ihtiyaçta bile çevresine muhtaçtır.' },
+    { q: 'Davulun sesi uzaktan ___ gelir.', ans: 'HOŞ', note: 'Dışarıdan kolay görünen işlerin içinde zorluklar vardır.' },
+    { q: 'Güneş ___ ile sıvanmaz.', ans: 'BALÇIK', note: 'Açık gerçekler örtbas edilemez.' },
+    { q: 'Ağaç yaşken ___.', ans: 'EĞİLİR', note: 'Eğitim ve alışkanlıklar küçük yaşta kazanılır.' },
+    { q: 'Büyük lokma ye, büyük ___ söyleme.', ans: 'SÖZ', note: 'Kibirden ve kesin iddialardan kaçınmak gerekir.' },
+    { q: 'Dost kara günde ___ olur.', ans: 'BELLİ', note: 'Gerçek dostluk zor zamanda ortaya çıkar.' },
+    { q: 'Her horoz kendi ___ öter.', ans: 'ÇÖPLÜĞÜNDE', note: 'Herkes kendi bildiği alanda daha güçlüdür.' },
+    { q: 'Sabrın sonu ___.', ans: 'SELAMETTİR', note: 'Sabırla bekleyen kişi sonunda feraha kavuşur.' },
+    { q: 'Vakit ___ değerlidir.', ans: 'ALTINDAN', note: 'Zaman geri gelmeyen en kıymetli hazinedir.' },
+    { q: 'Boş çuval ___ durmaz.', ans: 'AYAKTA', note: 'Bilgi ve birikim olmadan güçlü durmak zordur.' },
+    { q: 'Görünen köy ___ istemez.', ans: 'KILAVUZ', note: 'Açıkça ortada olan gerçeği anlatmaya gerek yoktur.' },
+    { q: 'Ateş olmayan yerden ___ çıkmaz.', ans: 'DUMAN', note: 'Bir söylentinin arkasında küçük de olsa bir iz vardır.' },
+    { q: 'Kedi uzanamadığı ciğere ___ der.', ans: 'MUNDAR', note: 'İnsan elde edemediği şeyi küçümseyebilir.' },
   ];
   const SECRET_RIDDLES = [
     { q: 'Karanlıkta büyür, bir kibrit çakılınca hemen kaybolur.', ans: 'GÖLGE', note: 'Işıkla birlikte var olup ışık yönü değiştikçe şekil alır.' },
@@ -5458,26 +5570,61 @@ tailwind.config = {
     { q: 'Sesin varsa yankılanır, susarsan uyur.', ans: 'MAĞARA', note: 'Derin taş duvarlar sesi geri gönderir.' },
     { q: 'Kendi kendine konuşur ama herkesi susturur.', ans: 'RÜZGAR', note: 'Görünmeyen ama varlığını ağaçlardan belli eden güç.' },
     { q: 'Dört yönü bilir ama hiç konuşmadan gösterir.', ans: 'PUSULA', note: 'Manyetik iğnesiyle her zaman kuzeyi işaret eder.' },
+    { q: 'Ağzı var konuşmaz, karnı var doymaz, sırtı var yatmaz.', ans: 'ÇUVAL', note: 'İçine ne koyarsan saklar ama hiç konuşmaz.' },
+    { q: 'Ben giderim o gider, üstümde gölge eder.', ans: 'ŞEMSİYE', note: 'Yağmurda ve güneşte başımızın üstündedir.' },
+    { q: 'Sıra sıra odalar, birbirini kovalar.', ans: 'TREN', note: 'Vagonlarıyla raylar üzerinde yol alır.' },
+    { q: 'Bir küçücük fıçıcık, içi dolu turşucuk.', ans: 'LİMON', note: 'Ekşiliğiyle bilinen sarı meyve.' },
+    { q: 'Kuyruğu var at değil, kanadı var kuş değil.', ans: 'BALIK', note: 'Suyun altında yüzgeçleriyle yol alır.' },
+    { q: 'Çarşıdan aldım bir tane, eve geldim bin tane.', ans: 'NAR', note: 'Kabuğunun içinde yüzlerce kırmızı tane vardır.' },
+    { q: 'Uzaktan baktım bir taş, yanına gittim dört ayak bir baş.', ans: 'KAPLUMBAĞA', note: 'Kabuğunu sırtında taşıyan sabırlı canlı.' },
+    { q: 'Eli var ayağı yok, karnı yarık canı yok.', ans: 'CEKET', note: 'Kollarını giydiğimiz dış kıyafet.' },
+    { q: 'Ağaçta kilitli sandık.', ans: 'CEVİZ', note: 'Sert kabuğunu kırmadan içi yenmez.' },
+    { q: 'Karşıdan baktım pek çok, yanına vardım hiç yok.', ans: 'SİS', note: 'Yaklaştıkça dağılan yoğun buğu.' },
+    { q: 'Ne kanı var ne canı, beş tanedir parmağı.', ans: 'ELDİVEN', note: 'Kışın ellerimizi ısıtan eşya.' },
+    { q: 'Pazardan aldım kara, evde oldu kırmızı.', ans: 'KÖMÜR', note: 'Sobada yanınca kor gibi kızarır.' },
+    { q: 'Sırtında taşır evini, bırakmaz hiç yerini.', ans: 'SALYANGOZ', note: 'İz bırakarak yavaşça ilerler.' },
+    { q: 'İçi taş, dışı taş, ha dolaş ha dolaş.', ans: 'DEĞİRMEN', note: 'Buğdayı una çeviren eski yapı.' },
+    { q: 'Uçtu uçtu uçamadı, gözleri var göremedi.', ans: 'UÇURTMA', note: 'İpini bırakırsan rüzgârla savrulur.' },
+    { q: 'Ayakları yok ama koşar, ağzı yok ama bağırır.', ans: 'NEHİR', note: 'Akıp giderken çağıldar.' },
+    { q: 'Gece doğar, gündüz kaybolur, gökte asılı durur.', ans: 'AY', note: 'Geceleri gökyüzünü aydınlatır.' },
+    { q: 'Her gün okunur ama hiç eskimeden yenilenir.', ans: 'GAZETE', note: 'Dünyadan haberleri taşır.' },
+    { q: 'Dişi var ısırmaz, saçı var taramaz.', ans: 'TARAK', note: 'Saçları düzenlemeye yarayan eşya.' },
+    { q: 'İki gözü var görmez, bir dili var söylemez.', ans: 'AYAKKABI', note: 'Bağcık delikleri ve iç dili vardır.' },
+    { q: 'Karanlıkta parlar, dokunursan yakar.', ans: 'ATEŞ', note: 'Hem ısıtır hem aydınlatır.' },
+    { q: 'Gündüz uyur, gece gözleri parlar.', ans: 'BAYKUŞ', note: 'Sessiz uçuşuyla bilinen gece kuşu.' },
+    { q: 'Siyah tarlaya beyaz tohum ekerim.', ans: 'YAZI', note: 'Kara tahtada tebeşirle yazılan sözler.' },
+    { q: 'Bütün dünyayı gezer ama köşeden ayrılmaz.', ans: 'PUL', note: 'Mektup zarfının köşesine yapıştırılır.' },
+    { q: 'Suda erir ama taştan sert görünür.', ans: 'BUZ', note: 'Donmuş suyun katı hâlidir.' },
+    { q: 'Gözümü açıp kapayana kadar gider gelir.', ans: 'DÜŞÜNCE', note: 'Dünyanın en hızlı yolculuğunu zihinde yapar.' },
+    { q: 'Akşam açılır, sabah kapanır, rüyalara taşır.', ans: 'UYKU', note: 'Her gece bedenimizi ve zihnimizi dinlendirir.' },
+    { q: 'Sıfırdan büyür, kırılınca dökülür, sabahı müjdeler.', ans: 'YUMURTA', note: 'Kahvaltının en tanıdık kabuklu gıdası.' },
+    { q: 'Elinde kalem yok ama her gün yeni iz çizer.', ans: 'DALGA', note: 'Kıyıdaki kumları sürekli yeniden şekillendirir.' },
+    { q: 'Sırtında çizgi var, cebinde taşır zamanı.', ans: 'TAKVİM', note: 'Günleri ve ayları tek tek takip etmemizi sağlar.' },
   ];
+
+  const SECRET_CITIES = [{"q": "Antik adı 'Ancyra' olup 'gemi çapası' anlamıyla anılan başkentimiz.", "ans": "ANKARA", "note": "Frig efsanesine göre Kral Midas'ın bulduğu çapa simgesinden gelir."}, {"q": "Eski adı 'Smyrna' olan Ege'nin incisi.", "ans": "İZMİR", "note": "Antik çağlarda Amazon kraliçelerinden veya eski Anadolu köklerinden geldiği düşünülür."}, {"q": "Roma döneminde 'Caesarea', geçmişte 'Mazaka' olarak bilinen Erciyes'in şehri.", "ans": "KAYSERİ", "note": "İmparator Tiberius döneminde Caesarea adını almış ve zamanla Kayseri'ye dönüşmüştür."}, {"q": "Hititçe ve antik çağda 'Iconium' olarak anılan Mevlana şehri.", "ans": "KONYA", "note": "İkonium adı zamanla Konya olarak Türkçeleşmiştir."}, {"q": "Kurucusu Kral Prusias'tan adını alan Osmanlı'nın ilk başkentlerinden biri.", "ans": "BURSA", "note": "Bitinya Kralı I. Prusias'ın adıyla 'Prusa' olarak kurulmuştur."}, {"q": "Eski adı 'Sebasteia' olan İç Anadolu'nun köklü şehri.", "ans": "SİVAS", "note": "Roma'da 'Augustus şehri' anlamına gelen Sebasteia'dan türemiştir."}, {"q": "Eski adı 'Trapezus' olan ve 'masa/düzlük' anlamına gelen Karadeniz şehri.", "ans": "TRABZON", "note": "Denize uzanan masa şeklindeki tepesinden dolayı bu adı almıştır."}, {"q": "Kökeni 'Adani' ve 'Ataniya' yazılı kaynaklarına dayanan Çukurova merkezi.", "ans": "ADANA", "note": "Anadolu'nun en eski kent isimlerinden biridir."}, {"q": "Kurtuluş Savaşı kahramanlığı nedeniyle 'Gazi' unvanı alan baklava şehri.", "ans": "GAZİANTEP", "note": "1921 yılında TBMM tarafından Gazi unvanıyla onurlandırılmıştır."}, {"q": "Adı 'güzel atlar diyarı' anlamına gelen Kapadokya'yı barındıran şehir.", "ans": "NEVŞEHİR", "note": "Eski adı Muşkara iken 18. yüzyılda 'Yeni Şehir' anlamına gelen Nevşehir adını almıştır."}, {"q": "Tarihi adı 'Mardin / Marida' olup 'kaleler' anlamına geldiği söylenen taş şehir.", "ans": "MARDİN", "note": "Mezopotamya ovasına bakan yüksek konumuyla ünlüdür."}, {"q": "Eski adı 'Amed' ve 'Amida' olan Dicle kıyısındaki surlar şehri.", "ans": "DİYARBAKIR", "note": "Arapça 'Bekir yurdu' anlamına gelen Diyar-ı Bekr adından evrilmiştir."}, {"q": "Antik adı 'Attaleia' olan ve Kral II. Attalos'tan adını alan Akdeniz şehri.", "ans": "ANTALYA", "note": "M.Ö. 2. yüzyılda Bergama Kralı Attalos tarafından kurulmuştur."}, {"q": "Eski adı 'Dorylaion' olan ve Porsuk Çayı'ndan geçen öğrenci şehri.", "ans": "ESKİŞEHİR", "note": "Antik kentin hemen yanında kurulduğu için 'Eski Şehir' denmiştir."}, {"q": "Tarihte 'Tushpa' olarak bilinen Urartu başkenti.", "ans": "VAN", "note": "Urartu döneminden gelen Biainili adından türediği kabul edilir."}, {"q": "Kurtuluş mücadelesi sonrası 'Şanlı' unvanını alan Peygamberler şehri.", "ans": "ŞANLIURFA", "note": "Antik Edessa'nın yerini alan kadim kültür merkezidir."}, {"q": "İstiklal Madalyalı ve 'Kahraman' unvanlı Akdeniz şehrimiz.", "ans": "KAHRAMANMARAŞ", "note": "1973'te Kahraman unvanını almıştır."}, {"q": "Eski adı 'Amisos' olan ve Kurtuluş Savaşı meşalesinin yakıldığı şehir.", "ans": "SAMSUN", "note": "Eski Amisos adı zamanla Samsun'a dönüşmüştür."}, {"q": "Antik 'Magnesia' ve Spil Dağı eteklerindeki şehzadeler şehri.", "ans": "MANİSA", "note": "Manyetit mıknatıs taşının da adına ilham verdiği rivayet edilir."}, {"q": "Tarihi adı 'Hadrianopolis' olan Trakya'nın serhat şehri.", "ans": "EDİRNE", "note": "Roma İmparatoru Hadrianus tarafından yeniden imar edilmiştir."}, {"q": "Adını 'Eski Malatya / Melid' kelimesinden alan kayısı diyarı.", "ans": "MALATYA", "note": "Hititçe'de 'bal' anlamındaki Melid kökünden geldiği söylenir."}, {"q": "Eski adı 'Halikarnassos' olan Ege'nin ünlü tatil ilçesi.", "ans": "BODRUM", "note": "St. Peter Kalesi (Petronium) adından evrilmiştir."}, {"q": "Tarihte 'Hattuşaş' başkentini sınırlarında barındıran Anadolu ili.", "ans": "ÇORUM", "note": "Hitit İmparatorluğu'nun kalbi buradadır."}, {"q": "Eski adı 'Sinope' olan Karadeniz'in en kuzey ucu.", "ans": "SİNOP", "note": "Diyojen'in doğduğu antik liman kentidir."}, {"q": "Eski adı 'Karin / Theodosiopolis' olan yüksek yaylalar şehri.", "ans": "ERZURUM", "note": "'Erz-i Rum' yani 'Rum diyarı' ifadesinden gelir."}, {"q": "Adı 'pamuk kale' gibi beyaz travertenlerle özdeşleşen antik Hierapolis ili.", "ans": "DENİZLİ", "note": "Türkçe 'su/deniz kenarı' anlamına gelen eski Tengizli adından türemiştir."}, {"q": "Eski adı 'Phokaia' olan ve adını fok balıklarından alan İzmir ilçesi.", "ans": "FOÇA", "note": "Akdeniz foklarının tarih boyunca yaşadığı koylarıyla ünlüdür."}, {"q": "Eski adı 'Tralles' olan Ege inciriyle ünlü ilimiz.", "ans": "AYDIN", "note": "Beylik döneminde Aydınoğulları'ndan adını almıştır."}, {"q": "Antik 'Amasia' adıyla bilinen Yeşilırmak kıyısındaki şehzadeler şehri.", "ans": "AMASYA", "note": "Ünlü coğrafyacı Strabon'un memleketidir."}, {"q": "Adı 'çayır, ağaçlık' ve 'kutsal nehir' ile anılan Karadeniz'in çay başkenti.", "ans": "RİZE", "note": "Yüksek dağ etekleri ve yağışlı iklimiyle tanınır."}, {"q": "Eski adı 'Kotiora' olan fındığın başkenti.", "ans": "ORDU", "note": "Bölgeye kurulan Türkmen ordugâhından adını almıştır."}, {"q": "Eski adı 'Kerasus' olup kiraz kelimesine dünyaca ilham veren şehir.", "ans": "GİRESUN", "note": "Roma komutanı Lucullus kirazı buradan Avrupa'ya taşımıştır."}, {"q": "Tarihi adı 'Nikomedeia' olan Marmara'nın sanayi şehri.", "ans": "KOCAELİ", "note": "Akçakoca Bey'in fethinden dolayı 'Koca Eli' adını almıştır."}, {"q": "Tarihi adı 'Kibira / Burdur' olan Göller Yöresi şehri.", "ans": "BURDUR", "note": "Salda ve Burdur gölleriyle tanınır."}, {"q": "Adı 'güzel bahçe / gül diyarı' ile özdeşleşen Antik Pisidia şehri.", "ans": "ISPARTA", "note": "Dünyaca ünlü gül yağının merkezidir."}, {"q": "Hititlerden kalan 'Çavdarhisar' ve porselenleriyle ünlü ilimiz.", "ans": "KÜTAHYA", "note": "Antik Cotiaeum adından Türkçeye geçmiştir."}, {"q": "Eski adı 'Afyon / Karahisar' olan termal sular diyarı.", "ans": "AFYONKARAHİSAR", "note": "Şehrin ortasındaki siyah kale kayasından adını alır."}, {"q": "Eski adı 'Dazimon / Dokat' olan Yeşilırmak vadisi şehri.", "ans": "TOKAT", "note": "Tarihi İpek Yolu üzerindeki hanlarıyla ünlüdür."}, {"q": "Hitit ve Roma izleriyle dolu eski adı 'Bithynion / Claudiopolis' olan şehir.", "ans": "BOLU", "note": "Polis (şehir) kelimesinin halk ağzında dönüşmüş hâlidir."}, {"q": "Eski adı 'Karsak / Kars' olan Ani Harabeleri'ne ev sahipliği yapan serhat ili.", "ans": "KARS", "note": "Soğuk iklimi, kalesi ve taş mimarisiyle bilinir."}, {"q": "Antik 'Zeugma' mozaikleriyle ünlü Fırat kıyısındaki ilçe.", "ans": "NİZİP", "note": "Çingene Kızı mozaiği bu bölgeye aittir."}, {"q": "Eski adı 'Selinus / Alanya' olan Alaeddin Keykubat'ın kışlık başkenti.", "ans": "ALANYA", "note": "Kızıl Kule ve tersanesiyle ünlüdür."}, {"q": "Antik adı 'Laodikeia' ve 'Eskişehir' komşusu mermer kenti.", "ans": "BİLECİK", "note": "Osmanlı Devleti'nin kuruluş topraklarındandır."}, {"q": "Eski adı 'Kastamon / Kastra Komnenon' olan ahşap konaklar şehri.", "ans": "KASTAMONU", "note": "Bizans Komnenos ailesinin kalesinden adını almıştır."}, {"q": "Antik adı 'Myra' olan kaya mezarları ve Noel Baba kilisesinin ilçesi.", "ans": "DEMRE", "note": "Likya Uygarlığı'nın en parlak kentlerinden biridir."}, {"q": "Adı 'su kaynakları/ılıca' anlamına gelen Ege'nin sakin şehri.", "ans": "SEFERİHİSAR", "note": "Türkiye'nin ilk 'Cittaslow / Sakin Şehir' unvanını almıştır."}, {"q": "Antik adı 'Troia' olan tahta at efsanesinin şehri.", "ans": "ÇANAKKALE", "note": "Çömlekçilik geleneğinden dolayı 'Çanak Kale' adını almıştır."}, {"q": "Eski adı 'Thrakia / Rodosto' olan Marmara'nın köfte şehri.", "ans": "TEKİRDAĞ", "note": "Kökeni Tekfur Dağı'na dayanır."}, {"q": "Eski adı 'Apollon' tapınaklarıyla ünlü Ege'nin beyaz evli ilçesi.", "ans": "DİDİM", "note": "Antik Didyma kehanet merkezine ev sahipliği yapar."}, {"q": "Eski adı 'Kallipolis' yani 'Güzel Şehir' olan tarihi yarımada ilçesi.", "ans": "GELİBOLU", "note": "Çanakkale Boğazı'nın stratejik kapısıdır."}];
 
   function getSecretPack(mode) {
     if (mode === 'proverb') return { key: 'secretProverb', title: 'Deyim & Atasözü', data: SECRET_PROVERBS, icon: '📜', color: 'gold' };
     if (mode === 'riddle') return { key: 'secretRiddle', title: 'Gizli Bilmeceler', data: SECRET_RIDDLES, icon: '🕯️', color: 'turq' };
+    if (mode === 'cities') return { key: 'secretCities', title: 'Anadolu & Şehir', data: SECRET_CITIES, icon: '🏛️', color: 'amber' };
     return { key: 'secretForgotten', title: 'Unutulmuş Kelimeler', data: SECRET_FORGOTTEN, icon: '📖', color: 'emerald' };
   }
 
-  let secretCur = { forgotten: 0, proverb: 0, riddle: 0 };
+  let secretCur = { forgotten: 0, proverb: 0, riddle: 0, cities: 0 };
   function renderSecretWordsHub(mc) {
     const fCnt = (state.stats.secretForgotten || []).length;
     const pCnt = (state.stats.secretProverb || []).length;
     const rCnt = (state.stats.secretRiddle || []).length;
-    const total = fCnt + pCnt + rCnt;
+    const cCnt = (state.stats.secretCities || []).length;
+    const total = fCnt + pCnt + rCnt + cCnt;
+    const maxTotal = SECRET_FORGOTTEN.length + SECRET_PROVERBS.length + SECRET_RIDDLES.length + SECRET_CITIES.length;
     mc.innerHTML = `
       <div class="screen-fade space-y-3">
         <div class="flex items-center justify-between">
           <button id="swBackHome" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
           <span class="text-xs font-black text-emerald-300 uppercase tracking-wider">Sırlı Kelimeler</span>
-          <span class="text-[11px] font-black text-gold-300 tabular-nums">${total}/60</span>
+          <span class="text-[11px] font-black text-gold-300 tabular-nums">${total}/${maxTotal}</span>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
@@ -5496,18 +5643,29 @@ tailwind.config = {
             <div class="text-xs font-black text-white">Gizli Bilmeceler</div>
             <div class="text-[10px] text-turq-300 font-bold mt-0.5">${rCnt}/${SECRET_RIDDLES.length}</div>
           </button>
-          <button id="swGoBook" class="card-panel rounded-2xl p-3.5 text-left border border-purple-400/45 active:scale-[0.97] transition">
-            <div class="text-2xl mb-1.5">📚</div>
-            <div class="text-xs font-black text-white">Sırlar Defteri</div>
-            <div class="text-[10px] text-purple-300 font-bold mt-0.5">${total} Kayıt</div>
+          <button id="swGoCities" class="card-panel rounded-2xl p-3.5 text-left border border-amber-400/45 active:scale-[0.97] transition">
+            <div class="text-2xl mb-1.5">🏛️</div>
+            <div class="text-xs font-black text-white">Anadolu & Şehir</div>
+            <div class="text-[10px] text-amber-300 font-bold mt-0.5">${cCnt}/${SECRET_CITIES.length}</div>
           </button>
         </div>
+        <button id="swGoBook" class="w-full card-panel rounded-2xl p-3.5 text-left border border-purple-400/45 active:scale-[0.97] transition flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">📚</span>
+            <div>
+              <div class="text-xs font-black text-white">Sırlar Defteri</div>
+              <div class="text-[10px] text-purple-300 font-bold">Çözülen tüm anlam & köken notları</div>
+            </div>
+          </div>
+          <span class="text-xs font-black text-purple-200 tabular-nums">${total}/${maxTotal} →</span>
+        </button>
       </div>
     `;
     document.getElementById('swBackHome').addEventListener('click', () => { sfx.tap(); navigate('home'); });
     document.getElementById('swGoForgotten').addEventListener('click', () => { sfx.tap(); navigate('secret_forgotten'); });
     document.getElementById('swGoProverb').addEventListener('click', () => { sfx.tap(); navigate('secret_proverb'); });
     document.getElementById('swGoRiddle').addEventListener('click', () => { sfx.tap(); navigate('secret_riddle'); });
+    document.getElementById('swGoCities').addEventListener('click', () => { sfx.tap(); navigate('secret_cities'); });
     document.getElementById('swGoBook').addEventListener('click', () => { sfx.tap(); navigate('secret_book'); });
   }
 
@@ -5566,12 +5724,15 @@ tailwind.config = {
     if (cBtn) cBtn.addEventListener('click', () => {
       const val = toTrUpper((document.getElementById('spInput').value || '').trim());
       if (val === toTrUpper(item.ans)) {
+        registerComboHit();
         if (!state.stats[pack.key].includes(idx)) {
           state.stats[pack.key].push(idx);
           addXpAndGold(65, 80);
         }
-        sfx.win(); showToast(`📜 Sır çözüldü: ${item.ans}! +80🪙`, 'gold'); render();
+        sfx.win(); showToast(`📜 Sır çözüldü: ${item.ans}!`, 'gold'); render();
       } else {
+        resetCombo();
+        triggerScreenShake();
         sfx.bad(); showToast('Bu kelime değil, tekrar düşün!', 'bad');
       }
     });
@@ -5582,6 +5743,7 @@ tailwind.config = {
     (state.stats.secretForgotten || []).forEach(i => { if (SECRET_FORGOTTEN[i]) entries.push({ icon: '📖', tag: 'Unutulmuş', ...SECRET_FORGOTTEN[i] }); });
     (state.stats.secretProverb || []).forEach(i => { if (SECRET_PROVERBS[i]) entries.push({ icon: '📜', tag: 'Deyim/Atasözü', ...SECRET_PROVERBS[i] }); });
     (state.stats.secretRiddle || []).forEach(i => { if (SECRET_RIDDLES[i]) entries.push({ icon: '🕯️', tag: 'Bilmece', ...SECRET_RIDDLES[i] }); });
+    (state.stats.secretCities || []).forEach(i => { if (SECRET_CITIES[i]) entries.push({ icon: '🏛️', tag: 'Şehir Sırrı', ...SECRET_CITIES[i] }); });
 
     mc.innerHTML = `
       <div class="screen-fade space-y-3">
@@ -6020,6 +6182,186 @@ tailwind.config = {
   // ---- MOD 3: ŞİFRE LABORATUVARI (Kasa Zinciri + Sezar + Sayı→Harf) ----
 
 
+  
+  // ---- KELİME MERDİVENİ (v3.6.0) ----
+  const WORD_LADDERS = [{"title": "Karanlıktan Masaya", "hint": "İlk adımda R→S yap.", "steps": ["KARA", "KASA", "MASA"]}, {"title": "Taş ve Kuş", "hint": "Sondan ve baştan tek harf değiştir.", "steps": ["BAŞ", "TAŞ", "KAŞ", "KAZ"]}, {"title": "Baldan Sele", "hint": "Sesli ve ilk harfi değiştir.", "steps": ["BOL", "BAL", "BEL", "SEL"]}, {"title": "Koydan Tana", "hint": "Tek harfle kıyıdan uzaklaş.", "steps": ["KOY", "KAY", "TAY", "TAN"]}, {"title": "Kardan Yora", "hint": "Harfleri sırayla kaydır.", "steps": ["KAR", "KOR", "MOR", "YOR"]}, {"title": "Daldan Bala", "hint": "Baş harfleri değiştir.", "steps": ["DAL", "SAL", "BAL", "BOL"]}, {"title": "Yıldan Bula", "hint": "İkinci ve ilk harfe odaklan.", "steps": ["YIL", "KIL", "KUL", "BUL"]}, {"title": "Kapıdan Karıya", "hint": "Orta harften ilerle.", "steps": ["KAPI", "KATI", "KADI", "KARI"]}, {"title": "Bordan Sura", "hint": "Baş ve orta harfi değiştir.", "steps": ["BORA", "KORA", "KURA", "SURA"]}, {"title": "Denden Sona", "hint": "İlk harften başla.", "steps": ["DEN", "BEN", "SEN", "SON"]}, {"title": "Yardan Vara", "hint": "Her adımda ilk harfi değiştir.", "steps": ["YAR", "DAR", "KAR", "VAR"]}, {"title": "Taştan Hoşa", "hint": "Sesli harfi değiştirerek yumuşat.", "steps": ["TAŞ", "BAŞ", "BOŞ", "HOŞ"]}, {"title": "Tuzdan Kaza", "hint": "İlk harfi kaydır.", "steps": ["TUZ", "BUZ", "KUZ", "KAZ"]}, {"title": "Sözden Köze", "hint": "İlk harflerle oyna.", "steps": ["SÖZ", "GÖZ", "KÖZ"]}, {"title": "Masadan Paşaya", "hint": "Tek harf farkıyla yüksel.", "steps": ["MASA", "KASA", "PASA", "PAŞA"]}, {"title": "Kasadan Damaya", "hint": "Orta ve baş harfleri değiştir.", "steps": ["KASA", "KARA", "DARA", "DAMA"]}, {"title": "Kaleden Valeye", "hint": "Her adımda sadece ilk harfi değiştir.", "steps": ["KALE", "LALE", "BALE", "VALE"]}, {"title": "Soladan Palaya", "hint": "İlk ve orta harfi değiştir.", "steps": ["SOLA", "KOLA", "KALA", "PALA"]}, {"title": "Koldan Yola", "hint": "İlk harften başla.", "steps": ["KOL", "BOL", "SOL", "YOL"]}, {"title": "Çaydan Paya", "hint": "Baş harfi değiştir.", "steps": ["ÇAY", "SAY", "BAY", "PAY"]}, {"title": "Günden Düne", "hint": "Önce baş harfi sonra sesliyi değiştir.", "steps": ["GÜN", "DÜN", "DİN"]}, {"title": "Telden Yele", "hint": "İlk harfi değiştirerek ilerle.", "steps": ["TEL", "BEL", "SEL", "YEL"]}, {"title": "Pazardan Yazara", "hint": "İlk harfi değiştir.", "steps": ["PAZAR", "KAZAR", "YAZAR"]}, {"title": "Çamdan Gama", "hint": "Sadece ilk harfi değiştir.", "steps": ["ÇAM", "CAM", "DAM", "GAM"]}, {"title": "Bağdan Dağa", "hint": "İlk harfi değiştir.", "steps": ["BAĞ", "ÇAĞ", "SAĞ", "DAĞ"]}];
+  let wlIdx = 0;
+  let wlPath = [];
+  function renderWordLadder(mc) {
+    if (!state.stats.ladderSolved) state.stats.ladderSolved = [];
+    const cur = WORD_LADDERS[wlIdx % WORD_LADDERS.length];
+    const startW = cur.steps[0];
+    const endW = cur.steps[cur.steps.length - 1];
+    if (!wlPath.length || wlPath[0] !== startW) wlPath = [startW];
+    const isSolved = state.stats.ladderSolved.includes(wlIdx) || wlPath[wlPath.length - 1] === endW;
+
+    mc.innerHTML = `
+      <div class="screen-fade space-y-3">
+        <div class="flex items-center justify-between">
+          <button id="wlBack" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
+          <span class="text-xs font-black text-emerald-300 uppercase tracking-wider">Kelime Merdiveni</span>
+          <span class="text-[11px] font-black text-gold-300 tabular-nums">${wlIdx + 1}/${WORD_LADDERS.length}</span>
+        </div>
+
+        <div class="card-panel rounded-3xl p-4 border border-emerald-400/35 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-black text-white">${cur.title}</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[10px] font-bold">${startW.length} Harf</span>
+          </div>
+          <div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-[#07111F] border border-white/10">
+            <span class="text-sm font-black text-turq-300 tracking-widest">${startW}</span>
+            <span class="text-xs text-slate-400 font-bold">→ Tek harf değiştir →</span>
+            <span class="text-sm font-black text-gold-300 tracking-widest">${endW}</span>
+          </div>
+
+          <div class="flex flex-col items-center gap-1.5">
+            ${wlPath.map((w, i) => `
+              <div class="flex items-center gap-1">
+                ${[...w].map(ch => `<span class="w-9 h-9 rounded-xl ${w===endW?'bg-emerald-500/30 border-emerald-400 text-emerald-100':i===0?'bg-turq-500/20 border-turq-400/50 text-turq-200':'bg-white/10 border-white/20 text-white'} border flex items-center justify-center font-black text-sm">${ch}</span>`).join('')}
+              </div>
+            `).join('')}
+          </div>
+
+          ${isSolved ? `
+            <div class="rounded-2xl bg-emerald-500/15 border border-emerald-400/40 p-3 text-center">
+              <div class="text-xs font-black text-emerald-300">🎉 Hedefe ulaştın: ${endW}!</div>
+              <div class="mt-2 flex justify-center gap-2">
+                <button id="wlNextBtn" class="px-4 py-2 rounded-xl gold-gradient text-[#0A1628] text-xs font-black">Sonraki →</button>
+              </div>
+            </div>
+          ` : `
+            <div class="flex gap-2">
+              <input id="wlInput" maxlength="${startW.length}" placeholder="${startW.length} harfli sonraki kelime" class="flex-1 px-3 py-2.5 rounded-xl bg-[#07111F] border border-white/15 text-sm font-black text-white uppercase tracking-widest text-center focus:outline-none focus:border-emerald-400"/>
+              <button id="wlSubmitBtn" class="px-4 py-2.5 rounded-xl turq-gradient text-[#0A1628] text-xs font-black">Ekle</button>
+            </div>
+            <div class="flex items-center justify-between text-[11px]">
+              <button id="wlHintBtn" class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 font-bold">💡 50🪙 İpucu</button>
+              <button id="wlResetBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 font-bold">↺ Sıfırla</button>
+            </div>
+            <div class="text-[10px] text-slate-400 text-center">Örnek ipucu: ${cur.hint}</div>
+          `}
+        </div>
+
+        <div class="flex items-center justify-between">
+          <button id="wlPrevBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Önceki</button>
+          <span class="text-[10px] font-bold text-slate-400">Çözülen: ${state.stats.ladderSolved.length}/${WORD_LADDERS.length}</span>
+          <button id="wlSkipBtn" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">Sonraki →</button>
+        </div>
+      </div>
+    `;
+    document.getElementById('wlBack').addEventListener('click', () => { sfx.tap(); navigate('hunter_hub'); });
+    document.getElementById('wlPrevBtn').addEventListener('click', () => { sfx.tap(); wlIdx = (wlIdx - 1 + WORD_LADDERS.length) % WORD_LADDERS.length; wlPath = []; render(); });
+    document.getElementById('wlSkipBtn').addEventListener('click', () => { sfx.tap(); wlIdx = (wlIdx + 1) % WORD_LADDERS.length; wlPath = []; render(); });
+    const nb = document.getElementById('wlNextBtn');
+    if (nb) nb.addEventListener('click', () => { sfx.tap(); wlIdx = (wlIdx + 1) % WORD_LADDERS.length; wlPath = []; render(); });
+    const rb = document.getElementById('wlResetBtn');
+    if (rb) rb.addEventListener('click', () => { sfx.tap(); wlPath = [startW]; render(); });
+    const hb = document.getElementById('wlHintBtn');
+    if (hb) hb.addEventListener('click', () => {
+      if (state.profile.gold < 50) { sfx.bad(); showToast('Yeterli altın yok (50🪙)', 'bad'); return; }
+      state.profile.gold -= 50; saveState(); updateHeader(); sfx.hint();
+      const nextHint = cur.steps[Math.min(wlPath.length, cur.steps.length - 1)];
+      showToast(`💡 Sonraki adım: ${nextHint}`, 'gold');
+    });
+    const sb = document.getElementById('wlSubmitBtn');
+    if (sb) sb.addEventListener('click', () => {
+      const val = toTrUpper((document.getElementById('wlInput').value || '').trim());
+      const prev = wlPath[wlPath.length - 1];
+      if (val.length !== startW.length) { sfx.bad(); showToast(`${startW.length} harfli kelime yaz!`, 'bad'); return; }
+      let diff = 0;
+      for (let i = 0; i < prev.length; i++) if (prev[i] !== val[i]) diff++;
+      if (diff !== 1) { resetCombo(); triggerScreenShake(); sfx.bad(); showToast('Sadece TEK harf değiştirmelisin!', 'bad'); return; }
+      if (wlPath.includes(val)) { sfx.bad(); showToast('Bu kelimeyi zaten kullandın!', 'bad'); return; }
+      wlPath.push(val);
+      if (val === endW) {
+        registerComboHit();
+        if (!state.stats.ladderSolved.includes(wlIdx)) {
+          state.stats.ladderSolved.push(wlIdx);
+          addXpAndGold(70, 90);
+        }
+        sfx.win(); showToast(`🪜 Merdiven tamamlandı: ${endW}!`, 'gold');
+      } else {
+        sfx.tap();
+      }
+      saveState(); render();
+    });
+  }
+
+  // ---- GÜNLÜK ŞİFRELİ SÖZ (v3.6.0) ----
+  const DAILY_QUOTES = [{"text": "BİLGİ GÜÇTÜR", "author": "Francis Bacon"}, {"text": "AZİM ZAFER GETİRİR", "author": "Atasözü"}, {"text": "SABIR ACI AMA MEYVESİ TATLIDIR", "author": "Atasözü"}, {"text": "AKIL YAŞTA DEĞİL BAŞTADIR", "author": "Atasözü"}, {"text": "DAMLAYA DAMLAYA GÖL OLUR", "author": "Atasözü"}, {"text": "HAYATTA EN HAKİKİ MÜRŞİT İLİMDİR", "author": "M. Kemal Atatürk"}, {"text": "KİTAP EN SADIK DOSTTUR", "author": "Özdeyiş"}, {"text": "SÖZ GÜMÜŞSE SÜKÛT ALTINDIR", "author": "Atasözü"}, {"text": "NE MUTLU TÜRKÜM DİYENE", "author": "M. Kemal Atatürk"}, {"text": "MERAK BİLGİNİN BAŞLANGICIDIR", "author": "Sokrates"}, {"text": "İNSAN OKUDUKÇA BÜYÜR", "author": "Özdeyiş"}, {"text": "GÜZEL GÖREN GÜZEL DÜŞÜNÜR", "author": "Özdeyiş"}, {"text": "VAKİT NAKİTTİR", "author": "Atasözü"}, {"text": "EMEK OLMADAN YEMEK OLMAZ", "author": "Atasözü"}, {"text": "UMUT EN SON ÖLÜR", "author": "Özdeyiş"}, {"text": "HAYAL KURMAK İLK ADIMDIR", "author": "Özdeyiş"}, {"text": "DOSTLUK EN BÜYÜK HAZİNEDİR", "author": "Özdeyiş"}, {"text": "KENDİNİ BİL", "author": "Delphoi"}, {"text": "İYİLİK EDEN İYİLİK BULUR", "author": "Atasözü"}, {"text": "CESARET KORKUSUZLUK DEĞİL İLERLEMEKTİR", "author": "Özdeyiş"}, {"text": "HER GECE SABAHLA BİTER", "author": "Atasözü"}, {"text": "GÜLÜMSEMEK EN GÜZEL DİLDİR", "author": "Özdeyiş"}, {"text": "ZAMAN EN İYİ İLAÇTIR", "author": "Atasözü"}, {"text": "DÜRÜSTLÜK EN İYİ POLİTİKADIR", "author": "Özdeyiş"}, {"text": "BİRLİKTEN KUVVET DOĞAR", "author": "Atasözü"}, {"text": "BAŞARI CESUR OLANLARINDIR", "author": "Özdeyiş"}, {"text": "OKUMADAN YAZILMAZ", "author": "Özdeyiş"}, {"text": "HER KELİMENİN BİR SIRRI VAR", "author": "Kelime Şifresi"}, {"text": "DÜŞÜNEN İNSAN YOLUNU BULUR", "author": "Özdeyiş"}, {"text": "SEVGİ HER KAPIYI AÇAR", "author": "Özdeyiş"}];
+  function renderDailyQuoteCipher(mc) {
+    if (!state.stats.solvedQuotes) state.stats.solvedQuotes = [];
+    const daySeed = Math.floor(Date.now() / 86400000);
+    const qIdx = daySeed % DAILY_QUOTES.length;
+    const item = DAILY_QUOTES[qIdx];
+    const shift = (daySeed % 5) + 2;
+    const enc = [...item.text].map(ch => ch === ' ' ? ' ' : caesarShiftWord(ch, shift)).join('');
+    const solvedToday = state.stats.solvedQuotes.includes(qIdx);
+
+    mc.innerHTML = `
+      <div class="screen-fade space-y-3">
+        <div class="flex items-center justify-between">
+          <button id="dqBack" class="px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-bold text-slate-200">← Geri</button>
+          <span class="text-xs font-black text-gold-300 uppercase tracking-wider">Günlük Şifreli Söz</span>
+          <span class="text-[11px] font-black text-turq-300 tabular-nums">${state.stats.solvedQuotes.length}/${DAILY_QUOTES.length}</span>
+        </div>
+
+        <div class="card-panel rounded-3xl p-4 border border-gold-400/40 space-y-3">
+          <div class="text-center">
+            <span class="px-2.5 py-0.5 rounded-full bg-gold-400/15 border border-gold-400/35 text-[10px] font-black text-gold-300">Sezar Kaydırma: +${shift}</span>
+          </div>
+          <div class="rounded-2xl bg-[#07111F] border border-white/10 p-3.5 text-center font-black text-turq-300 tracking-wider text-sm leading-relaxed">${enc}</div>
+          <div class="text-center text-[10px] text-slate-400 font-bold">Kaynak / Yazar: ${item.author}</div>
+
+          ${solvedToday ? `
+            <div class="rounded-2xl bg-emerald-500/15 border border-emerald-400/40 p-3 text-center space-y-2">
+              <div class="text-xs font-black text-emerald-300">✅ Çözüldü: "${item.text}"</div>
+              <button id="dqShareBtn" class="px-4 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold text-white">📤 Paylaş</button>
+            </div>
+          ` : `
+            <input id="dqInput" placeholder="Şifresi çözülmüş sözü yaz..." class="w-full px-3 py-2.5 rounded-xl bg-[#07111F] border border-white/15 text-xs font-bold text-white text-center uppercase focus:outline-none focus:border-gold-400"/>
+            <div class="flex gap-2">
+              <button id="dqHintBtn" class="px-3 py-2.5 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs font-bold">💡 50🪙</button>
+              <button id="dqCheckBtn" class="flex-1 py-2.5 rounded-xl gold-gradient text-[#0A1628] text-xs font-black">Şifreyi Çöz (+100🪙)</button>
+            </div>
+          `}
+        </div>
+
+        <div class="card-panel rounded-3xl p-4 border border-white/10 space-y-2">
+          <div class="text-xs font-black text-white">📚 Sözler Koleksiyonu (${state.stats.solvedQuotes.length})</div>
+          ${state.stats.solvedQuotes.length === 0 ? `<div class="text-[11px] text-slate-400">Henüz söz çözmedin. Bugünkü şifreyi çözerek başla!</div>` :
+            `<div class="space-y-1.5 max-h-56 overflow-y-auto pr-1">${state.stats.solvedQuotes.map(i => {
+              const q = DAILY_QUOTES[i];
+              return q ? `<div class="rounded-xl bg-white/5 border border-white/10 px-3 py-2"><div class="text-[11px] font-black text-gold-200">"${q.text}"</div><div class="text-[9px] text-slate-400 mt-0.5">— ${q.author}</div></div>` : '';
+            }).join('')}</div>`
+          }
+        </div>
+      </div>
+    `;
+    document.getElementById('dqBack').addEventListener('click', () => { sfx.tap(); navigate('cipher_lab_hub'); });
+    const dsh = document.getElementById('dqShareBtn');
+    if (dsh) dsh.addEventListener('click', () => shareGameText(`💬 KELİME ŞİFRESİ - Günlük Şifreli Söz\n"${item.text}"\n— ${item.author}`));
+    const dhb = document.getElementById('dqHintBtn');
+    if (dhb) dhb.addEventListener('click', () => {
+      if (state.profile.gold < 50) { sfx.bad(); showToast('Yeterli altın yok (50🪙)', 'bad'); return; }
+      state.profile.gold -= 50; saveState(); updateHeader(); sfx.hint();
+      showToast(`💡 İlk kelime: ${item.text.split(' ')[0]}`, 'gold');
+    });
+    const dcb = document.getElementById('dqCheckBtn');
+    if (dcb) dcb.addEventListener('click', () => {
+      const norm = s => toTrUpper(s).replace(/\s+/g, ' ').trim();
+      if (norm(document.getElementById('dqInput').value || '') === norm(item.text)) {
+        registerComboHit();
+        state.stats.solvedQuotes.push(qIdx);
+        addXpAndGold(80, 100);
+        sfx.win(); showToast('💬 Günlük şifreli söz çözüldü!', 'gold');
+        saveState(); render();
+      } else {
+        resetCombo(); triggerScreenShake(); sfx.bad(); showToast('Tam eşleşmedi, harfleri tekrar kaydır!', 'bad');
+      }
+    });
+  }
+
   function renderCipherLabHub(mc) {
     const cDone = (state.stats.caesarSolved || []).length;
     mc.innerHTML = `
@@ -6038,10 +6380,20 @@ tailwind.config = {
           </div>
           <span class="w-11 h-11 shrink-0 rounded-2xl turq-gradient flex items-center justify-center text-xl">🔤</span>
         </button>
+
+        <button id="clGoDailyQuote" class="w-full card-panel rounded-3xl p-4 text-left border border-gold-400/45 flex items-center justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-bold text-gold-300 uppercase">Her Gün Yeni • Koleksiyon</div>
+            <div class="text-base font-black text-white">Günlük Şifreli Söz</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">Sezar şifreli atasözü/özdeyişi çöz, koleksiyonuna ekle (${(state.stats.solvedQuotes||[]).length}/${DAILY_QUOTES.length}).</div>
+          </div>
+          <span class="w-11 h-11 shrink-0 rounded-2xl gold-gradient flex items-center justify-center text-xl">💬</span>
+        </button>
       </div>
     `;
     document.getElementById('clBackHome').addEventListener('click', () => { sfx.tap(); navigate('home'); });
     document.getElementById('clGoCaesar').addEventListener('click', () => { sfx.tap(); navigate('cipher_caesar'); });
+    document.getElementById('clGoDailyQuote').addEventListener('click', () => { sfx.tap(); navigate('cipher_daily_quote'); });
   }
 
   function renderCipherCaesar(mc) {
@@ -6226,6 +6578,7 @@ tailwind.config = {
                 <button id="editNameBtn" class="text-[11px] text-gold-300 font-bold hover:underline shrink-0">Düzenle</button>
               </div>
               <div class="text-xs text-slate-200 mt-0.5">${lg.icon} ${lg.name} Ligi • <b class="text-turq-300">${state.profile.leaguePoints} LP</b></div>
+              <div class="text-[10px] text-amber-300 font-bold mt-0.5">🏅 ${earnedBadges.length}/${ACHIEVEMENTS.length} Rozet • 🔥 En İyi Kombo: ${state.stats.comboBest || 0}</div>
             </div>
           </div>
           <div class="grid grid-cols-4 gap-2 mt-4 pt-3 border-t border-white/10 text-center">

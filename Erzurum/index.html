@@ -292,13 +292,20 @@
     }
     #landscape-stage.compact-landscape #joystick-base,
     #landscape-stage.rotated-90 #joystick-base {
-      width: 74px !important;
-      height: 74px !important;
+      width: 118px !important;
+      height: 118px !important;
+      background: rgba(255, 255, 255, 0.06) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+      box-shadow: none !important;
+      opacity: 0.72 !important;
     }
     #landscape-stage.compact-landscape #joystick-knob,
     #landscape-stage.rotated-90 #joystick-knob {
-      width: 30px !important;
-      height: 30px !important;
+      width: 46px !important;
+      height: 46px !important;
+      background: rgba(224, 242, 254, 0.28) !important;
+      border: 1.5px solid rgba(224, 242, 254, 0.55) !important;
+      box-shadow: none !important;
     }
 
     #landscape-stage.compact-landscape #touch-right,
@@ -703,8 +710,8 @@
   </div>
   <!-- Touch Controls (for mobile/tablet landscape) -->
   <div id="touch-left" class="touch-pad enabled bottom-14 left-4 flex-col items-center gap-1">
-    <div id="joystick-base" class="w-40 h-40 rounded-full glass-hud relative flex items-center justify-center border-2 border-white/30" style="opacity:0.56;">
-      <div id="joystick-knob" class="w-12 h-12 rounded-full bg-sky-100/40 border-2 border-sky-200/75 shadow-lg"></div>
+        <div id="joystick-base" class="w-44 h-44 rounded-full relative flex items-center justify-center border border-white/25" style="background:rgba(255,255,255,0.06);opacity:0.70;">
+      <div id="joystick-knob" class="w-14 h-14 rounded-full bg-sky-100/25 border border-sky-200/50"></div>
     </div>
   </div>
   <div id="touch-right" class="touch-pad enabled bottom-16 right-4 flex-col items-end gap-2.5">

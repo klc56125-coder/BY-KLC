@@ -2031,32 +2031,67 @@
       const mtnRockMat = new THREE.MeshStandardMaterial({ color: 0x6b7c8e, roughness: 0.96 });
       const mtnSnowMat = new THREE.MeshStandardMaterial({ color: 0xedf4fb, roughness: 0.92 });
       // === REFERENCE SCENE (1000042050.jpg): SNOW-COVERED RAILWAY TRACK, BOULDERS & BARE TREES ===
-      const railSteelMat = new THREE.MeshStandardMaterial({ color: 0x5d646d, metalness: 0.78, roughness: 0.36 });
-      const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x4b3d33, roughness: 0.94 });
-      const gravelMat = new THREE.MeshStandardMaterial({ color: 0x625e59, roughness: 0.96 });
-      const railXBase = -95.0; // Dedicated flat corridor west of the village
+      const railSteelMat = new THREE.MeshStandardMaterial({ color: 0x717984, metalness: 0.84, roughness: 0.26 });
+      const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.94 });
+      const gravelMat = new THREE.MeshStandardMaterial({ color: 0x4f4a45, roughness: 0.96, side: THREE.DoubleSide });
+      const railXBase = -95.0; // Dedicated corridor west of the village
       const railStartZ = -120;
       const railLen = 3080;
-      const railCenterZ = railStartZ + railLen * 0.5;
+      const _railStep = 16.0;
+      const _railSamples = Math.floor(railLen / _railStep);
+      // Shared single source of truth for rail surface height (ZERO breaks, ZERO sinking!)
+      const _railYTable = [];
+      for (let i = 0; i <= _railSamples; i++) {
+        const rz = railStartZ + i * _railStep;
+        _railYTable.push(getVisualGroundY(railXBase, rz) + 0.26);
+      }
+      function getRailSurfaceY(z) {
+        const f = Math.max(0, Math.min(_railSamples - 0.0001, (z - railStartZ) / _railStep));
+        const idx = Math.floor(f);
+        const t = f - idx;
+        return _railYTable[idx] + (_railYTable[idx + 1] - _railYTable[idx]) * t;
+      }
+      // Helper to extrude a 100% continuous closed rectangular prism along the railway profile (shared vertices = ZERO gaps!)
+      function buildContinuousRailStrip(cxOffset, halfW, botOff, topOff, mat) {
+        const pos = [];
+        const addQuad = (a, b, c, d) => {
+          pos.push(a[0],a[1],a[2], b[0],b[1],b[2], c[0],c[1],c[2]);
+          pos.push(a[0],a[1],a[2], c[0],c[1],c[2], d[0],d[1],d[2]);
+        };
+        const xL = railXBase + cxOffset - halfW;
+        const xR = railXBase + cxOffset + halfW;
+        for (let i = 0; i < _railSamples; i++) {
+          const z0 = railStartZ + i * _railStep;
+          const z1 = z0 + _railStep;
+          const y0T = _railYTable[i] + topOff, y1T = _railYTable[i + 1] + topOff;
+          const y0B = _railYTable[i] + botOff, y1B = _railYTable[i + 1] + botOff;
+          // Top face
+          addQuad([xL, y0T, z0], [xR, y0T, z0], [xR, y1T, z1], [xL, y1T, z1]);
+          // Left sloped/vertical side
+          addQuad([xL, y0B, z0], [xL, y0T, z0], [xL, y1T, z1], [xL, y1B, z1]);
+          // Right side
+          addQuad([xR, y0T, z0], [xR, y0B, z0], [xR, y1B, z1], [xR, y1T, z1]);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+        geo.computeVertexNormals();
+        return new THREE.Mesh(geo, mat);
+      }
       const railGroup = new THREE.Group();
-      // Gravel ballast bed + TWO SINGLE CONTINUOUS UNBROKEN STEEL RAILS (100% joined!)
-      const ballast = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, railLen), gravelMat);
-      ballast.position.set(railXBase, 0.06, railCenterZ);
-      railGroup.add(ballast);
-      const railL = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, railLen), railSteelMat);
-      railL.position.set(railXBase - 0.78, 0.24, railCenterZ);
-      railGroup.add(railL);
-      const railR = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.18, railLen), railSteelMat);
-      railR.position.set(railXBase + 0.78, 0.24, railCenterZ);
-      railGroup.add(railR);
-      // Evenly spaced wooden sleepers flush along the ballast bed
-      const segCount = 240;
-      const segDz = railLen / segCount;
-      for (let i = 0; i < segCount; i++) {
-        const rz = railStartZ + i * segDz;
-        const sleeper = new THREE.Mesh(new THREE.BoxGeometry(2.65, 0.10, 0.34), sleeperMat);
-        sleeper.position.set(railXBase, 0.15, rz);
-        railGroup.add(sleeper);
+      // 1) Grounded continuous dark gravel embankment (reaches 1.8m BELOW snow so zero floating!)
+      railGroup.add(buildContinuousRailStrip(0, 2.05, -1.8, 0.0, gravelMat));
+      // 2) Two 100% continuous unbroken steel rails sitting cleanly on top of wooden sleepers
+      railGroup.add(buildContinuousRailStrip(-0.82, 0.11, 0.12, 0.34, railSteelMat));
+      railGroup.add(buildContinuousRailStrip( 0.82, 0.11, 0.12, 0.34, railSteelMat));
+      // 3) Sturdy wooden sleepers seated flush on the gravel embankment, angled with local slope
+      const _slGeo = new THREE.BoxGeometry(2.85, 0.15, 0.42);
+      for (let rz = railStartZ; rz <= railStartZ + railLen; rz += 2.6) {
+        const sy0 = getRailSurfaceY(rz);
+        const sy1 = getRailSurfaceY(rz + 1.0);
+        const sl = new THREE.Mesh(_slGeo, sleeperMat);
+        sl.position.set(railXBase, sy0 + 0.075, rz);
+        sl.rotation.x = -Math.atan2(sy1 - sy0, 1.0);
+        railGroup.add(sl);
       }
       scene.add(railGroup);
 
@@ -3631,21 +3666,78 @@
         scene.add(brg);
       });
 
-      // 2 Realistic Arched Stone Railway Mountain Tunnels along x = -95
-      const _tunStoneMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.96 });
-      for (const tz of [125, 390]) {
-        const ty = getVisualGroundY(-95, tz);
-        const tg = new THREE.Group();
-        tg.position.set(-95, ty, tz);
-        const tWallL = new THREE.Mesh(new THREE.BoxGeometry(2.8, 6.2, 46), _tunStoneMat);
-        tWallL.position.set(-4.6, 3.1, 0); tg.add(tWallL);
-        const tWallR = tWallL.clone(); tWallR.position.x = 4.6; tg.add(tWallR);
-        const tRoof = new THREE.Mesh(new THREE.BoxGeometry(12.8, 3.4, 48), _tunStoneMat);
-        tRoof.position.set(0, 7.2, 0); tg.add(tRoof);
-        const tSnow = new THREE.Mesh(new THREE.BoxGeometry(13.6, 1.2, 49), snowCapMat);
-        tSnow.position.set(0, 9.4, 0); tg.add(tSnow);
-        scene.add(tg);
-      }
+      // 2 LONG Arched Stone Railway Tunnels passing straight THROUGH massive snow-covered mountains!
+      const _tunStoneMat = new THREE.MeshStandardMaterial({ color: 0x374151, roughness: 0.96, side: THREE.DoubleSide });
+      const _tunLampMat = new THREE.MeshBasicMaterial({ color: 0xfde68a });
+      const _tunDefs = [
+        { zStart: 88,  zEnd: 208, mtnPeakH: 26, mtnHalfW: 38 }, // 120m North Mountain Tunnel
+        { zStart: 332, zEnd: 492, mtnPeakH: 34, mtnHalfW: 48 }  // 160m South Mountain Tunnel
+      ];
+      _tunDefs.forEach(td => {
+        const len = td.zEnd - td.zStart;
+        const segLen = 20;
+        const segs = Math.ceil(len / segLen);
+        const zMid = (td.zStart + td.zEnd) * 0.5;
+        for (let si = 0; si < segs; si++) {
+          const z0 = td.zStart + si * segLen;
+          const z1 = Math.min(td.zEnd, z0 + segLen);
+          const sL = z1 - z0;
+          const sZ = (z0 + z1) * 0.5;
+          const y0 = getRailSurfaceY(z0);
+          const y1 = getRailSurfaceY(z1);
+          const yM = (y0 + y1) * 0.5;
+          const pitch = Math.atan2(y1 - y0, sL);
+          const tg = new THREE.Group();
+          tg.position.set(railXBase, yM, sZ);
+          tg.rotation.x = -pitch;
+          // Continuous stone side walls seated deep below rail bed
+          const wL = new THREE.Mesh(new THREE.BoxGeometry(2.6, 8.2, sL + 0.6), _tunStoneMat);
+          wL.position.set(-4.3, 3.2, 0); tg.add(wL);
+          const wR = wL.clone(); wR.position.x = 4.3; tg.add(wR);
+          // Stone arched ceiling with generous 6.8m clearance above rails
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(11.6, 2.8, sL + 0.6), _tunStoneMat);
+          roof.position.set(0, 7.6, 0); tg.add(roof);
+          // Faint warm lantern marker on alternating tunnel walls so exit stays visible
+          if (si % 2 === 0) {
+            const lm = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 6), _tunLampMat);
+            lm.position.set(si % 4 === 0 ? -2.85 : 2.85, 4.4, 0); tg.add(lm);
+          }
+          scene.add(tg);
+        }
+        // Massive snow-covered mountain ridge arching completely OVER the tunnel from portal to portal!
+        const yMidTun = getRailSurfaceY(zMid);
+        const mtnOver = new THREE.Group();
+        mtnOver.position.set(railXBase, yMidTun + 8.6, zMid);
+        // Main mountain crest dome spanning strictly ABOVE tunnel roof (never blocking inside!)
+        const crest = new THREE.Mesh(new THREE.CylinderGeometry(td.mtnHalfW * 0.52, td.mtnHalfW, td.mtnPeakH, 10, 1), snowCapMat);
+        crest.scale.set(1.15, 1.0, (len * 0.52) / td.mtnHalfW);
+        crest.position.set(0, td.mtnPeakH * 0.45, 0);
+        mtnOver.add(crest);
+        // Left & right rocky mountain slopes flanking the tunnel walls
+        for (const side of [-1, 1]) {
+          const slope = new THREE.Mesh(new THREE.ConeGeometry(td.mtnHalfW * 0.85, td.mtnPeakH + 14, 7), stoneMat);
+          slope.scale.set(1.0, 1.0, (len * 0.48) / (td.mtnHalfW * 0.85));
+          slope.position.set(side * (td.mtnHalfW * 0.62 + 5.6), td.mtnPeakH * 0.12 - 2.0, 0);
+          mtnOver.add(slope);
+          const slopeSnow = new THREE.Mesh(new THREE.ConeGeometry(td.mtnHalfW * 0.78, td.mtnPeakH + 11, 7), snowCapMat);
+          slopeSnow.scale.copy(slope.scale);
+          slopeSnow.position.set(side * (td.mtnHalfW * 0.62 + 5.6), td.mtnPeakH * 0.22, 0);
+          mtnOver.add(slopeSnow);
+        }
+        scene.add(mtnOver);
+        // Stone portal arches framing BOTH entry & exit cleanly
+        for (const pz of [td.zStart, td.zEnd]) {
+          const py = getRailSurfaceY(pz);
+          const arch = new THREE.Mesh(new THREE.BoxGeometry(13.2, 2.2, 2.4), _tunStoneMat);
+          arch.position.set(railXBase, py + 8.0, pz);
+          scene.add(arch);
+        }
+        // Continuous solid stone side-wall colliders from entry to exit!
+        for (let cz = td.zStart; cz <= td.zEnd; cz += 2.6) {
+          colliders.push({ x: railXBase - 4.2, z: cz, r: 1.55 });
+          colliders.push({ x: railXBase + 4.2, z: cz, r: 1.55 });
+        }
+      });
 
       // ============================================================
       // 6. COLLECTIBLES (Odun, Kömür, Çay, Kebap, Kestane, Mermi...)
@@ -5201,11 +5293,13 @@
       scene.add(trainCrate);
 
       // --- AŞKALE TREN İSTASYONU PLATFORMU (along unbroken railway x=-95) ---
-      const stationPos = new THREE.Vector3(-88.5, 0, 18);
+      const _stBaseY = Math.max(getVisualGroundY(-88.5, 18), getVisualGroundY(-88.5, 8), getVisualGroundY(-88.5, 28), getRailSurfaceY(18));
+      const stationPos = new THREE.Vector3(-88.5, _stBaseY + 0.08, 18);
       const stationGroup = new THREE.Group();
       stationGroup.position.copy(stationPos);
-      const stDeck = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.65, 22), stoneMat);
-      stDeck.position.y = 0.28; stDeck.receiveShadow = true; stationGroup.add(stDeck);
+      // Deep stone foundation plinth seated firmly into snow/ground (ZERO burying, ZERO floating!)
+      const stDeck = new THREE.Mesh(new THREE.BoxGeometry(6.4, 2.4, 22), stoneMat);
+      stDeck.position.y = -0.60; stDeck.receiveShadow = true; stationGroup.add(stDeck);
       for (const px of [-2.4, 2.4]) for (const pz of [-9, -3, 3, 9]) {
         const post = new THREE.Mesh(new THREE.BoxGeometry(0.26, 3.6, 0.26), darkWoodMat);
         post.position.set(px, 2.2, pz); stationGroup.add(post);
@@ -5651,12 +5745,14 @@
       addBench(12.0, 12.2, -0.7);
       addBench(-86.5, 13.5, Math.PI / 2);
       addBench(-86.5, 22.5, Math.PI / 2);
+      // Raise station platform benches onto the raised station deck
+      scene.children.slice(-2).forEach(b => { b.position.y = stationPos.y + 0.60; });
 
       // 6) Kapalı AŞKALE İSTASYON BİNASI (Bekleme Odası + Şeffaf Camlar)
       const stBuilding = new THREE.Group();
-      stBuilding.position.set(-82.5, 0.28, 18);
-      const sbBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.75, 11.4), stoneMat);
-      sbBase.position.y = 0.1; stBuilding.add(sbBase);
+      stBuilding.position.set(-82.5, stationPos.y + 0.28, 18);
+      const sbBase = new THREE.Mesh(new THREE.BoxGeometry(5.6, 2.6, 11.4), stoneMat);
+      sbBase.position.y = -0.82; stBuilding.add(sbBase);
       const sbBody = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.1, 10.8), woodMat);
       sbBody.position.y = 1.95; sbBody.castShadow = true; stBuilding.add(sbBody);
       // Warm lit interior glow panes + real transparent glass facing the tracks
@@ -5681,15 +5777,16 @@
       const sideRailX = -101.2;
       const sideLen = 82;
       const sideCZ = 25;
-      const sideBallast = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.11, sideLen), gravelMat);
-      sideBallast.position.set(sideRailX, 0.055, sideCZ); scene.add(sideBallast);
-      for (const ox of [-0.78, 0.78]) {
-        const sr = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.17, sideLen), railSteelMat);
-        sr.position.set(sideRailX + ox, 0.22, sideCZ); scene.add(sr);
+      const _sideBaseY = Math.max(getVisualGroundY(sideRailX, sideCZ), getVisualGroundY(sideRailX, sideCZ - 30), getVisualGroundY(sideRailX, sideCZ + 30)) + 0.16;
+      const sideBallast = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.55, sideLen), gravelMat);
+      sideBallast.position.set(sideRailX, _sideBaseY - 0.10, sideCZ); scene.add(sideBallast);
+      for (const ox of [-0.80, 0.80]) {
+        const sr = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.23, sideLen), railSteelMat);
+        sr.position.set(sideRailX + ox, _sideBaseY + 0.36, sideCZ); scene.add(sr);
       }
-      for (let z = sideCZ - sideLen * 0.5; z <= sideCZ + sideLen * 0.5; z += 4.5) {
-        const sl = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.09, 0.32), sleeperMat);
-        sl.position.set(sideRailX, 0.14, z); scene.add(sl);
+      for (let z = sideCZ - sideLen * 0.5; z <= sideCZ + sideLen * 0.5; z += 3.8) {
+        const sl = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.15, 0.40), sleeperMat);
+        sl.position.set(sideRailX, _sideBaseY + 0.22, z); scene.add(sl);
       }
       // Kereste yüklü açık yük vagonu (flatbed railcar)
       const flatCar = new THREE.Group();
@@ -7521,7 +7618,7 @@
           const wantsSprint = (keys['ShiftLeft'] || keys['ShiftRight'] || touchSprint) && moving && state.energy > 8;
           state.isMoving = moving;
           state.isSprinting = wantsSprint;
-          const speed = wantsSprint ? 8.8 : 5.1;
+          const speed = wantsSprint ? 11.2 : 5.1;
 
           const fwdX = -Math.sin(state.yaw);
           const fwdZ = -Math.cos(state.yaw);
@@ -7631,6 +7728,22 @@
 
           const insideFloor = inMainCabin || inHut || inTower || inHouse2 || inManor3;
           let groundY = getVisualGroundY(state.pos.x, state.pos.z);
+
+          // Main railway continuous ribbon floor height (exact 1-to-1 match to getRailSurfaceY!)
+          if (Math.abs(state.pos.x - (-95.0)) < 2.25 && state.pos.z >= -120 && state.pos.z <= 2960) {
+            const _railTopY = getRailSurfaceY(state.pos.z) + 0.34;
+            if (_railTopY > groundY) groundY = _railTopY;
+          }
+          // Aşkale Train Station platform deck floor height
+          if (Math.abs(state.pos.x - stationPos.x) < 3.3 && Math.abs(state.pos.z - stationPos.z) < 11.2) {
+            const _stTopY = stationPos.y + 0.62;
+            if (_stTopY > groundY) groundY = _stTopY;
+          }
+          // Parallel side railway floor height near station
+          if (Math.abs(state.pos.x - (-101.2)) < 1.75 && state.pos.z >= -16 && state.pos.z <= 66) {
+            const _sTopY = Math.max(getVisualGroundY(-101.2, 25), getVisualGroundY(-101.2, -5), getVisualGroundY(-101.2, 55)) + 0.46;
+            if (_sTopY > groundY) groundY = _sTopY;
+          }
 
           if (inMainCabin || inMainPorch) groundY = STILT_H + 0.31;
           else if (onMainStairs) groundY = (1 - Math.max(0, Math.min(1, (state.pos.z - 5.2) / 2.6))) * (STILT_H + 0.31);

@@ -889,9 +889,14 @@
       </div>
       <div id="mode-desc" class="mt-2 text-xs text-sky-200/85">Dengeli soğuk, kurt devriyeleri ve gerçekçi kaynak tüketimi.</div>
 
-      <button id="btn-start" class="mt-6 px-9 py-3.5 rounded-2xl bg-sky-100 hover:bg-white text-slate-950 font-bold text-sm sm:text-base tracking-wider shadow-[0_0_32px_rgba(186,230,253,0.45)] transition transform hover:scale-[1.03]">
-        OYUNA BAŞLA
-      </button>
+      <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <button id="btn-continue" class="hidden px-8 py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm sm:text-base tracking-wider shadow-[0_0_28px_rgba(52,211,153,0.45)] transition transform hover:scale-[1.03]">
+          DEVAM ET
+        </button>
+        <button id="btn-start" class="px-9 py-3.5 rounded-2xl bg-sky-100 hover:bg-white text-slate-950 font-bold text-sm sm:text-base tracking-wider shadow-[0_0_32px_rgba(186,230,253,0.45)] transition transform hover:scale-[1.03]">
+          OYUNA BAŞLA
+        </button>
+      </div>
 
       <div id="title-controls-hint" class="mt-6 text-[11px] text-slate-300/80 flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
         <span>Sol Parmak: Yürü</span>
@@ -6447,7 +6452,7 @@
         if (tr.woodLeft <= 0) return;
         if (state.energy < 4) { showToast('Çok yorgunsun!', 'warn'); return; }
         state.swingAnim = 1.0;
-        state.energy = Math.max(0, state.energy - 4);
+        state.energy = Math.max(0, state.energy - 1.8);
         tr.hits = (tr.hits || 0) + 1;
         sound.playChop();
         updateTreeHpUI(tr.hits, 14);
@@ -7025,6 +7030,7 @@
         document.getElementById('hud-vitals').classList.remove('hidden');
         document.getElementById('hud-minimap').classList.remove('hidden');
         document.getElementById('hud-hotbar').classList.remove('hidden');
+        const _ch = document.getElementById('crosshair'); if (_ch) _ch.classList.remove('hidden');
         document.getElementById('hud-hints').classList.remove('hidden');
         document.getElementById('crosshair').classList.remove('hidden');
 
@@ -7510,7 +7516,7 @@
             const lanternHelp = state.lanternOn ? 0.65 : 1.0;
             state.temp = Math.max(0, state.temp - coldRate * lanternHelp * dt);
           }
-          if (wantsSprint) state.energy = Math.max(0, state.energy - dt * 4.5);
+          if (wantsSprint) state.energy = Math.max(0, state.energy - dt * 1.6);
           else state.energy = Math.min(100, state.energy + dt * (moving ? 1.4 : 5.0));
 
           state.hunger = Math.max(0, state.hunger - 0.14 * modeCfg.hungerMult * dt);
@@ -8239,47 +8245,99 @@
           setTimeout(() => { breathEl.style.opacity = '0'; breathEl.style.transform = 'translate(-50%, 0px) scale(0.8)'; }, 700);
         }
         autoSaveTick++;
-        if (autoSaveTick >= 15) { autoSaveTick = 0; saveGameState(false); }
+        if (autoSaveTick >= 10) { autoSaveTick = 0; saveGameState(false); }
       }, 1000);
 
       // Automatic localStorage Save / Load
       const SAVE_KEY = 'palandoken_erzurum_save_v1';
       function saveGameState(notify = true) {
         try {
+          if (state.phase === 'title') return;
           const data = {
             day: state.day, timeOfDay: state.timeOfDay,
             health: state.health, temp: state.temp, hunger: state.hunger, thirst: state.thirst, energy: state.energy,
+            wetness: state.wetness || 0,
+            flashlightBattery: state.flashlightBattery ?? 100,
+            stoveFuel: state.stoveFuel || 0,
+            weather: state.weather || 'clear',
             inv: state.inv, stats: state.stats,
             pos: { x: state.pos.x, y: state.pos.y, z: state.pos.z },
+            yaw: state.yaw || 0,
+            pitch: state.pitch || 0,
             questState,
             metTaken: meteorites.map(m => m.taken)
           };
           localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+          const _cb = document.getElementById('btn-continue');
+          if (_cb) _cb.classList.remove('hidden');
           if (notify) showToast(`Oyun kaydedildi (Gün ${state.day})!`, 'good');
         } catch (e) {}
+      }
+      function hasSavedGame() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (!raw) return false;
+          const d = JSON.parse(raw);
+          return !!(d && d.inv && d.pos);
+        } catch (e) { return false; }
       }
       function loadGameState() {
         try {
           const raw = localStorage.getItem(SAVE_KEY);
-          if (!raw) return;
+          if (!raw) return false;
           const d = JSON.parse(raw);
-          if (!d || !d.inv) return;
+          if (!d || !d.inv) return false;
           state.day = d.day || 1; state.timeOfDay = d.timeOfDay ?? 8;
           state.health = d.health ?? 100; state.temp = d.temp ?? 100;
           state.hunger = d.hunger ?? 100; state.thirst = d.thirst ?? 100; state.energy = d.energy ?? 100;
+          state.wetness = d.wetness ?? 0;
+          state.flashlightBattery = d.flashlightBattery ?? 100;
+          state.stoveFuel = d.stoveFuel ?? 0;
+          if (d.weather) state.weather = d.weather;
           Object.assign(state.inv, d.inv);
           if (d.stats) Object.assign(state.stats, d.stats);
           if (d.questState) Object.assign(questState, d.questState);
           if (d.pos) { state.pos.set(d.pos.x, d.pos.y, d.pos.z); }
+          if (typeof d.yaw === 'number') state.yaw = d.yaw;
+          if (typeof d.pitch === 'number') state.pitch = d.pitch;
           if (Array.isArray(d.metTaken)) {
             d.metTaken.forEach((tk, i) => { if (tk && meteorites[i]) { meteorites[i].taken = true; meteorites[i].mesh.visible = false; } });
           }
+          if (typeof docBagGroup !== 'undefined' && questState.foundDoctorBag) docBagGroup.visible = false;
           if (questState.generatorOn) genLedMat.color.setHex(0x22c55e);
           if (questState.radioSent) rLedMat.color.setHex(0x22c55e);
-          showToast(`Kayıt yüklendi (Gün ${state.day})!`, 'info');
-        } catch (e) {}
+          return true;
+        } catch (e) { return false; }
       }
-      loadGameState();
+      function continueSavedGame() {
+        sound.init(); sound.resume();
+        if (!loadGameState()) { startNewGame(); return; }
+        state.phase = 'playing';
+        document.getElementById('title-screen').classList.add('hidden');
+        document.getElementById('gameover-screen').classList.add('hidden');
+        document.getElementById('hud-top').classList.remove('hidden');
+        document.getElementById('hud-vitals').classList.remove('hidden');
+        document.getElementById('hud-hotbar').classList.remove('hidden');
+        if (document.getElementById('hud-hints')) document.getElementById('hud-hints').classList.remove('hidden');
+        document.querySelectorAll('.touch-pad').forEach(el => el.classList.add('enabled'));
+        updateHUD();
+        showToast(`Kaldığın yerden devam ediliyor (Gün ${state.day})!`, 'good');
+      }
+      const _contBtn = document.getElementById('btn-continue');
+      if (_contBtn) {
+        if (hasSavedGame()) _contBtn.classList.remove('hidden');
+        _contBtn.addEventListener('click', continueSavedGame);
+      }
+      // Reliable auto-save when closing tab or switching app on mobile/WebToAPK
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && state.phase === 'playing') saveGameState(false);
+      });
+      window.addEventListener('pagehide', () => {
+        if (state.phase === 'playing') saveGameState(false);
+      });
+      window.addEventListener('beforeunload', () => {
+        if (state.phase === 'playing') saveGameState(false);
+      });
       const saveBtn = document.getElementById('btn-save-now');
       if (saveBtn) saveBtn.addEventListener('click', () => saveGameState(true));
       const bagModal = document.getElementById('bag-modal');

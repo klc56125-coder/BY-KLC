@@ -890,10 +890,10 @@
       <div id="mode-desc" class="mt-2 text-xs text-sky-200/85">Dengeli soğuk, kurt devriyeleri ve gerçekçi kaynak tüketimi.</div>
 
       <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-        <button id="btn-continue" class="hidden px-8 py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm sm:text-base tracking-wider shadow-[0_0_28px_rgba(52,211,153,0.45)] transition transform hover:scale-[1.03]">
+        <button id="btn-continue" class="hidden w-44 sm:w-48 px-6 py-3.5 rounded-2xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-sm sm:text-base tracking-wider shadow-[0_0_28px_rgba(52,211,153,0.45)] transition transform hover:scale-[1.03]">
           DEVAM ET
         </button>
-        <button id="btn-start" class="px-9 py-3.5 rounded-2xl bg-sky-100 hover:bg-white text-slate-950 font-bold text-sm sm:text-base tracking-wider shadow-[0_0_32px_rgba(186,230,253,0.45)] transition transform hover:scale-[1.03]">
+        <button id="btn-start" class="w-44 sm:w-48 px-6 py-3.5 rounded-2xl bg-sky-100 hover:bg-white text-slate-950 font-bold text-sm sm:text-base tracking-wider shadow-[0_0_32px_rgba(186,230,253,0.45)] transition transform hover:scale-[1.03]">
           OYUNA BAŞLA
         </button>
       </div>
@@ -959,10 +959,23 @@
         </div>
       </div>
 
-      <div class="flex gap-2 pt-0.5">
-        <button id="btn-resume" class="flex-1 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">Devam Et</button>
-        <button id="btn-save-now" class="px-3 py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 font-semibold text-xs transition">Kaydet</button>
-        <button id="btn-restart-pause" class="flex-1 py-2 rounded-xl glass-hud hover:bg-white/15 text-white font-semibold text-xs transition">Baştan Başla</button>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5">
+        <button id="btn-resume" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">Devam Et</button>
+        <button id="btn-save-now" class="py-2 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-200 font-semibold text-xs transition">Kaydet</button>
+        <button id="btn-main-menu" class="py-2 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/40 text-sky-200 font-semibold text-xs transition">Ana Menü</button>
+        <button id="btn-restart-pause" class="py-2 rounded-xl glass-hud hover:bg-white/15 text-white font-semibold text-xs transition">Baştan Başla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Save Confirmation Modal -->
+  <div id="reset-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4">
+    <div class="glass-panel rounded-2xl p-5 w-full max-w-sm text-center space-y-4 border border-amber-400/40">
+      <h3 class="font-title text-lg font-bold text-amber-300">YENİ OYUN</h3>
+      <p class="text-xs sm:text-sm text-slate-200">Kaldığın yer ve kayıtlı ilerlemen sıfırlanacak. Yine de yeni oyuna başlamak istiyor musun?</p>
+      <div class="flex gap-2">
+        <button id="btn-reset-cancel" class="flex-1 py-2.5 rounded-xl glass-hud hover:bg-white/15 text-white font-semibold text-xs transition">Vazgeç</button>
+        <button id="btn-reset-confirm" class="flex-1 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-bold text-xs transition">Sıfırla ve Başla</button>
       </div>
     </div>
   </div>
@@ -7735,7 +7748,24 @@
         });
       });
 
-      document.getElementById('btn-start').addEventListener('click', startNewGame);
+      document.getElementById('btn-start').addEventListener('click', () => {
+        if (typeof hasSavedGame === 'function' && hasSavedGame()) {
+          const rm = document.getElementById('reset-confirm-modal');
+          if (rm) { rm.classList.remove('hidden'); return; }
+        }
+        startNewGame();
+      });
+      const _rcCancel = document.getElementById('btn-reset-cancel');
+      const _rcConfirm = document.getElementById('btn-reset-confirm');
+      if (_rcCancel) _rcCancel.addEventListener('click', () => {
+        const rm = document.getElementById('reset-confirm-modal'); if (rm) rm.classList.add('hidden');
+      });
+      if (_rcConfirm) _rcConfirm.addEventListener('click', () => {
+        const rm = document.getElementById('reset-confirm-modal'); if (rm) rm.classList.add('hidden');
+        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        const _cb = document.getElementById('btn-continue'); if (_cb) _cb.classList.add('hidden');
+        startNewGame();
+      });
       document.getElementById('btn-restart').addEventListener('click', startNewGame);
       document.getElementById('btn-restart-pause').addEventListener('click', startNewGame);
       document.getElementById('btn-resume').addEventListener('click', resumeGame);
@@ -8312,16 +8342,48 @@
       function continueSavedGame() {
         sound.init(); sound.resume();
         if (!loadGameState()) { startNewGame(); return; }
-        state.phase = 'playing';
+        state.targetYaw = state.yaw;
+        state.targetPitch = state.pitch;
+        state.velY = 0;
+        selectSlot(typeof state.activeSlot === 'number' ? state.activeSlot : -1);
         document.getElementById('title-screen').classList.add('hidden');
+        document.getElementById('settings-modal').classList.add('hidden');
         document.getElementById('gameover-screen').classList.add('hidden');
         document.getElementById('hud-top').classList.remove('hidden');
         document.getElementById('hud-vitals').classList.remove('hidden');
+        const _mm = document.getElementById('hud-minimap'); if (_mm) _mm.classList.remove('hidden');
         document.getElementById('hud-hotbar').classList.remove('hidden');
-        if (document.getElementById('hud-hints')) document.getElementById('hud-hints').classList.remove('hidden');
+        const _ch = document.getElementById('crosshair'); if (_ch) _ch.classList.remove('hidden');
+        const _hh = document.getElementById('hud-hints'); if (_hh) _hh.classList.remove('hidden');
+        // Activate mobile/landscape touch joystick & action controls identically to startNewGame()!
+        document.body.classList.add('playing-active');
+        if (isMobileDevice || isRotated90 || stageH < 560) {
+          document.body.classList.add('playing-mobile');
+        }
         document.querySelectorAll('.touch-pad').forEach(el => el.classList.add('enabled'));
+        state.phase = 'playing';
         updateHUD();
         showToast(`Kaldığın yerden devam ediliyor (Gün ${state.day})!`, 'good');
+      }
+      // Ana Menü button inside Settings modal (auto-saves before returning!)
+      const _mmBtn = document.getElementById('btn-main-menu');
+      if (_mmBtn) {
+        _mmBtn.addEventListener('click', () => {
+          saveGameState(false);
+          state.phase = 'title';
+          if (document.pointerLockElement === canvas) document.exitPointerLock();
+          document.getElementById('settings-modal').classList.add('hidden');
+          document.getElementById('hud-top').classList.add('hidden');
+          document.getElementById('hud-vitals').classList.add('hidden');
+          const _mm = document.getElementById('hud-minimap'); if (_mm) _mm.classList.add('hidden');
+          document.getElementById('hud-hotbar').classList.add('hidden');
+          const _ch = document.getElementById('crosshair'); if (_ch) _ch.classList.add('hidden');
+          const _hh = document.getElementById('hud-hints'); if (_hh) _hh.classList.add('hidden');
+          document.body.classList.remove('playing-active', 'playing-mobile');
+          const _ts = document.getElementById('title-screen'); if (_ts) _ts.classList.remove('hidden');
+          const _cb = document.getElementById('btn-continue');
+          if (_cb && hasSavedGame()) _cb.classList.remove('hidden');
+        });
       }
       const _contBtn = document.getElementById('btn-continue');
       if (_contBtn) {
